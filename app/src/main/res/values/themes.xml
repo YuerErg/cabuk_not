@@ -1,0 +1,12 @@
+<resources>
+    <color name="window">#F3F6F2</color>
+    <color name="brand">#0B6E47</color>
+    <color name="dialog">#FFFFFF</color>
+    <style name="Theme.App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/brand</item>
+        <item name="android:colorBackgroundFloating">@color/dialog</item>
+    </style>
+</resources>

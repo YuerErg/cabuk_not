@@ -1,0 +1,48 @@
+package com.yuererg.cabuknot.alarm
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import com.yuererg.cabuknot.MainActivity
+import com.yuererg.cabuknot.core.Rules
+import com.yuererg.cabuknot.data.NoteStore
+
+/**
+ * Android'de her zaman tek alarm kuruludur: sıradaki. O çalınca bir sonraki kurulur.
+ * Böylece silinen ya da ertelenen notlardan geriye başıboş alarm kalamaz.
+ */
+object Alarms {
+    /** Notlar her değiştiğinde ve telefon/uygulama her başladığında çağrılır. */
+    fun sync(context: Context) {
+        val now = System.currentTimeMillis()
+        val late = Rules.overdue(NoteStore.notes, now, Ringing.ids)
+        if (late.isNotEmpty()) {
+            NoteStore.change(late.mapTo(HashSet()) { it.id }, Rules::missed)
+            Notifications.missed(context, late)
+        }
+        val manager = context.getSystemService(AlarmManager::class.java)
+        val fire = PendingIntent.getBroadcast(
+            context, 1, Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_FIRE), FLAGS,
+        )
+        val next = Rules.nextAlarm(NoteStore.notes, Ringing.ids)
+        if (next == null) {
+            manager.cancel(fire)
+            return
+        }
+        val at = maxOf(next.dueAt, now)
+        try {
+            val show = PendingIntent.getActivity(context, 2, Intent(context, MainActivity::class.java), FLAGS)
+            manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), fire)
+        } catch (_: SecurityException) {
+            // Android 12'de kesin alarm izni kapatılmış: yaklaşık saatte çalar, ana ekranda uyarı görünür.
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
+        }
+    }
+
+    fun canBeExact(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+    const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+}
