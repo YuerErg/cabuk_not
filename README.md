@@ -37,6 +37,7 @@ Android 8.0 ve üstü gerekir.
 
 ## Alarm
 
+- İlk açılışta gereken izinleri sırayla ister; ekran sonradan sağ üstteki ayar düğmesinden açılır.
 - Kilit ekranında tam ekran açılır. Ses kısık başlayıp dokuz saniyede açılır.
 - **Durdur** sesi keser, not açık kalır. **Bitti** notu da tamamlar. Tekrarlı alarmda ikisi de yalnızca o seferi kapatır.
 - 5 dk, 30 dk, 1 saat ya da akşama/yarın sabaha ertelenir.

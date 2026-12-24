@@ -41,6 +41,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.2.${{ github.run_number }}" CabukNot.apk \
-            --target "$GITHUB_SHA" --title "Çabuk Not 1.2.${{ github.run_number }}" \
+          gh release create "v1.3.${{ github.run_number }}" CabukNot.apk \
+            --target "$GITHUB_SHA" --title "Çabuk Not 1.3.${{ github.run_number }}" \
             --notes "Telefonda CabukNot.apk dosyasına dokunup kur."

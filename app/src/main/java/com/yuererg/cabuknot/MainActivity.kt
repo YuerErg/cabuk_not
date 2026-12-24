@@ -1,18 +1,12 @@
 package com.yuererg.cabuknot
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.media.AudioManager
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -28,7 +22,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
-import com.yuererg.cabuknot.alarm.Notifications
+import com.yuererg.cabuknot.alarm.Permission
 import com.yuererg.cabuknot.alarm.Ringing
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Entry
@@ -150,6 +144,10 @@ class MainActivity : Activity() {
         Ringing.listeners += onRinging
         refresh()
         refreshPreview()
+        // Paylaşımla ya da widget'tan gelindiyse araya girilmez, bir sonraki normal açılışa kalır.
+        val firstOpen = savedInstanceState == null && intent.action == Intent.ACTION_MAIN && Ringing.ids.isEmpty() &&
+            !Permission.prefs(this).getBoolean("kurulum", false)
+        if (firstOpen && Permission.missing(this).isNotEmpty()) openSetup()
         NoteStore.problem?.let {
             NoteStore.problem = null
             dialog = AlertDialog.Builder(this).setMessage(it).setPositiveButton("Tamam", null).show()
@@ -169,6 +167,7 @@ class MainActivity : Activity() {
                 setOnClickListener { Rules.nextAlarm(NoteStore.notes, emptySet())?.let(::open) }
             }, skin.size(0, WRAP, 1f))
             addView(skin.iconButton(R.drawable.ic_search, "Notlarda ara") { openSearch() }, skin.size(48, 48))
+            addView(skin.iconButton(R.drawable.ic_settings, "Alarm izinleri") { openSetup() }, skin.size(48, 48))
         }
     }
 
@@ -425,7 +424,6 @@ class MainActivity : Activity() {
         store(NoteStore.save(NoteStore.notes + added))
         if (first.waiting) {
             Toast.makeText(this, "Alarm: " + added.joinToString(", ") { formatWhen(it.alarmAt) }, Toast.LENGTH_SHORT).show()
-            if (!Notifications.allowed(this)) askNotifications(fromUser = false)
         }
     }
 
@@ -439,7 +437,6 @@ class MainActivity : Activity() {
         dialog = editNote(this, skin, note) { text, alarmAt, repeat ->
             val now = System.currentTimeMillis()
             store(NoteStore.change(setOf(note.id)) { Rules.edited(it, text, alarmAt, repeat, now) })
-            if (NoteStore.find(note.id)?.waiting == true && !Notifications.allowed(this)) askNotifications(fromUser = false)
         }
     }
 
@@ -569,17 +566,10 @@ class MainActivity : Activity() {
 
     private fun refreshNotice() {
         val audio = getSystemService(AudioManager::class.java)
+        val missing = Permission.missing(this).firstOrNull { it != Permission.AUTOSTART }
         val found: Triple<String, String, () -> Unit>? = when {
             NoteStore.notes.none { it.waiting } -> null
-            !Notifications.allowed(this) -> Triple(
-                "Bildirimler kapalı", "Alarm çalar ama durdurma ekranı açılmaz. İzin vermek için dokun.",
-            ) { askNotifications(fromUser = true) }
-            !Alarms.canBeExact(this) -> Triple(
-                "Alarm izni kapalı", "Alarm geç çalabilir. İzin vermek için dokun.",
-            ) { if (Build.VERSION.SDK_INT >= 31) openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM) }
-            !Notifications.canShowFullScreen(this) -> Triple(
-                "Tam ekran izni kapalı", "Telefon kilitliyken alarm ekranı açılmaz. İzin vermek için dokun.",
-            ) { if (Build.VERSION.SDK_INT >= 34) openSettings(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT) }
+            missing != null -> Triple("İzin eksik: ${missing.title}", "${missing.missing} Düzeltmek için dokun.", ::openSetup)
             audio.getStreamVolume(AudioManager.STREAM_ALARM) == 0 -> Triple(
                 "Alarm sesi kısık", "Alarm yalnızca titreşir. Sesi açmak için dokun.",
             ) { audio.adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI) }
@@ -592,34 +582,7 @@ class MainActivity : Activity() {
         noticeAction = found.third
     }
 
-    /**
-     * @param fromUser Uyarıya dokunuldu: Android izin penceresini artık göstermiyorsa ayarlar açılır.
-     */
-    private fun askNotifications(fromUser: Boolean) {
-        val permission = Manifest.permission.POST_NOTIFICATIONS
-        val prefs = getSharedPreferences("izin", Context.MODE_PRIVATE)
-        val canAsk = Build.VERSION.SDK_INT >= 33 && checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED &&
-            (!prefs.getBoolean("soruldu", false) || shouldShowRequestPermissionRationale(permission))
-        if (canAsk) {
-            prefs.edit().putBoolean("soruldu", true).apply()
-            requestPermissions(arrayOf(permission), 1)
-        } else if (fromUser) {
-            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            runCatching { startActivity(intent) }.onFailure { openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }
-        }
-    }
-
-    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
-        super.onRequestPermissionsResult(code, permissions, results)
-        refreshNotice()
-    }
-
-    private fun openSettings(action: String) {
-        val uri = Uri.fromParts("package", packageName, null)
-        runCatching { startActivity(Intent(action, uri)) }.onFailure {
-            runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)) }
-        }
-    }
+    private fun openSetup() = startActivity(Intent(this, SetupActivity::class.java))
 
     companion object {
         /** Widget'taki artı: yazma kutusu klavyeyle açılır. */
