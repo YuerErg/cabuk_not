@@ -299,4 +299,44 @@ class EntryParserTest {
         repeat("her hafta 9.00 temizlik", "haftada bir", "2026-12-26 09:00", "temizlik")
         todo("TL 15.00 kahve", "yarım saat ders çalış", "0555 123 45 67 ara", "saat kaçta geleceğini sor")
     }
+
+    /** cumleler.txt: cümle|tür|zaman|tekrar|not|güven. Zamanlar 25 Aralık 2026 cuma 10:00'a göredir. */
+    @Test fun `cumle listesi`() {
+        val now = LocalDateTime.parse("2026-12-25T10:00").atZone(zone).toInstant().toEpochMilli()
+        val minute = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+        val lines = javaClass.getResourceAsStream("/cumleler.txt")!!.bufferedReader().readLines().filter { it.isNotBlank() }
+        assertTrue(lines.size > 700)
+        for (line in lines) check {
+            val (sentence, kind, times, repeat, note) = line.split("|")
+            val entries = parser.parseAll(sentence, now)
+            val e = entries.first()
+            val actual = listOf(
+                when (e.kind) { Kind.ALARM -> "ALARM"; Kind.TODO -> "YAPILACAK"; Kind.IDEA -> "FIKIR" },
+                if (e.kind != Kind.ALARM) "-" else entries.joinToString(";") {
+                    LocalDateTime.ofInstant(Instant.ofEpochMilli(it.alarmAt), zone).format(minute)
+                },
+                e.repeat?.run {
+                    if (everyMin > 0) "DK:$everyMin" else if (monthDay > 0) "AY:$monthDay"
+                    else "GUN:" + (0..6).filter { days and (1 shl it) != 0 }.joinToString(",") { "${it + 1}" }
+                } ?: "-",
+                fold(e.text),
+            )
+            assertEquals(sentence, listOf(kind, times, repeat, fold(note)), actual)
+        }
+    }
+
+    @Test fun `listeden sonra bulunanlar`() {
+        alarm("3 çeyrek saate ara", "2026-12-25 10:45", "ara")
+        alarm("yarın 10 da toplantım var", "2026-12-26 10:00", "toplantım var")
+        alarm("toplantı 15.00 10 dk önce haber ver", "2026-12-25 14:50", "toplantı 15.00")
+        alarm("15 dk içinde ara", "2026-12-25 10:15", "15 dk içinde ara")
+        alarm("15 dakika ya ara", "2026-12-25 10:15", "ara")
+        repeat("her ayın son günü 17.00 rapor", "her ayın son günü", "2026-12-31 17:00", "rapor")
+        repeat("günde bir kez 21.00 ilaç", "her gün", "2026-12-25 21:00", "ilaç")
+        // Sonu geçmiş zaman eki gibi biten adlar alarmı engellemesin.
+        for (word in listOf("denetim", "eğitim", "kedi", "fındık", "lastik", "satış", "oruç", "yemiş", "yardım", "iş", "Bitlis", "pratik")) {
+            alarm("yarın 10.00 $word", "2026-12-26 10:00", word)
+        }
+        todo("annem 5'te geldi", "dün gece 3'te uyudum", "ali 10 dakika önce çıktı", "her ayın ilk pazartesisi 10.00 toplantı")
+    }
 }

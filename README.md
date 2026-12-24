@@ -21,12 +21,16 @@ Android 8.0 ve üstü gerekir.
 | `her gün 9.00 ilaç`, `hafta içi 7.30 kalk`, `salı ve perşembe günleri 14.00 ders` | Tekrarlı alarm |
 | `6 saatte bir ilaç`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
 | `9.00 ve 21.00 ilaç` | İki ayrı alarm |
-| `ekmek al`, `ekmek 12.50 tl` | Yapılacak |
+| `15.00'ten 20 dk önce çık`, `yarın 14.00 dişçi 1 saat önce hatırlat` | O kadar önceye alarm |
+| `ocağın son iş günü 15.00`, `anneler günü 10.00`, `yılbaşından bir gün önce 16.00` | Hesaplanan güne alarm |
+| `ekmek al`, `ekmek 12.50 tl`, `dün 3'te aradım` | Yapılacak |
 | `fikir yeni proje` | Fikir |
 | `not: 15.00 yazan kâğıt` | Saat olsa da yapılacak |
 
 - Ne anlaşıldığı, eklemeden önce kutunun altında yazar. Alarm istemiyorsan "Alarmsız"a dokun.
 - "Saat 8" gibi söylenen saatlerde sıradaki 8 alınır. 1 ile 6 arası öğleden sonra sayılır; gece için "gece 3" ya da "03.00" yaz. "7'de uyandır" sabahtır.
+- Dinî bayramların günü her yıl değiştiği için tarih olarak yazılmalıdır: "9 mart 10.00".
+- Olmuş bir işi ya da başkasının sözünü anlatan cümle ("müdür 9.45'te aradı") alarm kurmaz.
 - Dört saatten sık tekrarlar ("2 saatte bir su iç") 23.00 ile 08.00 arasında çalmaz.
 - Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
 - Ana ekrana "Sıradaki alarm" widget'ı eklenebilir.
@@ -51,7 +55,7 @@ Android 8.0 ve üstü gerekir.
 | `alarm` | Alarm kurma, çalma, bildirimler |
 | `ui` | Görünüm parçaları |
 | `widget` | Ana ekran widget'ı |
-| `ci` | Emülatörde arayüz turu; `gelistirme` dalında çalışır |
+| `ci` | Emülatörde arayüz turu; Actions sekmesinden elle başlatılır |
 
 Notlar Android'in kendi yedeğine dahildir; istenmezse `AndroidManifest.xml` içinde `allowBackup` `false` yapılır.
 

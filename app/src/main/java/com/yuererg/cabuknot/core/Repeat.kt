@@ -45,10 +45,12 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
     val label: String
         get() = when {
             everyMin == 7 * 1440 -> "haftada bir"
+            everyMin == 1440 -> "24 saatte bir"
             everyMin > 0 && everyMin % 1440 == 0 -> "${everyMin / 1440} günde bir"
             everyMin == 60 -> "saatte bir"
             everyMin > 0 && everyMin % 60 == 0 -> "${everyMin / 60} saatte bir"
             everyMin > 0 -> "$everyMin dakikada bir"
+            monthDay == 31 -> "her ayın son günü"
             monthDay > 0 -> "her ayın $monthDay. günü"
             days == EVERY_DAY -> "her gün"
             days == WORKDAYS -> "hafta içi"

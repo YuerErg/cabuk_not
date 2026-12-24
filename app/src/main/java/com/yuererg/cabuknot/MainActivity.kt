@@ -163,7 +163,11 @@ class MainActivity : Activity() {
         return skin.row().apply {
             setPadding(skin.dp(20), skin.dp(16), skin.dp(8), 0)
             gravity = Gravity.TOP
-            addView(skin.column(nextTitle, nextClock, nextText), skin.size(0, WRAP, 1f))
+            // Sıradaki alarma dokununca notu açılır.
+            addView(skin.column(nextTitle, nextClock, nextText).apply {
+                background = skin.ripple(null, 12)
+                setOnClickListener { Rules.nextAlarm(NoteStore.notes, emptySet())?.let(::open) }
+            }, skin.size(0, WRAP, 1f))
             addView(skin.iconButton(R.drawable.ic_search, "Notlarda ara") { openSearch() }, skin.size(48, 48))
         }
     }

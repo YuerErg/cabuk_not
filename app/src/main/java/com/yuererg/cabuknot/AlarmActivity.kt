@@ -29,7 +29,8 @@ class AlarmActivity : Activity() {
 
     private val tick = object : Runnable {
         override fun run() {
-            clock.text = formatClock(System.currentTimeMillis())
+            val now = formatClock(System.currentTimeMillis())
+            if (clock.text.toString() != now) clock.text = now
             handler.postDelayed(this, 1000)
         }
     }

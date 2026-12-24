@@ -1,0 +1,732 @@
+15 dk'ya ocağın altını kapat|ALARM|2026-12-25 10:15|-|ocağın altını kapat|KESIN
+20 dkya çamaşır makinesi bitecek|ALARM|2026-12-25 10:20|-|çamaşır makinesi bitecek|KESIN
+10 dakika ya kargocu kapıda olur|ALARM|2026-12-25 10:10|-|kargocu kapıda olur|KESIN
+on beş dakkaya keki fırından al|ALARM|2026-12-25 10:15|-|keki fırından al|KESIN
+yirmi beş dakika sonrasına alarm kur|ALARM|2026-12-25 10:25|-|Hatırlatma|KESIN
+35 dk geçince mercimeği süz|ALARM|2026-12-25 10:35|-|mercimeği süz|KESIN
+40 dakika dolunca maskeyi yıka|ALARM|2026-12-25 10:40|-|maskeyi yıka|KESIN
+12 dakka bitince düdüklüyü kapat|ALARM|2026-12-25 10:12|-|düdüklüyü kapat|KESIN
+18dkya otobüs durağına in|ALARM|2026-12-25 10:18|-|otobüs durağına in|KESIN
+7dksonra çayı demle|ALARM|2026-12-25 10:07|-|çayı demle|KESIN
+5dakikaya patronu geri ara|ALARM|2026-12-25 10:05|-|patronu geri ara|KESIN
+30 dk. sonra eczaneye uğra|ALARM|2026-12-25 10:30|-|eczaneye uğra|KESIN
+45 dak. sonrasına toplantı linkini at|ALARM|2026-12-25 10:45|-|toplantı linkini at|KESIN
+50 dakka sorna klimayı kapa|ALARM|2026-12-25 10:50|-|klimayı kapa|KESIN
+bi 10 dakka sonra fırına bakıver|ALARM|2026-12-25 10:10|-|fırına bakıver|KESIN
+şöyle bi 25 dakika sonra kahve yapalım|ALARM|2026-12-25 10:25|-|kahve yapalım|KESIN
+75 dakikaya pilav demlenir|ALARM|2026-12-25 11:15|-|pilav demlenir|KESIN
+90 dk sonrasına diş hekimi randevu hatırlat|ALARM|2026-12-25 11:30|-|diş hekimi randevu|KESIN
+100 dakika sonra yemeği karıştır|ALARM|2026-12-25 11:40|-|yemeği karıştır|KESIN
+150 dk geçince hamuru yoğur|ALARM|2026-12-25 12:30|-|hamuru yoğur|KESIN
+doksan dakikaya akü şarjdan çıkacak|ALARM|2026-12-25 11:30|-|akü şarjdan çıkacak|KESIN
+kırk beş dakika sonraya servisi ara|ALARM|2026-12-25 10:45|-|servisi ara|KESIN
+KIRK DAKIKA SONRA TANSIYON OLC|ALARM|2026-12-25 10:40|-|TANSIYON OLC|KESIN
+bes dakkaya cocugu servisten al|ALARM|2026-12-25 10:05|-|cocugu servisten al|KESIN
+120 saniye sonra yumurtayı ocaktan al|ALARM|2026-12-25 10:02|-|yumurtayı ocaktan al|KESIN
+300 sn sonra kahveyi süz|ALARM|2026-12-25 10:05|-|kahveyi süz|KESIN
+180 saniyeye çay poşetini çıkar|ALARM|2026-12-25 10:03|-|çay poşetini çıkar|KESIN
+birazdan annemi ara|ALARM|2026-12-25 10:15|-|annemi ara|KESIN
+az sonra kargoyu takip et|ALARM|2026-12-25 10:15|-|kargoyu takip et|BELIRSIZ
+beş on dakikaya kapıyı aç|ALARM|2026-12-25 10:10|-|kapıyı aç|BELIRSIZ
+10-15 dk sonra maili kontrol et|ALARM|2026-12-25 10:15|-|maili kontrol et|BELIRSIZ
+on beş yirmi dakikaya hazır ol|ALARM|2026-12-25 10:20|-|hazır ol|BELIRSIZ
+en geç 20 dakikaya kadar belgeyi yolla|ALARM|2026-12-25 10:20|-|en geç 20 dakikaya kadar belgeyi yolla|BELIRSIZ
+30 dakika içinde faturayı onayla|ALARM|2026-12-25 10:30|-|30 dakika içinde faturayı onayla|BELIRSIZ
+45 dakikaya kalmaz ustayı ara|ALARM|2026-12-25 10:45|-|ustayı ara|BELIRSIZ
+kuryeyi karşıla 8 dakikaya|ALARM|2026-12-25 10:08|-|kuryeyi karşıla|KESIN
+kombiyi kapatmayı unutma 55 dk sonra|ALARM|2026-12-25 10:55|-|kombiyi kapatmayı unutma|KESIN
+oğlum 22 dakikaya pilavın altını kapatmayı unutma|ALARM|2026-12-25 10:22|-|oğlum pilavın altını kapatmayı unutma|KESIN
+14 dkya makarnayı süz ⏰|ALARM|2026-12-25 10:14|-|makarnayı süz ⏰|KESIN
+32dk  sonra  balkondan  çamaşırı  topla|ALARM|2026-12-25 10:32|-|balkondan çamaşırı topla|KESIN
+28 dk'yaaa fırındaki böreğe bak!!|ALARM|2026-12-25 10:28|-|fırındaki böreğe bak!!|KESIN
+35 dakika müteakiben müdür bey aranacaktır|ALARM|2026-12-25 10:35|-|müdür bey aranacaktır|KESIN
+on sekiz dakika sonra otopark fişini öde hatırlat|ALARM|2026-12-25 10:18|-|otopark fişini öde|KESIN
+hatırlat 16 dk sonrasına kedinin mamasını ver|ALARM|2026-12-25 10:16|-|kedinin mamasını ver|KESIN
+55 dkk sonra suyu kapat|ALARM|2026-12-25 10:55|-|suyu kapat|KESIN
+on dk geçsin fırını aç|ALARM|2026-12-25 10:10|-|fırını aç|KESIN
+bi saate kargoyu şubeden al|ALARM|2026-12-25 11:00|-|kargoyu şubeden al|KESIN
+1 saat'e çorbayı ısıt|ALARM|2026-12-25 11:00|-|çorbayı ısıt|KESIN
+bir saate kadar raporu gönder|ALARM|2026-12-25 11:00|-|bir saate kadar raporu gönder|BELIRSIZ
+yarım saate fırını kapat|ALARM|2026-12-25 10:30|-|fırını kapat|KESIN
+yarım saat'e kargocuyu ara|ALARM|2026-12-25 10:30|-|kargocuyu ara|KESIN
+yarımsaat sonra ütüyü fişten çek|ALARM|2026-12-25 10:30|-|ütüyü fişten çek|KESIN
+yarım saat sonrasına alarm|ALARM|2026-12-25 10:30|-|Hatırlatma|KESIN
+yarim saate cay demlenmis olur|ALARM|2026-12-25 10:30|-|cay demlenmis olur|KESIN
+0.5 saat sonra ilacı ver|ALARM|2026-12-25 10:30|-|ilacı ver|KESIN
+0,5 saate toplantıya bağlan|ALARM|2026-12-25 10:30|-|toplantıya bağlan|KESIN
+çeyrek saate evden çık|ALARM|2026-12-25 10:15|-|evden çık|KESIN
+bi çeyrek saat sonra fırına bak|ALARM|2026-12-25 10:15|-|fırına bak|KESIN
+üç çeyrek saat sonra kek çıkar|ALARM|2026-12-25 10:45|-|kek çıkar|KESIN
+bir buçuk saate makine biter|ALARM|2026-12-25 11:30|-|makine biter|KESIN
+birbuçuk saat sonrasına kargoyu sor|ALARM|2026-12-25 11:30|-|kargoyu sor|KESIN
+1.5 saate toptancıya ödeme yap|ALARM|2026-12-25 11:30|-|toptancıya ödeme yap|KESIN
+1,5 saat geçince hamuru aç|ALARM|2026-12-25 11:30|-|hamuru aç|KESIN
+iki buçuk saate bulaşık makinesini boşalt|ALARM|2026-12-25 12:30|-|bulaşık makinesini boşalt|KESIN
+2.5 saat dolunca et pişmiş olur|ALARM|2026-12-25 12:30|-|et pişmiş olur|KESIN
+3,5 saat sonra park süresi doluyor|ALARM|2026-12-25 13:30|-|park süresi doluyor|KESIN
+4 buçuk saate mesai biter|ALARM|2026-12-25 14:30|-|mesai biter|KESIN
+2sa sonra arabanın yerini değiştir|ALARM|2026-12-25 12:00|-|arabanın yerini değiştir|KESIN
+3saate çocukları okuldan al|ALARM|2026-12-25 13:00|-|çocukları okuldan al|KESIN
+1s sonra sunumu gözden geçir|ALARM|2026-12-25 11:00|-|sunumu gözden geçir|KESIN
+4 sa. sonra şurubu içir|ALARM|2026-12-25 14:00|-|şurubu içir|KESIN
+1 saat 15 dakikaya kargoyu teslim al|ALARM|2026-12-25 11:15|-|kargoyu teslim al|KESIN
+1 saat 20 dk sonra otoparktan çık|ALARM|2026-12-25 11:20|-|otoparktan çık|KESIN
+2 saat 45 dakika sonrasına alarm kur|ALARM|2026-12-25 12:45|-|Hatırlatma|KESIN
+1sa 35dk sonra kurutma biter|ALARM|2026-12-25 11:35|-|kurutma biter|KESIN
+2s 10dk geçince boyayı yıka|ALARM|2026-12-25 12:10|-|boyayı yıka|KESIN
+bir saat on dakikaya dişçiye çık|ALARM|2026-12-25 11:10|-|dişçiye çık|KESIN
+üç saat yirmi beş dakika sonra ilaç|ALARM|2026-12-25 13:25|-|ilaç|KESIN
+iki saat çeyrek sonra fırını söndür|ALARM|2026-12-25 12:15|-|fırını söndür|KESIN
+5 saat sonra elektrik gelecekmiş kontrol et|ALARM|2026-12-25 15:00|-|elektrik gelecekmiş kontrol et|KESIN
+8 saat sonrasına vardiya teslimi|ALARM|2026-12-25 18:00|-|vardiya teslimi|KESIN
+12 saat sonra gece ilacını iç|ALARM|2026-12-25 22:00|-|gece ilacını iç|KESIN
+14 saat sonra nöbet devri|ALARM|2026-12-26 00:00|-|nöbet devri|KESIN
+15 saate sunucu yedeğini kontrol et|ALARM|2026-12-26 01:00|-|sunucu yedeğini kontrol et|KESIN
+18 saat geçince tavuğu marinasyondan çıkar|ALARM|2026-12-26 04:00|-|tavuğu marinasyondan çıkar|KESIN
+24 saat sonra pansumanı aç|ALARM|2026-12-26 10:00|-|pansumanı aç|KESIN
+25 saat sonrasına uçuş check-in açılıyor|ALARM|2026-12-26 11:00|-|uçuş check-in açılıyor|KESIN
+36 saat sonra dikişleri kontrol ettir|ALARM|2026-12-26 22:00|-|dikişleri kontrol ettir|KESIN
+48 saate ekşi mayayı besle|ALARM|2026-12-27 10:00|-|ekşi mayayı besle|KESIN
+72 saat sonra beton sulanacak|ALARM|2026-12-28 10:00|-|beton sulanacak|KESIN
+bi iki saate babamı ara|ALARM|2026-12-25 12:00|-|babamı ara|BELIRSIZ
+iki üç saat sonra markete çık|ALARM|2026-12-25 13:00|-|markete çık|BELIRSIZ
+şöyle 3 saat sonra yola çıkarız hatırlat|ALARM|2026-12-25 13:00|-|yola çıkarız|KESIN
+yarım saat kadar sonra su motorunu kapat|ALARM|2026-12-25 10:30|-|su motorunu kapat|BELIRSIZ
+en fazla 2 saat içinde muhasebeyi ara|ALARM|2026-12-25 12:00|-|en fazla 2 saat içinde muhasebeyi ara|BELIRSIZ
+IKI SAAT SONRA KOMBIYI KAPA|ALARM|2026-12-25 12:00|-|KOMBIYI KAPA|KESIN
+iki güne sabah 9da kargoyu sor|ALARM|2026-12-27 09:00|-|kargoyu sor|KESIN
+2 gün sonra akşam 7de halı saha|ALARM|2026-12-27 19:00|-|halı saha|KESIN
+3 güne öğlen 12.30da randevu|ALARM|2026-12-28 12:30|-|randevu|KESIN
+üç gün sonrasına saat 14te banka|ALARM|2026-12-28 14:00|-|banka|KESIN
+4 gün sonra sabah eczaneye git|ALARM|2026-12-29 09:00|-|eczaneye git|KESIN
+5 güne öğleden sonra lastikçiye uğra|ALARM|2026-12-30 15:00|-|lastikçiye uğra|KESIN
+6 gün sonra akşamüstü misafir geliyor|ALARM|2026-12-31 18:00|-|misafir geliyor|KESIN
+7 gün sonra sabah 10da yeni yıl kahvaltısı|ALARM|2027-01-01 10:00|-|yeni yıl kahvaltısı|KESIN
+10 gün sonrasına saat 11de noter|ALARM|2027-01-04 11:00|-|noter|KESIN
+15 gün sonra 16.00da kontrol muayenesi|ALARM|2027-01-09 16:00|-|kontrol muayenesi|KESIN
+30 gün sonra sabah 9da sigorta yenileme|ALARM|2027-01-24 09:00|-|sigorta yenileme|KESIN
+40 gün sonra saat 13te mevlüt|ALARM|2027-02-03 13:00|-|mevlüt|KESIN
+60 gün sonra 10.00da senet vadesi|ALARM|2027-02-23 10:00|-|senet vadesi|KESIN
+90 gün sonrasına sabah 09.00 pasaport yenile|ALARM|2027-03-25 09:00|-|pasaport yenile|KESIN
+100 gün sonra 12.00de sayaç bakımı|ALARM|2027-04-04 12:00|-|sayaç bakımı|KESIN
+bi haftaya sabah 8.30da toplantı|ALARM|2027-01-01 08:30|-|toplantı|KESIN
+1 hafta sonra akşam 8de buluşma|ALARM|2027-01-01 20:00|-|buluşma|KESIN
+iki haftaya öğlen 1de avukatla görüşme|ALARM|2027-01-08 13:00|-|avukatla görüşme|KESIN
+2 hafta sonrasına ikindi gibi halıları al|ALARM|2027-01-08 16:00|-|halıları al|KESIN
+3 hafta sonra sabah 9da araç muayenesi|ALARM|2027-01-15 09:00|-|araç muayenesi|KESIN
+4 hafta sonra 14.00te diyetisyen|ALARM|2027-01-22 14:00|-|diyetisyen|KESIN
+1 hafta 2 gün sonra akşam aramalıyım|ALARM|2027-01-03 19:00|-|aramalıyım|KESIN
+bir buçuk hafta sonra sabah 10da kontrol|ALARM|2027-01-05 10:00|-|kontrol|BELIRSIZ
+1 aya sabah 10da kira yatır|ALARM|2027-01-25 10:00|-|kira yatır|KESIN
+bir ay sonra öğleden sonra vergi dairesi|ALARM|2027-01-25 15:00|-|vergi dairesi|KESIN
+2 ay sonrasına 11.00de gözlük kontrolü|ALARM|2027-02-25 11:00|-|gözlük kontrolü|KESIN
+3 aya sabah 9.30da diş temizliği|ALARM|2027-03-25 09:30|-|diş temizliği|KESIN
+6 ay sonra 09.00da kombi bakımı|ALARM|2027-06-25 09:00|-|kombi bakımı|KESIN
+iki güne hatırlat kargoyu takip et|ALARM|2026-12-27 10:00|-|kargoyu takip et|BELIRSIZ
+3 gün sonra alarm kur çek ödemesi|ALARM|2026-12-28 10:00|-|çek ödemesi|BELIRSIZ
+bir haftaya hatırlat aboneliği iptal edeceğim|ALARM|2027-01-01 10:00|-|aboneliği iptal edeceğim|BELIRSIZ
+10 gün sonra bana hatırlat kartı kapat|ALARM|2027-01-04 10:00|-|kartı kapat|BELIRSIZ
+1 ay sonra hatırlat deneme sürümü bitiyor|ALARM|2027-01-25 10:00|-|deneme sürümü bitiyor|BELIRSIZ
+ertesi güne sabah 8de ilacı iç|ALARM|2026-12-26 08:00|-|ilacı iç|KESIN
+öbür gün öğlen 12de teslimat var|ALARM|2026-12-27 12:00|-|teslimat var|KESIN
+20 dkda bir su iç|ALARM|2026-12-25 10:20|DK:20|su iç|KESIN
+her 15 dakikada bir duruşunu düzelt|ALARM|2026-12-25 10:15|DK:15|duruşunu düzelt|KESIN
+yarım saatte bi gözlerini dinlendir|ALARM|2026-12-25 10:30|DK:30|gözlerini dinlendir|KESIN
+çeyrek saatte bir fırını kontrol et|ALARM|2026-12-25 10:15|DK:15|fırını kontrol et|KESIN
+45 dk arayla mola ver|ALARM|2026-12-25 10:45|DK:45|mola ver|KESIN
+her bir buçuk saatte bir esneme yap|ALARM|2026-12-25 11:30|DK:90|esneme yap|KESIN
+1.5 saatte bir ayağa kalk|ALARM|2026-12-25 11:30|DK:90|ayağa kalk|KESIN
+saat başı bir bardak su|ALARM|2026-12-25 11:00|DK:60|bir bardak su|KESIN
+her saatte bir ekranı kapat|ALARM|2026-12-25 11:00|DK:60|ekranı kapat|KESIN
+2 saatte 1 göz damlası|ALARM|2026-12-25 12:00|DK:120|göz damlası|KESIN
+iki saatte bi bebeği besle|ALARM|2026-12-25 12:00|DK:120|bebeği besle|KESIN
+3 saat arayla ateşini ölç|ALARM|2026-12-25 13:00|DK:180|ateşini ölç|KESIN
+4 saat aralıkla şurup içir|ALARM|2026-12-25 14:00|DK:240|şurup içir|KESIN
+6 saatlik periyotla antibiyotik|ALARM|2026-12-25 16:00|DK:360|antibiyotik|KESIN
+8 saatte bir ağrı kesici al|ALARM|2026-12-25 18:00|DK:480|ağrı kesici al|KESIN
+12 saatte bir insülin|ALARM|2026-12-25 22:00|DK:720|insülin|KESIN
+her 10 dkda bir çorbayı karıştır|ALARM|2026-12-25 10:10|DK:10|çorbayı karıştır|KESIN
+5 dakika arayla sütü kolla|ALARM|2026-12-25 10:05|DK:5|sütü kolla|KESIN
+her 90 dakikada bir ara ver|ALARM|2026-12-25 11:30|DK:90|ara ver|KESIN
+24 saatte bir vitamin al|ALARM|2026-12-26 10:00|DK:1440|vitamin al|KESIN
+48 saatte bir sargıyı değiştir|ALARM|2026-12-27 10:00|DK:2880|sargıyı değiştir|KESIN
+iki günde bir 11.00de çiçekleri sula|ALARM|2026-12-25 11:00|DK:2880|çiçekleri sula|KESIN
+üç günde bir sabah 9da filtreyi temizle|ALARM|2026-12-26 09:00|DK:4320|filtreyi temizle|BELIRSIZ
+15 dk ve 30 dk sonra fırını kontrol et|ALARM|2026-12-25 10:15;2026-12-25 10:30|-|fırını kontrol et|KESIN
+yarım saate bir de 1 saate hatırlat suyu kapat|ALARM|2026-12-25 10:30;2026-12-25 11:00|-|suyu kapat|KESIN
+10 dakikaya ve 45 dakikaya yemeğe bak|ALARM|2026-12-25 10:10;2026-12-25 10:45|-|yemeğe bak|KESIN
+saat 15.00ten 20 dakika önce hazırlan|ALARM|2026-12-25 14:40|-|hazırlan|KESIN
+akşam 8den yarım saat önce yola çık|ALARM|2026-12-25 19:30|-|yola çık|KESIN
+16.00dan çeyrek saat önce kuryeyi ara|ALARM|2026-12-25 15:45|-|kuryeyi ara|KESIN
+uçak 19.30da 2 saat öncesine alarm kur|ALARM|2026-12-25 17:30|-|uçak 19.30da|KESIN
+yarın 9.00dan 45 dk önce kalk|ALARM|2026-12-26 08:15|-|kalk|KESIN
+13.00ten 25 dakika sonra mail at|ALARM|2026-12-25 13:25|-|mail at|KESIN
+saat 12den çeyrek saat sonra kargoyu sor|ALARM|2026-12-25 12:15|-|kargoyu sor|KESIN
+öğleden 1 saat sonra muhasebeyi ara|ALARM|2026-12-25 13:30|-|muhasebeyi ara|BELIRSIZ
+akşam 7den bir buçuk saat sonra ilacı iç|ALARM|2026-12-25 20:30|-|ilacı iç|KESIN
+2 saat ders çalış|YAPILACAK|-|-|2 saat ders çalış|KESIN
+yarım saat tempolu yürü|YAPILACAK|-|-|yarım saat tempolu yürü|KESIN
+15 dakika kitap oku|YAPILACAK|-|-|15 dakika kitap oku|KESIN
+45 dk kardiyo yapılacak|YAPILACAK|-|-|45 dk kardiyo yapılacak|KESIN
+3 saatlik online eğitim bitirilecek|YAPILACAK|-|-|3 saatlik online eğitim bitirilecek|KESIN
+10 dakikalık esneme videosu izle|YAPILACAK|-|-|10 dakikalık esneme videosu izle|KESIN
+bi saatlik yol var trafik açıksa|YAPILACAK|-|-|bi saatlik yol var trafik açıksa|KESIN
+toplantı en az 2 saat sürer|YAPILACAK|-|-|toplantı en az 2 saat sürer|KESIN
+çorbayı yarım saat kısık ateşte kaynat|YAPILACAK|-|-|çorbayı yarım saat kısık ateşte kaynat|KESIN
+3 gün raporluymuş ali|YAPILACAK|-|-|3 gün raporluymuş ali|KESIN
+1 haftalık izin dilekçesi yaz|YAPILACAK|-|-|1 haftalık izin dilekçesi yaz|KESIN
+6 ay garantisi kaldı telefonun|YAPILACAK|-|-|6 ay garantisi kaldı telefonun|KESIN
+iki saatliğine arabayı amcama verdim|YAPILACAK|-|-|iki saatliğine arabayı amcama verdim|KESIN
+beş dakikalığına aşağı inip geliyorum|YAPILACAK|-|-|beş dakikalığına aşağı inip geliyorum|KESIN
+hamuru 20 dakika boyunca yoğur|YAPILACAK|-|-|hamuru 20 dakika boyunca yoğur|KESIN
+pilav piştikten sonra 15 dk dinlensin|YAPILACAK|-|-|pilav piştikten sonra 15 dk dinlensin|KESIN
+her gün 30 dk ingilizce çalış|YAPILACAK|-|-|her gün 30 dk ingilizce çalış|KESIN
+haftada 3 gün 1 saat yüzme|YAPILACAK|-|-|haftada 3 gün 1 saat yüzme|KESIN
+40 dakikalık ders ücreti 600 tl|YAPILACAK|-|-|40 dakikalık ders ücreti 600 tl|KESIN
+1.5 saatte şarj oluyor yeni batarya|YAPILACAK|-|-|1.5 saatte şarj oluyor yeni batarya|KESIN
+20 dakikada 5 km koştu|YAPILACAK|-|-|20 dakikada 5 km koştu|KESIN
+çeyrek saatte biter bu iş|YAPILACAK|-|-|çeyrek saatte biter bu iş|KESIN
+2 günlük kamp malzemesi hazırla|YAPILACAK|-|-|2 günlük kamp malzemesi hazırla|KESIN
+üç aylık kurs taksidi 4500 lira|YAPILACAK|-|-|üç aylık kurs taksidi 4500 lira|KESIN
+saatlik otopark ücreti 120 tl olmuş|YAPILACAK|-|-|saatlik otopark ücreti 120 tl olmuş|KESIN
+15 dakika önce kargocu aradı açamadım|YAPILACAK|-|-|15 dakika önce kargocu aradı açamadım|KESIN
+yarım saat evvel evden çıktı|YAPILACAK|-|-|yarım saat evvel evden çıktı|KESIN
+2 saat oldu antibiyotiği içeli|YAPILACAK|-|-|2 saat oldu antibiyotiği içeli|KESIN
+bi saat önce teslim edilmiş paket|YAPILACAK|-|-|bi saat önce teslim edilmiş paket|KESIN
+üç gün önce göndermiştim evrakları|YAPILACAK|-|-|üç gün önce göndermiştim evrakları|KESIN
+iki hafta evvel konuştuk bu konuyu|YAPILACAK|-|-|iki hafta evvel konuştuk bu konuyu|KESIN
+10 dk önce mesaj attı geri dönmedim|YAPILACAK|-|-|10 dk önce mesaj attı geri dönmedim|KESIN
+bir ay oldu faturayı yatırılalı|YAPILACAK|-|-|bir ay oldu faturayı yatırılalı|KESIN
+5 dakikadır kapıda bekliyorum|YAPILACAK|-|-|5 dakikadır kapıda bekliyorum|KESIN
+2 saattir mahallede elektrik yok|YAPILACAK|-|-|2 saattir mahallede elektrik yok|KESIN
+yarım saattir telefon meşgul çalıyor|YAPILACAK|-|-|yarım saattir telefon meşgul çalıyor|KESIN
+3 gündür başım ağrıyor|YAPILACAK|-|-|3 gündür başım ağrıyor|KESIN
+bir haftadır kargo aktarmada gözüküyor|YAPILACAK|-|-|bir haftadır kargo aktarmada gözüküyor|KESIN
+6 aydır spor salonuna gitmiyorum|YAPILACAK|-|-|6 aydır spor salonuna gitmiyorum|KESIN
+15 dakikaya yetiştiremem bu işi|YAPILACAK|-|-|15 dakikaya yetiştiremem bu işi|KESIN
+yarım saate hazır olmaz yemek|YAPILACAK|-|-|yarım saate hazır olmaz yemek|KESIN
+2 saat sonra aramayın dedi sekreter|YAPILACAK|-|-|2 saat sonra aramayın dedi sekreter|KESIN
+10 dakikaya alarm kurma gerek yok|YAPILACAK|-|-|10 dakikaya alarm kurma gerek yok|KESIN
+bir saate çıkabilirsek şanslıyız|YAPILACAK|-|-|bir saate çıkabilirsek şanslıyız|KESIN
+iki güne kargo gelir dediler|YAPILACAK|-|-|iki güne kargo gelir dediler|KESIN
+bir haftaya sonuçlar açıklanır|YAPILACAK|-|-|bir haftaya sonuçlar açıklanır|KESIN
+on güne kira günü geliyor|YAPILACAK|-|-|on güne kira günü geliyor|KESIN
+4 güne kadar belgeleri toparlamak lazım|YAPILACAK|-|-|4 güne kadar belgeleri toparlamak lazım|KESIN
+çeyrek altın 5400 tl olmuş|YAPILACAK|-|-|çeyrek altın 5400 tl olmuş|KESIN
+yarım ekmek döner ayran al|YAPILACAK|-|-|yarım ekmek döner ayran al|KESIN
+yarım kilo kıyma çektir kasaptan|YAPILACAK|-|-|yarım kilo kıyma çektir kasaptan|KESIN
+duvar saatinin pili bitmiş değiştir|YAPILACAK|-|-|duvar saatinin pili bitmiş değiştir|KESIN
+son dakika golüyle maç 2-1 bitti|YAPILACAK|-|-|son dakika golüyle maç 2-1 bitti|KESIN
+dakika başı reklam çıkıyor uygulamada|YAPILACAK|-|-|dakika başı reklam çıkıyor uygulamada|KESIN
+iki dakikada hallederiz dedi usta|YAPILACAK|-|-|iki dakikada hallederiz dedi usta|KESIN
+saatlerce sıra bekledik noterde|YAPILACAK|-|-|saatlerce sıra bekledik noterde|KESIN
+günlerdir uyumuyorum gözüm kapanıyor|YAPILACAK|-|-|günlerdir uyumuyorum gözüm kapanıyor|KESIN
+aylarca haber vermedi eski kiracı|YAPILACAK|-|-|aylarca haber vermedi eski kiracı|KESIN
+bi ara emreyi arayıp sor|YAPILACAK|-|-|bi ara emreyi arayıp sor|KESIN
+ileride lazım olur wifi şifresi 15dk2026|YAPILACAK|-|-|ileride lazım olur wifi şifresi 15dk2026|KESIN
+kargo takip no 30dk482910|YAPILACAK|-|-|kargo takip no 30dk482910|KESIN
+dakikalık tarife aşımı 35 tl|YAPILACAK|-|-|dakikalık tarife aşımı 35 tl|KESIN
+haftalık bülteni düzenle|YAPILACAK|-|-|haftalık bülteni düzenle|KESIN
+aylık abonman kartına yükleme yap|YAPILACAK|-|-|aylık abonman kartına yükleme yap|KESIN
+gece lambası için sarı ampul al|YAPILACAK|-|-|gece lambası için sarı ampul al|KESIN
+akşam yemeği için nohut ıslat|YAPILACAK|-|-|akşam yemeği için nohut ıslat|KESIN
+bir dakika düşünmeden imzaladı|YAPILACAK|-|-|bir dakika düşünmeden imzaladı|KESIN
+şu an müsait değil sonra dönerim dedi|YAPILACAK|-|-|şu an müsait değil sonra dönerim dedi|KESIN
+fikir 15 dakikalık sesli özet podcasti|FIKIR|-|-|15 dakikalık sesli özet podcasti|KESIN
+fikir yarım saatte hazır tencere yemekleri blogu|FIKIR|-|-|yarım saatte hazır tencere yemekleri blogu|KESIN
+fikir 2 saatlik hafta sonu seramik atölyesi|FIKIR|-|-|2 saatlik hafta sonu seramik atölyesi|KESIN
+fikir 30 günlük şekersiz beslenme takip defteri|FIKIR|-|-|30 günlük şekersiz beslenme takip defteri|KESIN
+fikir her saat başı su hatırlatan akıllı matara|FIKIR|-|-|her saat başı su hatırlatan akıllı matara|KESIN
+fikir 5 dakikaya pişen kamp kahvaltıları videosu|FIKIR|-|-|5 dakikaya pişen kamp kahvaltıları videosu|KESIN
+fikir 10 saniyelik hızlı sesli not widgetı|FIKIR|-|-|10 saniyelik hızlı sesli not widgetı|KESIN
+fikir iki günde bir sulama yapan sensörlü saksı|FIKIR|-|-|iki günde bir sulama yapan sensörlü saksı|KESIN
+fikir çeyrek saatlik mikro dersler uygulaması|FIKIR|-|-|çeyrek saatlik mikro dersler uygulaması|KESIN
+fikir bir haftaya teslim kişiye özel hediye kutusu|FIKIR|-|-|bir haftaya teslim kişiye özel hediye kutusu|KESIN
+10'u 5 geçe kargoyu kontrol et|ALARM|2026-12-25 10:05|-|kargoyu kontrol et|KESIN
+onu çeyrek geçe derse gir|ALARM|2026-12-25 10:15|-|derse gir|KESIN
+11i 20 geçe müdürü ara|ALARM|2026-12-25 11:20|-|müdürü ara|KESIN
+on ikiyi on geçe yemek siparişi ver|ALARM|2026-12-25 12:10|-|yemek siparişi ver|KESIN
+1'i çeyrek geçe kuryeye in|ALARM|2026-12-25 13:15|-|kuryeye in|KESIN
+ikiyi beş geçe bankayı ara|ALARM|2026-12-25 14:05|-|bankayı ara|KESIN
+3ü yirmi beş geçe ilacı al|ALARM|2026-12-25 15:25|-|ilacı al|KESIN
+dördü on geçe servisi bekle|ALARM|2026-12-25 16:10|-|servisi bekle|KESIN
+5'i çeyrek geçe fırını kapat|ALARM|2026-12-25 17:15|-|fırını kapat|KESIN
+altıyı yirmi geçe markete uğra|ALARM|2026-12-25 18:20|-|markete uğra|KESIN
+7'yi 10 geçe diziyi aç|ALARM|2026-12-25 19:10|-|diziyi aç|KESIN
+sekizi çeyrek geçe babamı ara|ALARM|2026-12-25 20:15|-|babamı ara|KESIN
+9u 5 geçe tansiyon ölç|ALARM|2026-12-25 21:05|-|tansiyon ölç|KESIN
+dokuzu yirmi geçe çocukları yatır|ALARM|2026-12-25 21:20|-|çocukları yatır|KESIN
+yediyi çeyrek geçe uyandır|ALARM|2026-12-26 07:15|-|uyandır|KESIN
+altıyı on geçe kalk|ALARM|2026-12-26 06:10|-|kalk|KESIN
+yarın 8'i 25 geçe doktor randevusu|ALARM|2026-12-26 08:25|-|doktor randevusu|KESIN
+sabah dokuzu çeyrek geçe eczaneye git|ALARM|2026-12-26 09:15|-|eczaneye git|KESIN
+gece on ikiyi on geçe sunucuyu yeniden başlat|ALARM|2026-12-26 00:10|-|sunucuyu yeniden başlat|KESIN
+gece 1'i 20 geçe nöbet teslimi|ALARM|2026-12-26 01:20|-|nöbet teslimi|KESIN
+11i çeyrek geçeye toplantı odasını ayarla|ALARM|2026-12-25 11:15|-|toplantı odasını ayarla|KESIN
+2yi 12 geçe tren kalkıyor|ALARM|2026-12-25 14:12|-|tren kalkıyor|KESIN
+4ü 3 geçe yayına bağlan|ALARM|2026-12-25 16:03|-|yayına bağlan|KESIN
+kargoyu teslim al on biri beş geçe|ALARM|2026-12-25 11:05|-|kargoyu teslim al|KESIN
+10u ceyrek gece kahve molası|ALARM|2026-12-25 10:15|-|kahve molası|KESIN
+14ü 10 geçe rapor sunumu|ALARM|2026-12-25 14:10|-|rapor sunumu|KESIN
+19u çeyrek geçe maç başlıyor|ALARM|2026-12-25 19:15|-|maç başlıyor|KESIN
+öğlen 12yi 25 geçe kuryeyi ara|ALARM|2026-12-25 12:25|-|kuryeyi ara|KESIN
+8i yirmi geçe gibi evden çık|ALARM|2026-12-25 20:20|-|evden çık|KESIN
+3ü bi beş geçe beni çaldır|ALARM|2026-12-25 15:05|-|beni çaldır|KESIN
+11'e çeyrek kala mola ver|ALARM|2026-12-25 10:45|-|mola ver|KESIN
+on bire on kala dosya yükle|ALARM|2026-12-25 10:50|-|dosya yükle|KESIN
+12ye beş kala yemekhaneye in|ALARM|2026-12-25 11:55|-|yemekhaneye in|KESIN
+bire çeyrek kala kargocuyu ara|ALARM|2026-12-25 12:45|-|kargocuyu ara|KESIN
+2ye 20 kala toplantıya katıl|ALARM|2026-12-25 13:40|-|toplantıya katıl|KESIN
+üçe on kala servis gelir|ALARM|2026-12-25 14:50|-|servis gelir|KESIN
+4'e 25 kala çocuğu al|ALARM|2026-12-25 15:35|-|çocuğu al|KESIN
+beşe çeyrek kala kasayı say|ALARM|2026-12-25 16:45|-|kasayı say|KESIN
+6ya 5 kala dükkanı topla|ALARM|2026-12-25 17:55|-|dükkanı topla|KESIN
+yediye yirmi kala eve geç|ALARM|2026-12-25 18:40|-|eve geç|KESIN
+8e çeyrek kala yemeği ısıt|ALARM|2026-12-25 19:45|-|yemeği ısıt|KESIN
+dokuza on kala haberi aç|ALARM|2026-12-25 20:50|-|haberi aç|KESIN
+ona beş kala ilacı iç|ALARM|2026-12-25 21:55|-|ilacı iç|KESIN
+10'a çeyrek kala kapıyı kilitle|ALARM|2026-12-25 21:45|-|kapıyı kilitle|KESIN
+5'e çeyrek kala uyandır|ALARM|2026-12-26 04:45|-|uyandır|KESIN
+yediye yirmi kala kalk|ALARM|2026-12-26 06:40|-|kalk|KESIN
+yarın 9a 10 kala noterde ol|ALARM|2026-12-26 08:50|-|noterde ol|KESIN
+gece 12ye beş kala yeni gün mesajı at|ALARM|2026-12-25 23:55|-|yeni gün mesajı at|KESIN
+15e çeyrek kala zoom linkini yolla|ALARM|2026-12-25 14:45|-|zoom linkini yolla|KESIN
+20ye 10 kala sütü ocağa koy|ALARM|2026-12-25 19:50|-|sütü ocağa koy|KESIN
+11e beş var derse yetiş|ALARM|2026-12-25 10:55|-|derse yetiş|KESIN
+on ikiye çeyrek var öğle arası|ALARM|2026-12-25 11:45|-|öğle arası|KESIN
+1e on var kargo şubesine uğra|ALARM|2026-12-25 12:50|-|kargo şubesine uğra|KESIN
+ikiye yirmi var eczaneyi ara|ALARM|2026-12-25 13:40|-|eczaneyi ara|KESIN
+3e çeyrek var fırını aç|ALARM|2026-12-25 14:45|-|fırını aç|KESIN
+dörde beş var servisi kontrol et|ALARM|2026-12-25 15:55|-|servisi kontrol et|KESIN
+6ya 10 var marketten ekmek al|ALARM|2026-12-25 17:50|-|marketten ekmek al|KESIN
+sekize yirmi beş var annemi ara|ALARM|2026-12-25 19:35|-|annemi ara|KESIN
+sabah sekize çeyrek var havalimanına çık|ALARM|2026-12-26 07:45|-|havalimanına çık|KESIN
+10a 20 var çamaşırı as|ALARM|2026-12-25 21:40|-|çamaşırı as|KESIN
+11'e çeyrek kalaya alarm kur|ALARM|2026-12-25 10:45|-|Hatırlatma|KESIN
+üçe on kalada kapıda ol|ALARM|2026-12-25 14:50|-|kapıda ol|KESIN
+4e ceyrek kala ustayı ara|ALARM|2026-12-25 15:45|-|ustayı ara|KESIN
+altiya bes kala kombiyi ac|ALARM|2026-12-25 17:55|-|kombiyi ac|KESIN
+kediyi besle yediye on kala|ALARM|2026-12-25 18:50|-|kediyi besle|KESIN
+12ye 2 dk kala sistem kapanacak|ALARM|2026-12-25 11:58|-|sistem kapanacak|KESIN
+18e 3 dakika var kepengi indir|ALARM|2026-12-25 17:57|-|kepengi indir|KESIN
+16'ya 15 kala doktoru ara|ALARM|2026-12-25 15:45|-|doktoru ara|KESIN
+10a bi on kala ilacı hazırla|ALARM|2026-12-25 21:50|-|ilacı hazırla|KESIN
+10 buçukta kahve iç|ALARM|2026-12-25 10:30|-|kahve iç|KESIN
+onbuçukta maili yolla|ALARM|2026-12-25 10:30|-|maili yolla|KESIN
+11 buçuğa kargoyu hazırla|ALARM|2026-12-25 11:30|-|kargoyu hazırla|KESIN
+on iki buçuk gibi yemeğe çıkalım|ALARM|2026-12-25 12:30|-|yemeğe çıkalım|KESIN
+1 buçukta dişçiye git|ALARM|2026-12-25 13:30|-|dişçiye git|KESIN
+ikibuçukta toplantı başlıyor|ALARM|2026-12-25 14:30|-|toplantı başlıyor|KESIN
+3 buçuk sularında ustaya dön|ALARM|2026-12-25 15:30|-|ustaya dön|KESIN
+dört buçuğa doğru evden çık|ALARM|2026-12-25 16:30|-|evden çık|KESIN
+5 buçuk civarı otobüse bin|ALARM|2026-12-25 17:30|-|otobüse bin|KESIN
+altı buçukta spora git|ALARM|2026-12-25 18:30|-|spora git|KESIN
+7 buçukta maçı aç|ALARM|2026-12-25 19:30|-|maçı aç|KESIN
+sekiz buçuk gibi babamı ara|ALARM|2026-12-25 20:30|-|babamı ara|KESIN
+9 buçuk gibi çay koy|ALARM|2026-12-25 21:30|-|çay koy|KESIN
+6 buçukta kalk|ALARM|2026-12-26 06:30|-|kalk|KESIN
+yedi buçukta uyandır beni|ALARM|2026-12-26 07:30|-|uyandır beni|KESIN
+yarın 9 buçukta avukatla görüşme|ALARM|2026-12-26 09:30|-|avukatla görüşme|KESIN
+gece 12 buçukta çamaşırı çıkar|ALARM|2026-12-26 00:30|-|çamaşırı çıkar|KESIN
+gece bir buçukta vardiyaya geç|ALARM|2026-12-26 01:30|-|vardiyaya geç|KESIN
+iki buçuğa kadar belgeleri teslim et|ALARM|2026-12-25 14:30|-|iki buçuğa kadar belgeleri teslim et|KESIN
+dört buçuktan sonra muhasebeyi ara|ALARM|2026-12-25 16:30|-|dört buçuktan sonra muhasebeyi ara|KESIN
+11 buçukluk derse gir|ALARM|2026-12-25 11:30|-|derse gir|KESIN
+8 bucukta kapiyi kilitle|ALARM|2026-12-25 20:30|-|kapiyi kilitle|KESIN
+14 buçukta kargo gelecek|ALARM|2026-12-25 14:30|-|kargo gelecek|KESIN
+17 buçuğa alarm kur|ALARM|2026-12-25 17:30|-|Hatırlatma|KESIN
+sekiz sularında evi ara|ALARM|2026-12-25 20:00|-|evi ara|KESIN
+4 civarında kırtasiyeye uğra|ALARM|2026-12-25 16:00|-|kırtasiyeye uğra|KESIN
+5 gibi markete in|ALARM|2026-12-25 17:00|-|markete in|KESIN
+altıya doğru çorbayı koy|ALARM|2026-12-25 18:00|-|çorbayı koy|KESIN
+2 dolaylarında kuryeyi bekle|ALARM|2026-12-25 14:00|-|kuryeyi bekle|KESIN
+15.00 sularında müşteriyi geri ara|ALARM|2026-12-25 15:00|-|müşteriyi geri ara|KESIN
+tam 14te yayına gir|ALARM|2026-12-25 14:00|-|yayına gir|KESIN
+düz 3te kapıda buluşalım|ALARM|2026-12-25 15:00|-|kapıda buluşalım|KESIN
+saat tam 11de ihale başlıyor|ALARM|2026-12-25 11:00|-|ihale başlıyor|KESIN
+en geç 17.00'ye kadar raporu yolla|ALARM|2026-12-25 17:00|-|en geç 17.00'ye kadar raporu yolla|KESIN
+13.30'dan sonra banka şubesini ara|ALARM|2026-12-25 13:30|-|13.30'dan sonra banka şubesini ara|KESIN
+16.00'dan itibaren kargoyu alabilirsin|ALARM|2026-12-25 16:00|-|16.00'dan itibaren kargoyu alabilirsin|KESIN
+14-15 arası teslimat var kapıda ol|ALARM|2026-12-25 14:00|-|14-15 arası teslimat var kapıda ol|BELIRSIZ
+11 ile 12 arasında noteri ara|ALARM|2026-12-25 11:00|-|11 ile 12 arasında noteri ara|BELIRSIZ
+18.00-19.00 arası halı saha|ALARM|2026-12-25 18:00|-|18.00-19.00 arası halı saha|KESIN
+gece yarısı kapıyı kilitle|ALARM|2026-12-26 00:00|-|kapıyı kilitle|KESIN
+gece yarısından yarım saat sonra sunucuyu kontrol et|ALARM|2026-12-26 00:30|-|sunucuyu kontrol et|KESIN
+gece 12de kampanya başlıyor|ALARM|2026-12-26 00:00|-|kampanya başlıyor|KESIN
+öğlen 12de ilacı iç|ALARM|2026-12-25 12:00|-|ilacı iç|KESIN
+on dört otuzda diş hekimi|ALARM|2026-12-25 14:30|-|diş hekimi|KESIN
+on altı sıfır sıfırda toplantı|ALARM|2026-12-25 16:00|-|toplantı|KESIN
+sıfır yedi kırkta servis geçiyor|ALARM|2026-12-26 07:40|-|servis geçiyor|KESIN
+on sekiz yirmide eczaneyi ara|ALARM|2026-12-25 18:20|-|eczaneyi ara|KESIN
+yirmi üç sıfır beşte yedeklemeyi başlat|ALARM|2026-12-25 23:05|-|yedeklemeyi başlat|KESIN
+onbeşotuzda doktoru ara|ALARM|2026-12-25 15:30|-|doktoru ara|KESIN
+yirmibirde film başlıyor|ALARM|2026-12-25 21:00|-|film başlıyor|KESIN
+onyedide otobüse yetiş|ALARM|2026-12-25 17:00|-|otobüse yetiş|KESIN
+onbirde muhasebeciyi ara|ALARM|2026-12-25 11:00|-|muhasebeciyi ara|KESIN
+onikide öğle yemeği|ALARM|2026-12-25 12:00|-|öğle yemeği|KESIN
+sekizde spor çantasını hazırla|ALARM|2026-12-25 20:00|-|spor çantasını hazırla|KESIN
+dokuzda ilacı unutma|ALARM|2026-12-25 21:00|-|ilacı unutma|KESIN
+yedide yemek hazır olsun|ALARM|2026-12-25 19:00|-|yemek hazır olsun|KESIN
+üçte kargoyu al|ALARM|2026-12-25 15:00|-|kargoyu al|KESIN
+dörtte fırını aç|ALARM|2026-12-25 16:00|-|fırını aç|KESIN
+14;30 toplantıya bağlan|ALARM|2026-12-25 14:30|-|toplantıya bağlan|KESIN
+16,45 servisi bekle|ALARM|2026-12-25 16:45|-|servisi bekle|KESIN
+18.00'da evden çık|ALARM|2026-12-25 18:00|-|evden çık|KESIN
+19:00'de dükkanı kapat|ALARM|2026-12-25 19:00|-|dükkanı kapat|KESIN
+20.00'a alarm kur|ALARM|2026-12-25 20:00|-|Hatırlatma|KESIN
+13 te yemek molası|ALARM|2026-12-25 13:00|-|yemek molası|KESIN
+15de müşteri gelecek|ALARM|2026-12-25 15:00|-|müşteri gelecek|KESIN
+17'deki toplantıya katıl|ALARM|2026-12-25 17:00|-|toplantıya katıl|KESIN
+14:30daki sunumu unutma|ALARM|2026-12-25 14:30|-|sunumu unutma|KESIN
+03.30 nöbet devri|ALARM|2026-12-26 03:30|-|nöbet devri|KESIN
+05:15 havalimanı transferi|ALARM|2026-12-26 05:15|-|havalimanı transferi|KESIN
+00:00 doğum günü mesajı at|ALARM|2026-12-26 00:00|-|doğum günü mesajı at|KESIN
+24:00 sunucu bakımını başlat|ALARM|2026-12-26 00:00|-|sunucu bakımını başlat|KESIN
+00.15 kredi kartı kesim kontrolü|ALARM|2026-12-26 00:15|-|kredi kartı kesim kontrolü|KESIN
+9.30 bankayı ara|ALARM|2026-12-26 09:30|-|bankayı ara|KESIN
+8.15 servisi yakala|ALARM|2026-12-26 08:15|-|servisi yakala|KESIN
+12.05 ilaç al|ALARM|2026-12-25 12:05|-|ilaç al|KESIN
+12.05 14.00 yıllık kontrol|ALARM|2027-05-12 14:00|-|yıllık kontrol|KESIN
+08.00'de dükkanı aç|ALARM|2026-12-26 08:00|-|dükkanı aç|KESIN
+yarın gece 2de uçak iniyor|ALARM|2026-12-27 02:00|-|uçak iniyor|KESIN
+bu gece 3.30da sahura kalk|ALARM|2026-12-26 03:30|-|sahura kalk|KESIN
+sabaha karşı 4.30da havaalanına çık|ALARM|2026-12-26 04:30|-|havaalanına çık|KESIN
+gece 1de nöbeti teslim et|ALARM|2026-12-26 01:00|-|nöbeti teslim et|KESIN
+akşam 11de fırını söndür|ALARM|2026-12-25 23:00|-|fırını söndür|KESIN
+öğlen 1de avukatı ara|ALARM|2026-12-25 13:00|-|avukatı ara|KESIN
+ikindi 4te çay demle|ALARM|2026-12-25 16:00|-|çay demle|KESIN
+sabah 7de koşuya çık|ALARM|2026-12-26 07:00|-|koşuya çık|KESIN
+4'te kalk havaalanı|ALARM|2026-12-26 04:00|-|kalk havaalanı|KESIN
+8'de uyandır ders var|ALARM|2026-12-26 08:00|-|uyandır ders var|KESIN
+11 ve 16'da antibiyotik|ALARM|2026-12-25 11:00;2026-12-25 16:00|-|antibiyotik|KESIN
+12.30 ve 18.45 tansiyon ölç|ALARM|2026-12-25 12:30;2026-12-25 18:45|-|tansiyon ölç|KESIN
+sabah 8 akşam 8 şurup|ALARM|2026-12-25 20:00;2026-12-26 08:00|-|şurup|KESIN
+her gün 7 buçuk ve 20 buçukta göz damlası|ALARM|2026-12-25 20:30;2026-12-26 07:30|GUN:1,2,3,4,5,6,7|göz damlası|KESIN
+saat 2de bir de 5te ocağa bak|ALARM|2026-12-25 14:00;2026-12-25 17:00|-|ocağa bak|KESIN
+yarın 9.15 ile 14.45te görüşme var|ALARM|2026-12-26 09:15;2026-12-26 14:45|-|görüşme var|KESIN
+10.30 14.30 22.30 ilaç saatleri|ALARM|2026-12-25 10:30;2026-12-25 14:30;2026-12-25 22:30|-|ilaç saatleri|KESIN
+bugün 15te yarın 9da kontrol|ALARM|2026-12-25 15:00;2026-12-26 09:00|-|kontrol|KESIN
+cuma 15.00de rapor teslimi|ALARM|2026-12-25 15:00|-|rapor teslimi|KESIN
+cuma 9.00da yılbaşı sonrası toplantı|ALARM|2027-01-01 09:00|-|yılbaşı sonrası toplantı|KESIN
+onda kaldı benim şarj aleti|YAPILACAK|-|-|onda kaldı benim şarj aleti|KESIN
+birde şu yeni kafeyi deneyelim|YAPILACAK|-|-|birde şu yeni kafeyi deneyelim|KESIN
+gitarla yeni bir beste çalış|YAPILACAK|-|-|gitarla yeni bir beste çalış|KESIN
+on tane yumurta al marketten|YAPILACAK|-|-|on tane yumurta al marketten|KESIN
+iki buçuk kilo patates al|YAPILACAK|-|-|iki buçuk kilo patates al|KESIN
+bir buçuk porsiyon iskender söyledim|YAPILACAK|-|-|bir buçuk porsiyon iskender söyledim|KESIN
+çeyrek karpuz al manavdan|YAPILACAK|-|-|çeyrek karpuz al manavdan|KESIN
+sekizde biri kadar indirim yapmışlar|YAPILACAK|-|-|sekizde biri kadar indirim yapmışlar|KESIN
+yedide yedi yaptı sınavda|YAPILACAK|-|-|yedide yedi yaptı sınavda|KESIN
+onda dokuz ihtimalle yarın yağmur var|YAPILACAK|-|-|onda dokuz ihtimalle yarın yağmur var|KESIN
+dokuz buçuk hafta filmini indir|YAPILACAK|-|-|dokuz buçuk hafta filmini indir|KESIN
+beşe kadar sayıp derin nefes al|YAPILACAK|-|-|beşe kadar sayıp derin nefes al|KESIN
+çeyrek final maçını kaçırma|YAPILACAK|-|-|çeyrek final maçını kaçırma|KESIN
+kol saatinin kordonunu değiştir|YAPILACAK|-|-|kol saatinin kordonunu değiştir|KESIN
+saatim on dakika ileri gidiyor ayarla|YAPILACAK|-|-|saatim on dakika ileri gidiyor ayarla|KESIN
+saat yönünün tersine çevir vanayı|YAPILACAK|-|-|saat yönünün tersine çevir vanayı|KESIN
+sabah akşam bu kremi sürmek lazım|YAPILACAK|-|-|sabah akşam bu kremi sürmek lazım|KESIN
+öğle yemeği menüsünü kontrol et|YAPILACAK|-|-|öğle yemeği menüsünü kontrol et|KESIN
+gece elbisesini kuru temizlemeden al|YAPILACAK|-|-|gece elbisesini kuru temizlemeden al|KESIN
+gece görüşlü kamera fiyatlarına bak|YAPILACAK|-|-|gece görüşlü kamera fiyatlarına bak|KESIN
+süt 34.50 ekmek 12.00 lira tuttu|YAPILACAK|-|-|süt 34.50 ekmek 12.00 lira tuttu|KESIN
+dolmuş ücreti 21.50 olmuş|YAPILACAK|-|-|dolmuş ücreti 21.50 olmuş|KESIN
+ekran oranı 16:9 yerine 21:9 olsun|YAPILACAK|-|-|ekran oranı 16:9 yerine 21:9 olsun|KESIN
+harç karışımı 1:3 oranında yapılacak|YAPILACAK|-|-|harç karışımı 1:3 oranında yapılacak|KESIN
+maç skoru 3-2 bitti son anda|YAPILACAK|-|-|maç skoru 3-2 bitti son anda|KESIN
+uygulama sürümü v14.30 yüklenecek|YAPILACAK|-|-|uygulama sürümü v14.30 yüklenecek|KESIN
+android 15.0 güncellemesini indir|YAPILACAK|-|-|android 15.0 güncellemesini indir|KESIN
+salon halısı 2.30 x 1.60 metre bak|YAPILACAK|-|-|salon halısı 2.30 x 1.60 metre bak|KESIN
+kan şekeri 11.4 çıkmış raporda|YAPILACAK|-|-|kan şekeri 11.4 çıkmış raporda|KESIN
+döviz kuru 19.45 seviyesinde kaldı|YAPILACAK|-|-|döviz kuru 19.45 seviyesinde kaldı|KESIN
+videonun 14:25 dakikasındaki tarifi yaz|YAPILACAK|-|-|videonun 14:25 dakikasındaki tarifi yaz|KESIN
+şarkı 03:45 sürüyor kısaltalım|YAPILACAK|-|-|şarkı 03:45 sürüyor kısaltalım|KESIN
+madde 12.30 uyarınca dilekçe yaz|YAPILACAK|-|-|madde 12.30 uyarınca dilekçe yaz|KESIN
+kat 5 no 14 daire 8 adresi kaydet|YAPILACAK|-|-|kat 5 no 14 daire 8 adresi kaydet|KESIN
+blok 8 no 15 kapı şifresi 1930|YAPILACAK|-|-|blok 8 no 15 kapı şifresi 1930|KESIN
+araç plakası 34 ab 1530 kontrol et|YAPILACAK|-|-|araç plakası 34 ab 1530 kontrol et|KESIN
+12.05.2025 tarihli makbuzu bul|YAPILACAK|-|-|12.05.2025 tarihli makbuzu bul|KESIN
+15/30 taksitli telefon kampanyası|YAPILACAK|-|-|15/30 taksitli telefon kampanyası|KESIN
+madde 4.15 ve 4.20 incelenecek|YAPILACAK|-|-|madde 4.15 ve 4.20 incelenecek|KESIN
+18.000 tl kapora gönderildi|YAPILACAK|-|-|18.000 tl kapora gönderildi|KESIN
+bugün 09.30da doktora gittim|YAPILACAK|-|-|bugün 09.30da doktora gittim|KESIN
+bu sabah 8de evden çıktım|YAPILACAK|-|-|bu sabah 8de evden çıktım|KESIN
+bugün saat 9.15te kargoyu verdim|YAPILACAK|-|-|bugün saat 9.15te kargoyu verdim|KESIN
+az önce 09.45te müdür aradı|YAPILACAK|-|-|az önce 09.45te müdür aradı|KESIN
+dün akşam 21.30da yattım|YAPILACAK|-|-|dün akşam 21.30da yattım|KESIN
+dün 14 buçukta toplantı yaptık|YAPILACAK|-|-|dün 14 buçukta toplantı yaptık|KESIN
+geçen cuma 16.00da teslim ettik|YAPILACAK|-|-|geçen cuma 16.00da teslim ettik|KESIN
+bu sabah 7ye çeyrek kala uyandım|YAPILACAK|-|-|bu sabah 7ye çeyrek kala uyandım|KESIN
+bugün 08.00deki servisi kaçırdım|YAPILACAK|-|-|bugün 08.00deki servisi kaçırdım|KESIN
+saat 09.50de ilaç içmiştim|YAPILACAK|-|-|saat 09.50de ilaç içmiştim|KESIN
+15.00teki toplantı iptal edildi|YAPILACAK|-|-|15.00teki toplantı iptal edildi|KESIN
+saat 18e alarm kurma gerek kalmadı|YAPILACAK|-|-|saat 18e alarm kurma gerek kalmadı|KESIN
+akşam 8de gelemeyeceğim dedi burak|YAPILACAK|-|-|akşam 8de gelemeyeceğim dedi burak|KESIN
+14 buçuktaki dersi haftaya ertelediler|YAPILACAK|-|-|14 buçuktaki dersi haftaya ertelediler|KESIN
+eczane 09.00-19.00 arası açıkmış|YAPILACAK|-|-|eczane 09.00-19.00 arası açıkmış|KESIN
+kargo şubesi hafta içi 17.30da kapanıyormuş|YAPILACAK|-|-|kargo şubesi hafta içi 17.30da kapanıyormuş|KESIN
+bankalar öğlen 12.30-13.30 kapalı|YAPILACAK|-|-|bankalar öğlen 12.30-13.30 kapalı|KESIN
+mesai saatleri 08.30 ile 17.30 arası|YAPILACAK|-|-|mesai saatleri 08.30 ile 17.30 arası|KESIN
+film 21.15te bitiyormuş galiba|YAPILACAK|-|-|film 21.15te bitiyormuş galiba|KESIN
+sabah 9dan önce aramayın demişti|YAPILACAK|-|-|sabah 9dan önce aramayın demişti|KESIN
+yarın dişçi randevum var|YAPILACAK|-|-|yarın dişçi randevum var|KESIN
+pazartesi teslim edilecek proje|YAPILACAK|-|-|pazartesi teslim edilecek proje|KESIN
+akşam 7 ile 8 arasında trafik çok oluyor|YAPILACAK|-|-|akşam 7 ile 8 arasında trafik çok oluyor|KESIN
+öğlen 2 gibi ararım dedi ama aramadı|YAPILACAK|-|-|öğlen 2 gibi ararım dedi ama aramadı|KESIN
+saat 10 oldu hala cevap vermedi|YAPILACAK|-|-|saat 10 oldu hala cevap vermedi|KESIN
+on bire beş kala diye bir kitap vardı|YAPILACAK|-|-|on bire beş kala diye bir kitap vardı|KESIN
+dörde çeyrek kala gelirim demişti|YAPILACAK|-|-|dörde çeyrek kala gelirim demişti|KESIN
+tam saatinde orada olmak gerekiyor|YAPILACAK|-|-|tam saatinde orada olmak gerekiyor|KESIN
+fikir gece 12de otomatik kapanan akıllı priz|FIKIR|-|-|gece 12de otomatik kapanan akıllı priz|KESIN
+fikir sabah 7 buçuk haber özeti bülteni|FIKIR|-|-|sabah 7 buçuk haber özeti bülteni|KESIN
+fikir beşe çeyrek kala kahve indirimi kampanyası|FIKIR|-|-|beşe çeyrek kala kahve indirimi kampanyası|KESIN
+fikir 00:00 temalı gece koşusu etkinliği|FIKIR|-|-|00:00 temalı gece koşusu etkinliği|KESIN
+fikir 12ye beş kala adlı kısa film senaryosu|FIKIR|-|-|12ye beş kala adlı kısa film senaryosu|KESIN
+fikir akşam 8 sularında canlı müzik yapan kafe|FIKIR|-|-|akşam 8 sularında canlı müzik yapan kafe|KESIN
+fikir saat başı çeyrek geçe mola veren ofis düzeni|FIKIR|-|-|saat başı çeyrek geçe mola veren ofis düzeni|KESIN
+fikir öğlen 12.30 hızlı menü servisi|FIKIR|-|-|öğlen 12.30 hızlı menü servisi|KESIN
+fikir 16:9 yerine kare formatlı belgesel serisi|FIKIR|-|-|16:9 yerine kare formatlı belgesel serisi|KESIN
+fikir 24:00 açık sessiz çalışma kütüphanesi|FIKIR|-|-|24:00 açık sessiz çalışma kütüphanesi|KESIN
+bugüne akşam 7de kargo teslimi|ALARM|2026-12-25 19:00|-|kargo teslimi|KESIN
+bu akşam kombiyi yükselt|ALARM|2026-12-25 19:00|-|kombiyi yükselt|KESIN
+akşama babamı görüntülü ara|ALARM|2026-12-25 19:00|-|babamı görüntülü ara|KESIN
+akşamleyin çiçekleri balkondan içeri al|ALARM|2026-12-25 19:00|-|çiçekleri balkondan içeri al|KESIN
+akşamüstü manava uğra|ALARM|2026-12-25 18:00|-|manava uğra|KESIN
+akşamüzeri çamaşırları topla|ALARM|2026-12-25 18:00|-|çamaşırları topla|KESIN
+ikindiye kargocuyu kontrol et|ALARM|2026-12-25 16:00|-|kargocuyu kontrol et|KESIN
+öğleden sonra vergi dairesini ara|ALARM|2026-12-25 15:00|-|vergi dairesini ara|KESIN
+öğleyin yemek fişlerini ver|ALARM|2026-12-25 12:30|-|yemek fişlerini ver|KESIN
+öğlene doğru müdürle görüş|ALARM|2026-12-25 12:30|-|müdürle görüş|BELIRSIZ
+bu gece kapı kilidini kontrol et|ALARM|2026-12-25 22:00|-|kapı kilidini kontrol et|KESIN
+geceleyin bulaşık makinesini çalıştır|ALARM|2026-12-25 22:00|-|bulaşık makinesini çalıştır|KESIN
+bu gece 1.30da sunucu güncellemesi|ALARM|2026-12-26 01:30|-|sunucu güncellemesi|KESIN
+bu gece 2de nöbet teslimi|ALARM|2026-12-26 02:00|-|nöbet teslimi|KESIN
+sabaha simit almayı unutma|ALARM|2026-12-26 09:00|-|simit almayı unutma|KESIN
+sabahleyin eczaneye uğra|ALARM|2026-12-26 09:00|-|eczaneye uğra|KESIN
+yarına sabah ekmek sipariş et|ALARM|2026-12-26 09:00|-|ekmek sipariş et|KESIN
+yarın öğleden sonra lastikçiye git|ALARM|2026-12-26 15:00|-|lastikçiye git|KESIN
+yarın ikindi gibi terziye uğra|ALARM|2026-12-26 16:00|-|terziye uğra|KESIN
+yarın akşamüstü halı saha çantasını hazırla|ALARM|2026-12-26 18:00|-|halı saha çantasını hazırla|KESIN
+yarın akşam annemlere geçiyoruz|ALARM|2026-12-26 19:00|-|annemlere geçiyoruz|KESIN
+yarın gece 12de kampanya bitiyor|ALARM|2026-12-27 00:00|-|kampanya bitiyor|KESIN
+yarın gece 1de uçak kalkıyor|ALARM|2026-12-27 01:00|-|uçak kalkıyor|KESIN
+yarın değil öbür gün sabah 10da kahvaltı|ALARM|2026-12-27 10:00|-|kahvaltı|KESIN
+yarından sonraki gün öğlen 1de buluşma|ALARM|2026-12-27 13:00|-|buluşma|KESIN
+öbürsü gün akşam 8de misafir var|ALARM|2026-12-27 20:00|-|misafir var|KESIN
+öbürkü gün sabah araba muayenesi|ALARM|2026-12-27 09:00|-|araba muayenesi|KESIN
+öbür güne ikindi vakti kargoyu sor|ALARM|2026-12-27 16:00|-|kargoyu sor|KESIN
+ertesi gün akşam 6da dikişleri kontrol et|ALARM|2026-12-26 18:00|-|dikişleri kontrol et|KESIN
+sabaha karşı 5te otogara çık|ALARM|2026-12-26 05:00|-|otogara çık|KESIN
+mesai bitimi eczaneden ilacı al|ALARM|2026-12-25 18:00|-|eczaneden ilacı al|BELIRSIZ
+iş çıkışı markete uğra|ALARM|2026-12-25 18:00|-|markete uğra|BELIRSIZ
+öğle arası bankaya git|ALARM|2026-12-25 12:30|-|bankaya git|BELIRSIZ
+yarin sabah erken 7de yola cik|ALARM|2026-12-26 07:00|-|yola cik|KESIN
+bu cumartesi sabah 10da kursa git|ALARM|2026-12-26 10:00|-|kursa git|KESIN
+bu pazar öğlen 13te aile yemeği|ALARM|2026-12-27 13:00|-|aile yemeği|KESIN
+cumartesiye akşam 7de masa ayırt|ALARM|2026-12-26 19:00|-|masa ayırt|KESIN
+cumartesi gecesi 2de maç başlıyor|ALARM|2026-12-27 02:00|-|maç başlıyor|KESIN
+pazara sabah 8.30da yürüyüş|ALARM|2026-12-27 08:30|-|yürüyüş|KESIN
+pazar gecesi 12de sistem kapanıyor|ALARM|2026-12-28 00:00|-|sistem kapanıyor|KESIN
+pazartesiye sabah 9da evrakları teslim et|ALARM|2026-12-28 09:00|-|evrakları teslim et|KESIN
+pzt 11.30 müşteri sunumu|ALARM|2026-12-28 11:30|-|müşteri sunumu|KESIN
+salıya öğleden sonra 2de diş hekimi|ALARM|2026-12-29 14:00|-|diş hekimi|KESIN
+sal 16.00 bütçe toplantısı|ALARM|2026-12-29 16:00|-|bütçe toplantısı|KESIN
+çarşambaya sabah 8de kan tahlili|ALARM|2026-12-30 08:00|-|kan tahlili|KESIN
+çrş 14.30 avukat görüşmesi|ALARM|2026-12-30 14:30|-|avukat görüşmesi|KESIN
+çar 10da kargo iade|ALARM|2026-12-30 10:00|-|kargo iade|KESIN
+perşembeye akşam 6da halı yıkamayı ara|ALARM|2026-12-31 18:00|-|halı yıkamayı ara|KESIN
+prş 09.15 noter randevusu|ALARM|2026-12-31 09:15|-|noter randevusu|KESIN
+per 15te elektrikçi gelecek|ALARM|2026-12-31 15:00|-|elektrikçi gelecek|KESIN
+cumaya 14.00te rapor gönder|ALARM|2026-12-25 14:00|-|rapor gönder|BELIRSIZ
+cum 16.30 sunucu yedeği|ALARM|2026-12-25 16:30|-|sunucu yedeği|KESIN
+cmt 11de kuaföre git|ALARM|2026-12-26 11:00|-|kuaföre git|KESIN
+cts akşam 8de sinema|ALARM|2026-12-26 20:00|-|sinema|KESIN
+pzr öğlen 12de kahve buluşması|ALARM|2026-12-27 12:00|-|kahve buluşması|KESIN
+paz 17.00de spor salonu|ALARM|2026-12-27 17:00|-|spor salonu|KESIN
+önümüzdeki pazartesi 10.00da toplantı|ALARM|2026-12-28 10:00|-|toplantı|KESIN
+önümüzdeki cuma öğlen 12de aile ziyareti|ALARM|2027-01-01 12:00|-|aile ziyareti|KESIN
+haftaya pazartesi sabah 8.30da okul başlıyor|ALARM|2026-12-28 08:30|-|okul başlıyor|KESIN
+haftaya salı 15.00te doktor kontrolü|ALARM|2026-12-29 15:00|-|doktor kontrolü|KESIN
+gelecek hafta çarşamba 11de banka|ALARM|2026-12-30 11:00|-|banka|KESIN
+gelecek perşembe akşam 9da arkadaşlarla yemek|ALARM|2026-12-31 21:00|-|arkadaşlarla yemek|KESIN
+haftaya cuma sabah 10da yeni yıl mesajı|ALARM|2027-01-01 10:00|-|yeni yıl mesajı|KESIN
+gelecek hafta cumartesi 14te ev bakmaya git|ALARM|2027-01-02 14:00|-|ev bakmaya git|KESIN
+haftaya pazar 16.00da konser|ALARM|2027-01-03 16:00|-|konser|KESIN
+öbür pazartesi 09.00da işe dönüş|ALARM|2027-01-04 09:00|-|işe dönüş|BELIRSIZ
+öbür salı 13.30da mali müşaviri ara|ALARM|2027-01-05 13:30|-|mali müşaviri ara|BELIRSIZ
+öbür çarşamba akşam 7de tiyatro|ALARM|2027-01-06 19:00|-|tiyatro|BELIRSIZ
+öbür cuma 11.00de pasaport randevusu|ALARM|2027-01-08 11:00|-|pasaport randevusu|BELIRSIZ
+iki hafta sonraki pazartesi 10.00da kurul|ALARM|2027-01-04 10:00|-|kurul|BELIRSIZ
+önümüzdeki haftadan sonraki perşembe 15te sunum|ALARM|2027-01-07 15:00|-|sunum|KESIN
+hafta başı sabah 9da muhasebeye mail at|ALARM|2026-12-28 09:00|-|muhasebeye mail at|KESIN
+hafta ortası öğlen 1de kuryeyi sor|ALARM|2026-12-30 13:00|-|kuryeyi sor|BELIRSIZ
+bu hafta sonu sabah 10da pazara çık|ALARM|2026-12-26 10:00|-|pazara çık|BELIRSIZ
+gelecek hafta sonu akşam 8de buluşma|ALARM|2027-01-02 20:00|-|buluşma|BELIRSIZ
+ilk iş günü 09.30da sigortacıyı ara|ALARM|2026-12-28 09:30|-|sigortacıyı ara|KESIN
+ocağın ilk pazartesisi 10.00da bütçe açılışı|ALARM|2027-01-04 10:00|-|bütçe açılışı|KESIN
+şubatın ikinci salısı 14.00te denetim|ALARM|2027-02-09 14:00|-|denetim|KESIN
+martın son cuması 16.00da genel kurul|ALARM|2027-03-26 16:00|-|genel kurul|KESIN
+28.12.2026 14.00 hastane randevusu|ALARM|2026-12-28 14:00|-|hastane randevusu|KESIN
+31/12/2026 saat 17de ofisi kapat|ALARM|2026-12-31 17:00|-|ofisi kapat|KESIN
+02-01-2027 11:30 kahvaltı rezervasyonu|ALARM|2027-01-02 11:30|-|kahvaltı rezervasyonu|KESIN
+5.1.27 09.00da vergi ödemesi|ALARM|2027-01-05 09:00|-|vergi ödemesi|KESIN
+15.01.2027 sabah 10da kira yatır|ALARM|2027-01-15 10:00|-|kira yatır|KESIN
+29.12 16.30da diş temizliği|ALARM|2026-12-29 16:30|-|diş temizliği|KESIN
+04.01 08.30da servis başlıyor|ALARM|2027-01-04 08:30|-|servis başlıyor|KESIN
+19.05 10.00da tören provası|ALARM|2027-05-19 10:00|-|tören provası|KESIN
+2027-02-14 20:00 akşam yemeği rezervasyonu|ALARM|2027-02-14 20:00|-|akşam yemeği rezervasyonu|KESIN
+28 ara 13.00te kargo şubesi|ALARM|2026-12-28 13:00|-|kargo şubesi|KESIN
+30 aralıkta öğlen 12de fatura kesimi|ALARM|2026-12-30 12:00|-|fatura kesimi|KESIN
+31 aralık'a saat 15te pasta siparişi|ALARM|2026-12-31 15:00|-|pasta siparişi|KESIN
+1 ocak 11.00de annemleri ara|ALARM|2027-01-01 11:00|-|annemleri ara|KESIN
+4 oca 09.00da şube açılışı|ALARM|2027-01-04 09:00|-|şube açılışı|KESIN
+14 şub akşam 7de çiçekçi|ALARM|2027-02-14 19:00|-|çiçekçi|KESIN
+21 mar 14.30da bahar şenliği|ALARM|2027-03-21 14:30|-|bahar şenliği|KESIN
+10 nis sabah 9.30da vize başvurusu|ALARM|2027-04-10 09:30|-|vize başvurusu|KESIN
+18 may 16.00da okul toplantısı|ALARM|2027-05-18 16:00|-|okul toplantısı|KESIN
+7 haz öğleden sonra 3te mezuniyet|ALARM|2027-06-07 15:00|-|mezuniyet|KESIN
+22 tem 08.00de uçak bileti kontrol|ALARM|2027-07-22 08:00|-|uçak bileti kontrol|KESIN
+15 ağu akşam 8de yazlık dönüşü|ALARM|2027-08-15 20:00|-|yazlık dönüşü|KESIN
+12 eyl 09.00da kayıt yenileme|ALARM|2027-09-12 09:00|-|kayıt yenileme|KESIN
+25 eki 15.30da sağlık raporu|ALARM|2027-10-25 15:30|-|sağlık raporu|KESIN
+10 kas 09.05te anma töreni|ALARM|2027-11-10 09:05|-|anma töreni|KESIN
+aralığın 29unda saat 10da noter|ALARM|2026-12-29 10:00|-|noter|KESIN
+aralığın 30una akşam 6da et siparişi|ALARM|2026-12-30 18:00|-|et siparişi|KESIN
+ocağın birinde öğlen 1de kahvaltı|ALARM|2027-01-01 13:00|-|kahvaltı|KESIN
+ocağın 5'inde sabah 9da banka|ALARM|2027-01-05 09:00|-|banka|KESIN
+ocağın 18ine 14.00te servis randevusu|ALARM|2027-01-18 14:00|-|servis randevusu|KESIN
+şubatın on dördünde akşam 8de restoran|ALARM|2027-02-14 20:00|-|restoran|KESIN
+martın 3ünde 11.00de mahkeme|ALARM|2027-03-03 11:00|-|mahkeme|KESIN
+nisanın 15inde sabah 8.30da vergi|ALARM|2027-04-15 08:30|-|vergi|KESIN
+mayısın ilk günü 10.00da yürüyüş|ALARM|2027-05-01 10:00|-|yürüyüş|KESIN
+ayın 28i 15.00te aidat yatır|ALARM|2026-12-28 15:00|-|aidat yatır|KESIN
+ayın 30unda sabah 10da elektrik faturası|ALARM|2026-12-30 10:00|-|elektrik faturası|KESIN
+ayın 1inde 09.00da yeni dönem açılışı|ALARM|2027-01-01 09:00|-|yeni dönem açılışı|KESIN
+ayın 15'inde 11.30da kredi taksidi|ALARM|2027-01-15 11:30|-|kredi taksidi|KESIN
+ayın 20sine 16.00da su faturası|ALARM|2027-01-20 16:00|-|su faturası|KESIN
+bu ayın 29unda 14.00te kontrol|ALARM|2026-12-29 14:00|-|kontrol|KESIN
+gelecek ayın 7sinde sabah 9da göz doktoru|ALARM|2027-01-07 09:00|-|göz doktoru|KESIN
+önümüzdeki ayın 12sinde 15.00te teslimat|ALARM|2027-01-12 15:00|-|teslimat|KESIN
+öbür ayın 5inde 10.00da sözleşme yenileme|ALARM|2027-02-05 10:00|-|sözleşme yenileme|BELIRSIZ
+ayın son günü 17.00de sayım yap|ALARM|2026-12-31 17:00|-|sayım yap|KESIN
+ayın son iş günü 16.00da maaş listesi|ALARM|2026-12-31 16:00|-|maaş listesi|KESIN
+ocağın son iş günü 15.00te beyanname ver|ALARM|2027-01-29 15:00|-|beyanname ver|KESIN
+şubatın son günü 11.00de kombi kontrolü|ALARM|2027-02-28 11:00|-|kombi kontrolü|KESIN
+gelecek ayın ortasında sabah 10da stok sayımı|ALARM|2027-01-15 10:00|-|stok sayımı|BELIRSIZ
+gelecek ay başı saat 9da abonelik iptali|ALARM|2027-01-01 09:00|-|abonelik iptali|BELIRSIZ
+yirmi dokuz aralık saat on dörtte doktor|ALARM|2026-12-29 14:00|-|doktor|KESIN
+otuz bir aralık gece on ikide mesaj at|ALARM|2027-01-01 00:00|-|mesaj at|KESIN
+bes ocak sabah dokuzda ehliyet yenileme|ALARM|2027-01-05 09:00|-|ehliyet yenileme|KESIN
+14 SUBAT AKSAM 8DE MASA AYIRT|ALARM|2027-02-14 20:00|-|MASA AYIRT|KESIN
+2028 10 ocak 09.00da pasaport süresi doluyor|ALARM|2028-01-10 09:00|-|pasaport süresi doluyor|KESIN
+seneye 15 haziran 14.00te düğün|ALARM|2027-06-15 14:00|-|düğün|KESIN
+29 aralık saat 17.00ye kadar belgeleri yükle|ALARM|2026-12-29 17:00|-|saat 17.00ye kadar belgeleri yükle|KESIN
+yılbaşı gecesi 23.30da havai fişek için çık|ALARM|2026-12-31 23:30|-|havai fişek için çık|KESIN
+yılbaşı sabahı 10.30da kahvaltı|ALARM|2027-01-01 10:30|-|kahvaltı|KESIN
+yılbaşından bir gün önce 16.00da alışveriş|ALARM|2026-12-31 16:00|-|alışveriş|KESIN
+yılbaşından ertesi gün 11.00de temizlikçi|ALARM|2027-01-02 11:00|-|temizlikçi|KESIN
+yılbaşından sonraki ilk iş günü 09.30da banka|ALARM|2027-01-04 09:30|-|banka|KESIN
+senenin son günü öğlen 12de arşivi kapat|ALARM|2026-12-31 12:00|-|arşivi kapat|KESIN
+yeni yılın ilk günü akşam 7de dedemleri ara|ALARM|2027-01-01 19:00|-|dedemleri ara|KESIN
+sevgililer gününden iki gün önce 15.00te hediye al|ALARM|2027-02-12 15:00|-|hediye al|KESIN
+23 nisandan önceki gün 14.00te bayrak as|ALARM|2027-04-22 14:00|-|bayrak as|KESIN
+1 mayıstan sonraki ilk iş günü 09.00da dilekçe|ALARM|2027-05-03 09:00|-|dilekçe|KESIN
+anneler günü sabah 10da çiçek yolla|ALARM|2027-05-09 10:00|-|çiçek yolla|KESIN
+babalar günü öğlen 12de babamı ara|ALARM|2027-06-20 12:00|-|babamı ara|KESIN
+zafer bayramı sabah 9da yürüyüş|ALARM|2027-08-30 09:00|-|yürüyüş|KESIN
+cumhuriyet bayramında 10.00da kutlama|ALARM|2027-10-29 10:00|-|kutlama|KESIN
+10 ocaktan üç gün önce 14.00te hatırlat bilet al|ALARM|2027-01-07 14:00|-|bilet al|KESIN
+ayın 20sinden iki gün sonra 11.00de kontrol|ALARM|2027-01-22 11:00|-|kontrol|KESIN
+28 aralık ve 30 aralık 10.00da fizik tedavi|ALARM|2026-12-28 10:00;2026-12-30 10:00|-|fizik tedavi|KESIN
+bu salı ve perşembe 15.00te ingilizce dersi|ALARM|2026-12-29 15:00;2026-12-31 15:00|-|ingilizce dersi|KESIN
+4 ocak ve 11 ocak 09.30da değerlendirme|ALARM|2027-01-04 09:30;2027-01-11 09:30|-|değerlendirme|KESIN
+yarın akşam 7de pazar sabah 10da ilaç|ALARM|2026-12-26 19:00;2026-12-27 10:00|-|ilaç|KESIN
+29 aralıkta kargoyu şubeden al öğleden sonra 4te|ALARM|2026-12-29 16:00|-|kargoyu şubeden al|KESIN
+pazartesi notere vekaletnameyi götür saat 10.30da|ALARM|2026-12-28 10:30|-|notere vekaletnameyi götür|KESIN
+15 ocak kredi kartını kapatmayı unutma sabah 9da|ALARM|2027-01-15 09:00|-|kredi kartını kapatmayı unutma|KESIN
+çarşamba arabanın bakımını yaptır öğlen 1de|ALARM|2026-12-30 13:00|-|arabanın bakımını yaptır|KESIN
+seneye bugün saat 10da abonelik yenileniyor|ALARM|2027-12-25 10:00|-|abonelik yenileniyor|KESIN
+pazardan iki kilo mandalina al|YAPILACAK|-|-|pazardan iki kilo mandalina al|KESIN
+semt pazarından taze fasulye bak|YAPILACAK|-|-|semt pazarından taze fasulye bak|KESIN
+pazar arabasının tekerini tamir ettir|YAPILACAK|-|-|pazar arabasının tekerini tamir ettir|KESIN
+pazarlama raporunu yöneticiye ilet|YAPILACAK|-|-|pazarlama raporunu yöneticiye ilet|KESIN
+ev sahibiyle kira pazarlığı yap|YAPILACAK|-|-|ev sahibiyle kira pazarlığı yap|KESIN
+doğalgaz ocağının gözlerini temizle|YAPILACAK|-|-|doğalgaz ocağının gözlerini temizle|KESIN
+ocakbaşı restoranın numarasını kaydet|YAPILACAK|-|-|ocakbaşı restoranın numarasını kaydet|KESIN
+ocağın çakmağı çalışmıyor tamirci çağır|YAPILACAK|-|-|ocağın çakmağı çalışmıyor tamirci çağır|KESIN
+bahçeye maydanoz ekimi için toprak al|YAPILACAK|-|-|bahçeye maydanoz ekimi için toprak al|KESIN
+saç ekimi merkezi yorumlarını oku|YAPILACAK|-|-|saç ekimi merkezi yorumlarını oku|KESIN
+kapıyı aralık bırak kedi balkona çıksın|YAPILACAK|-|-|kapıyı aralık bırak kedi balkona çıksın|KESIN
+fiyat aralığı 1500 ile 2000 tl arası olsun|YAPILACAK|-|-|fiyat aralığı 1500 ile 2000 tl arası olsun|KESIN
+diş aralığı fırçası al eczaneden|YAPILACAK|-|-|diş aralığı fırçası al eczaneden|KESIN
+sahilde martı scooter kirala|YAPILACAK|-|-|sahilde martı scooter kirala|KESIN
+nisana doğum günü hediyesi bak|YAPILACAK|-|-|nisana doğum günü hediyesi bak|KESIN
+eylülün ödünç verdiği kitabı geri götür|YAPILACAK|-|-|eylülün ödünç verdiği kitabı geri götür|KESIN
+kasım ustadan boya badana fiyatı al|YAPILACAK|-|-|kasım ustadan boya badana fiyatı al|KESIN
+cuma abiye emanet anahtarı bırak|YAPILACAK|-|-|cuma abiye emanet anahtarı bırak|KESIN
+şafakla proje notlarını paylaş|YAPILACAK|-|-|şafakla proje notlarını paylaş|KESIN
+bayram amcayı hastanede ziyaret et|YAPILACAK|-|-|bayram amcayı hastanede ziyaret et|KESIN
+bahçedeki salıncağın ipini değiştir|YAPILACAK|-|-|bahçedeki salıncağın ipini değiştir|KESIN
+perşembe pazarı caddesi no 18 adres|YAPILACAK|-|-|perşembe pazarı caddesi no 18 adres|KESIN
+29 ekim bulvarı no 45 daire 6|YAPILACAK|-|-|29 ekim bulvarı no 45 daire 6|KESIN
+19 mayıs mahallesi 3. sokak şube|YAPILACAK|-|-|19 mayıs mahallesi 3. sokak şube|KESIN
+23 nisan ilkokulu karşısındaki kırtasiye|YAPILACAK|-|-|23 nisan ilkokulu karşısındaki kırtasiye|KESIN
+30 ağustos parkı girişinde buluşalım|YAPILACAK|-|-|30 ağustos parkı girişinde buluşalım|KESIN
+gündüz farı ampulünü serviste taktır|YAPILACAK|-|-|gündüz farı ampulünü serviste taktır|KESIN
+güneş gözlüğünün vidasını sıktır|YAPILACAK|-|-|güneş gözlüğünün vidasını sıktır|KESIN
+ayçiçek yağı 5 litre marketten al|YAPILACAK|-|-|ayçiçek yağı 5 litre marketten al|KESIN
+ayakkabı çekeceği al eve|YAPILACAK|-|-|ayakkabı çekeceği al eve|KESIN
+yıllık izin dilekçesini ikya gönder|YAPILACAK|-|-|yıllık izin dilekçesini ikya gönder|KESIN
+yıldız tornavida seti sipariş et|YAPILACAK|-|-|yıldız tornavida seti sipariş et|KESIN
+bayramlık ayakkabı için mağazaya bak|YAPILACAK|-|-|bayramlık ayakkabı için mağazaya bak|KESIN
+yılbaşı ağacı süslerini koliden çıkar|YAPILACAK|-|-|yılbaşı ağacı süslerini koliden çıkar|KESIN
+salı günü kargo gelecek evde ol|YAPILACAK|-|-|salı günü kargo gelecek evde ol|KESIN
+31 aralık başvuru için son gün|YAPILACAK|-|-|31 aralık başvuru için son gün|KESIN
+15 ocak aidat ödeme günü|YAPILACAK|-|-|15 ocak aidat ödeme günü|KESIN
+gelecek hafta çarşamba muayene var|YAPILACAK|-|-|gelecek hafta çarşamba muayene var|KESIN
+ayın son günü elektrik sayacı okunacak|YAPILACAK|-|-|ayın son günü elektrik sayacı okunacak|KESIN
+öbür gün dedemlere gidiyoruz|YAPILACAK|-|-|öbür gün dedemlere gidiyoruz|KESIN
+14 şubatta eşime hediye alacağım|YAPILACAK|-|-|14 şubatta eşime hediye alacağım|KESIN
+2027 mart ayında ehliyet yenilenecek|YAPILACAK|-|-|2027 mart ayında ehliyet yenilenecek|KESIN
+haftaya pazartesi yeni stajyer başlıyor|YAPILACAK|-|-|haftaya pazartesi yeni stajyer başlıyor|KESIN
+bu hafta sonu arabayı yıkatmak lazım|YAPILACAK|-|-|bu hafta sonu arabayı yıkatmak lazım|KESIN
+gelecek ay internet taahhüdü bitiyor|YAPILACAK|-|-|gelecek ay internet taahhüdü bitiyor|KESIN
+yarınki toplantının slaytlarını bitir|YAPILACAK|-|-|yarınki toplantının slaytlarını bitir|KESIN
+cuma günkü sunumun çıktısını al|YAPILACAK|-|-|cuma günkü sunumun çıktısını al|KESIN
+haftaya salıki dersin ödevini yükle|YAPILACAK|-|-|haftaya salıki dersin ödevini yükle|KESIN
+maaş yatınca kredi borcunu kapat|YAPILACAK|-|-|maaş yatınca kredi borcunu kapat|KESIN
+tatilden dönünce kombiyi açtır|YAPILACAK|-|-|tatilden dönünce kombiyi açtır|KESIN
+doğum günümde arkadaşları yemeğe çağır|YAPILACAK|-|-|doğum günümde arkadaşları yemeğe çağır|KESIN
+20 aralık 2026 saat 15te teslim edildi|YAPILACAK|-|-|20 aralık 2026 saat 15te teslim edildi|KESIN
+geçen pazartesi sabah 9da dilekçe verdim|YAPILACAK|-|-|geçen pazartesi sabah 9da dilekçe verdim|KESIN
+evvelsi gün akşam 8de kargo geldi|YAPILACAK|-|-|evvelsi gün akşam 8de kargo geldi|KESIN
+geçen ayın 15inde kirayı yatırdım|YAPILACAK|-|-|geçen ayın 15inde kirayı yatırdım|KESIN
+24 aralıkta saat 16da kargoya verilmiş|YAPILACAK|-|-|24 aralıkta saat 16da kargoya verilmiş|KESIN
+geçen hafta salı öğlen 1de görüştük|YAPILACAK|-|-|geçen hafta salı öğlen 1de görüştük|KESIN
+15.05.1994 doğum tarihini forma yaz|YAPILACAK|-|-|15.05.1994 doğum tarihini forma yaz|KESIN
+10.11.2025 14.30 tarihli makbuzu bul|YAPILACAK|-|-|10.11.2025 14.30 tarihli makbuzu bul|KESIN
+bugün sabah 09.10da eczane aradı|YAPILACAK|-|-|bugün sabah 09.10da eczane aradı|KESIN
+bu cuma sabah 08.30daki servisi kaçırdım|YAPILACAK|-|-|bu cuma sabah 08.30daki servisi kaçırdım|KESIN
+2024 şubat ayında alındı garantisi doldu|YAPILACAK|-|-|2024 şubat ayında alındı garantisi doldu|KESIN
+sütün son kullanma tarihi 03/2027|YAPILACAK|-|-|sütün son kullanma tarihi 03/2027|KESIN
+kart son kullanma tarihi 08/28 yenileme yok|YAPILACAK|-|-|kart son kullanma tarihi 08/28 yenileme yok|KESIN
+belge seri no 25-12-2026-04 kaydet|YAPILACAK|-|-|belge seri no 25-12-2026-04 kaydet|KESIN
+14.05 sayılı yönetmelik maddesini oku|YAPILACAK|-|-|14.05 sayılı yönetmelik maddesini oku|KESIN
+yarın sabah 9daki toplantı iptal edildi|YAPILACAK|-|-|yarın sabah 9daki toplantı iptal edildi|KESIN
+pazartesi 14.00teki muayeneyi erteledik|YAPILACAK|-|-|pazartesi 14.00teki muayeneyi erteledik|KESIN
+bu akşam 7ye alarm kurma gerek kalmadı|YAPILACAK|-|-|bu akşam 7ye alarm kurma gerek kalmadı|KESIN
+31 aralıkta bankalar öğleden sonra kapalıymış|YAPILACAK|-|-|31 aralıkta bankalar öğleden sonra kapalıymış|KESIN
+1 ocak resmi tatil olduğu için kargo dağıtmaz|YAPILACAK|-|-|1 ocak resmi tatil olduğu için kargo dağıtmaz|KESIN
+cumartesi günleri kütüphane 18.00de kapanıyormuş|YAPILACAK|-|-|cumartesi günleri kütüphane 18.00de kapanıyormuş|KESIN
+yarınlar için düzenli birikim hesabı aç|YAPILACAK|-|-|yarınlar için düzenli birikim hesabı aç|KESIN
+bugünün işini yarına bırakmadan toparla|YAPILACAK|-|-|bugünün işini yarına bırakmadan toparla|KESIN
+ay sonu kapanış tutanağını arşivle|YAPILACAK|-|-|ay sonu kapanış tutanağını arşivle|KESIN
+fikir yılbaşı geri sayım duvar takvimi|FIKIR|-|-|yılbaşı geri sayım duvar takvimi|KESIN
+fikir ayın son günü otomatik özet çıkaran bütçe uygulaması|FIKIR|-|-|ayın son günü otomatik özet çıkaran bütçe uygulaması|KESIN
+fikir pazar kahvaltısı menü planlayıcı|FIKIR|-|-|pazar kahvaltısı menü planlayıcı|KESIN
+fikir 14 şubat için el yapımı kart atölyesi|FIKIR|-|-|14 şubat için el yapımı kart atölyesi|KESIN
+fikir 29 şubat doğumlular için kutlama topluluğu|FIKIR|-|-|29 şubat doğumlular için kutlama topluluğu|KESIN
+fikir mevsimsel sebze meyve takvimi posteri|FIKIR|-|-|mevsimsel sebze meyve takvimi posteri|KESIN
+fikir resmi tatilleri birleştirip izin hesaplayan araç|FIKIR|-|-|resmi tatilleri birleştirip izin hesaplayan araç|KESIN
+fikir haftanın her gününe özel kahve demleme rehberi|FIKIR|-|-|haftanın her gününe özel kahve demleme rehberi|KESIN
+fikir ramazan imsakiyesi sade widget tasarımı|FIKIR|-|-|ramazan imsakiyesi sade widget tasarımı|KESIN
+fikir pazartesi sendromunu azaltan kısa sabah bülteni|FIKIR|-|-|pazartesi sendromunu azaltan kısa sabah bülteni|KESIN
