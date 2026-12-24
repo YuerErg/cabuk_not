@@ -14,20 +14,30 @@ Android 8.0 ve üstü gerekir.
 
 | Yazılan | Sonuç |
 |---|---|
-| `mehmeti ara 15.00`, `saat 15'te ara`, `akşam 8'de ara` | Sıradaki o saate alarm |
-| `yarın 9.30 toplantı`, `salı 14.00 ders`, `12 mayıs 10.00 sınav` | O güne alarm |
-| `10 dk sonra çay`, `1 saat 30 dk sonra fırın`, `yarım saat sonra ara` | O kadar süre sonrasına alarm |
+| `mehmeti ara 15.00`, `akşam 8'de ara`, `sekize çeyrek kala ara`, `saat 1530 toplantı` | Sıradaki o saate alarm |
+| `yarın 9.30 toplantı`, `salı 14.00 ders`, `12 mayıs 10.00 sınav`, `12.05 10.00 sınav` | O güne alarm |
+| `10 dk sonra çay`, `1 saat 30 dk sonra fırın`, `yarım saate çık` | O kadar süre sonrasına alarm |
+| `yarın sabah ara`, `akşama ekmek al` | Alışılmış saate alarm: sabah 9.00, öğlen 12.30, akşam 19.00, gece 22.00 |
+| `her gün 9.00 ilaç`, `hafta içi 7.30 kalk`, `salı ve perşembe günleri 14.00 ders` | Tekrarlı alarm |
+| `6 saatte bir ilaç`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
+| `9.00 ve 21.00 ilaç` | İki ayrı alarm |
 | `ekmek al`, `ekmek 12.50 tl` | Yapılacak |
 | `fikir yeni proje` | Fikir |
+| `not: 15.00 yazan kâğıt` | Saat olsa da yapılacak |
 
 - Ne anlaşıldığı, eklemeden önce kutunun altında yazar. Alarm istemiyorsan "Alarmsız"a dokun.
-- "Saat 8" gibi söylenen saatlerde sıradaki 8 alınır. 1 ile 6 arası öğleden sonra sayılır; gece için "gece 3" ya da "03.00" yaz.
-- Tekrarlayan alarm yoktur.
+- "Saat 8" gibi söylenen saatlerde sıradaki 8 alınır. 1 ile 6 arası öğleden sonra sayılır; gece için "gece 3" ya da "03.00" yaz. "7'de uyandır" sabahtır.
+- Dört saatten sık tekrarlar ("2 saatte bir su iç") 23.00 ile 08.00 arasında çalmaz.
+- Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
+- Ana ekrana "Sıradaki alarm" widget'ı eklenebilir.
 
 ## Alarm
 
 - Kilit ekranında tam ekran açılır. Ses kısık başlayıp dokuz saniyede açılır.
-- Aynı anda gelen alarmlar tek ekranda toplanır, birlikte susar ya da birlikte ertelenir (5 dakika).
+- **Durdur** sesi keser, not açık kalır. **Bitti** notu da tamamlar. Tekrarlı alarmda ikisi de yalnızca o seferi kapatır.
+- 5 dk, 30 dk, 1 saat ya da akşama/yarın sabaha ertelenir.
+- Tekrarlı alarmı bitirmek için notu sil ya da notu açıp "Tekrar"dan kaldır.
+- Aynı anda gelen alarmlar tek ekranda toplanır, birlikte susar ya da ertelenir.
 - On dakika susturulmazsa durur ve "Kaçırılan alarm" bildirimi kalır. Telefon kapalıyken geçen alarmlar da böyle bildirilir.
 - Telefon yeniden başlayınca, kilit açılmadan da çalar.
 - Ayarlar > Uygulamalar > "Zorla durdur" bütün alarmları keser; uygulama bir kez açılınca yeniden kurulurlar.
@@ -40,6 +50,8 @@ Android 8.0 ve üstü gerekir.
 | `data` | Notların kaydı |
 | `alarm` | Alarm kurma, çalma, bildirimler |
 | `ui` | Görünüm parçaları |
+| `widget` | Ana ekran widget'ı |
+| `ci` | Emülatörde arayüz turu; `gelistirme` dalında çalışır |
 
 Notlar Android'in kendi yedeğine dahildir; istenmezse `AndroidManifest.xml` içinde `allowBackup` `false` yapılır.
 

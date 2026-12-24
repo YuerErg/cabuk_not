@@ -16,6 +16,8 @@ data class Note(
     val snoozedTo: Long = 0,
     val alarm: AlarmState = AlarmState.NONE,
     val done: Boolean = false,
+    /** Doluysa alarm susturulunca sıradaki güne kurulur. */
+    val repeat: Repeat? = null,
 ) {
     val waiting get() = alarm == AlarmState.WAITING
     val dueAt get() = if (snoozedTo > 0) snoozedTo else alarmAt

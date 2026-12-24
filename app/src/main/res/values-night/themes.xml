@@ -2,6 +2,8 @@
     <color name="window">#0E1310</color>
     <color name="brand">#5CD69B</color>
     <color name="dialog">#181F1B</color>
+    <color name="ink">#E6ECE7</color>
+    <color name="on_brand">#00301C</color>
     <style name="Theme.App" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

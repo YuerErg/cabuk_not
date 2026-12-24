@@ -14,6 +14,7 @@ import com.yuererg.cabuknot.R
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.formatWhen
 
 class NoteAdapter(
@@ -55,6 +56,13 @@ class NoteAdapter(
             row.mark.background = null
             row.markArea.contentDescription = "Fikir"
             row.markArea.setOnClickListener { onOpen(note) }
+        } else if (note.repeat != null && !note.done) {
+            // Tekrarlı not listede işaretlenmez: yanlış dokunuş bütün alarmları kapatmasın.
+            row.mark.setImageResource(R.drawable.ic_repeat)
+            row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.primary)
+            row.mark.background = null
+            row.markArea.contentDescription = "Tekrarlı alarm"
+            row.markArea.setOnClickListener { onOpen(note) }
         } else {
             row.mark.setImageResource(if (note.done) R.drawable.ic_done else 0)
             row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.onPrimary)
@@ -70,6 +78,7 @@ class NoteAdapter(
 
     private fun describe(note: Note): Pair<String, Int> = when {
         note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
+        note.waiting && note.repeat != null -> "${note.repeat.label.capitalizeTr()}, sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
         note.waiting -> "Alarm ${formatWhen(note.alarmAt)}" to skin.primary
         note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
         note.alarm == AlarmState.RANG -> "Çaldı, ${formatWhen(note.alarmAt)}" to skin.muted

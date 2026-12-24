@@ -75,6 +75,7 @@ object Notifications {
             .setFullScreenIntent(open, true)
             .addAction(action(context, R.drawable.ic_snooze, "5 dk ertele", AlarmService.ACTION_SNOOZE, 4))
             .addAction(action(context, R.drawable.ic_close, "Durdur", AlarmService.ACTION_STOP, 5))
+            .addAction(action(context, R.drawable.ic_done, "Bitti", AlarmService.ACTION_DONE, 6))
             .build()
     }
 

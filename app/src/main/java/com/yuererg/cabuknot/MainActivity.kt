@@ -145,6 +145,7 @@ class MainActivity : Activity() {
                 search.setText(q)
             }
         }
+        if (savedInstanceState == null) receive(intent)
         NoteStore.listeners += onStore
         Ringing.listeners += onRinging
         refresh()
@@ -317,6 +318,35 @@ class MainActivity : Activity() {
 
     // ---------------- Yaşam döngüsü ----------------
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receive(intent)
+        refreshPreview()
+    }
+
+    /** Başka uygulamadan paylaşılan ya da seçilen yazı kutuya gelir; ne anlaşıldığı görülüp öyle eklenir. */
+    private fun receive(intent: Intent) {
+        // "Son uygulamalar"dan dönünce aynı yazı bir daha gelmesin.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val shared = when (intent.action) {
+            Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+            ACTION_COMPOSE -> ""
+            else -> null
+        } ?: return
+        val text = shared.toString().replace(Regex("\\s+"), " ").trim().take(2000)
+        if (searchOpen) closeSearch()
+        if (text.isNotEmpty()) setInput(listOf(input.text.toString().trim(), text).filter { it.isNotEmpty() }.joinToString(" "))
+        input.requestFocus()
+        if (intent.action == ACTION_COMPOSE) {
+            // Klavye ancak pencere öne geldikten sonra açılabilir.
+            handler.postDelayed({
+                getSystemService(InputMethodManager::class.java).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+            }, 300)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         resumed = true
@@ -365,27 +395,32 @@ class MainActivity : Activity() {
 
     // ---------------- Not işlemleri ----------------
 
-    private fun read(): Entry {
+    /** Çoğu cümleden bir, "9.00 ve 21.00 ilaç"tan iki sonuç çıkar. */
+    private fun read(): List<Entry> {
         val raw = input.text.toString()
-        val entry = EntryParser().parse(raw)
-        alarmFound = entry.kind == Kind.ALARM
-        return if (withoutAlarm && alarmFound) Entry(Kind.TODO, raw.trim()) else entry
+        val entries = EntryParser().parseAll(raw)
+        alarmFound = entries.first().kind == Kind.ALARM
+        return if (withoutAlarm && alarmFound) listOf(Entry(Kind.TODO, raw.trim())) else entries
     }
 
     private fun add() {
         if (input.text.isBlank()) return
-        val entry = read()
-        val note = Note(
-            NoteStore.nextId(), entry.kind, entry.text, System.currentTimeMillis(), entry.alarmAt,
-            alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE,
-        )
+        val now = System.currentTimeMillis()
+        val firstId = NoteStore.nextId()
+        val added = read().mapIndexed { i, entry ->
+            Note(
+                firstId + i, entry.kind, entry.text, now, entry.alarmAt,
+                alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat,
+            )
+        }
+        val first = added.first()
         // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
-        if (tab != null && tab != note.kind) tab = null
+        if (tab != null && tab != first.kind) tab = null
         if (searchOpen) closeSearch()
         input.setText("")
-        store(NoteStore.save(NoteStore.notes + note))
-        if (note.waiting) {
-            Toast.makeText(this, "Alarm: ${formatWhen(note.alarmAt)}", Toast.LENGTH_SHORT).show()
+        store(NoteStore.save(NoteStore.notes + added))
+        if (first.waiting) {
+            Toast.makeText(this, "Alarm: " + added.joinToString(", ") { formatWhen(it.alarmAt) }, Toast.LENGTH_SHORT).show()
             if (!Notifications.allowed(this)) askNotifications(fromUser = false)
         }
     }
@@ -397,9 +432,9 @@ class MainActivity : Activity() {
 
     private fun open(note: Note) {
         if (dialog?.isShowing == true) return
-        dialog = editNote(this, skin, note) { text, alarmAt ->
+        dialog = editNote(this, skin, note) { text, alarmAt, repeat ->
             val now = System.currentTimeMillis()
-            store(NoteStore.change(setOf(note.id)) { Rules.edited(it, text, alarmAt, now) })
+            store(NoteStore.change(setOf(note.id)) { Rules.edited(it, text, alarmAt, repeat, now) })
             if (NoteStore.find(note.id)?.waiting == true && !Notifications.allowed(this)) askNotifications(fromUser = false)
         }
     }
@@ -479,17 +514,25 @@ class MainActivity : Activity() {
     }
 
     private fun refreshPreview() {
-        val entry = read()
+        val entries = read()
+        val entry = entries.first()
         preview.setTextColor(if (entry.hint != null) skin.amber else skin.primary)
         preview.text = when {
             input.text.isBlank() -> "Saat yazarsan alarm kurulur"
-            entry.kind == Kind.ALARM -> listOfNotNull("Alarm ${formatWhen(entry.alarmAt)}", entry.hint).joinToString("\n")
+            entry.kind == Kind.ALARM -> listOfNotNull(describe(entries), entry.hint).joinToString("\n")
             entry.kind == Kind.IDEA -> "Fikirlere eklenecek"
             else -> entry.hint ?: "Yapılacaklara eklenecek"
         }
         alarmSwitch.show(alarmFound)
         alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
         showParts()
+    }
+
+    /** "Alarm bugün 15:00", "Alarm her gün 09:00, 21:00" */
+    private fun describe(entries: List<Entry>): String {
+        val repeat = entries.first().repeat ?: return "Alarm " + entries.joinToString(", ") { formatWhen(it.alarmAt) }
+        if (repeat.everyMin > 0) return "Alarm ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
+        return "Alarm ${repeat.label} " + entries.map { formatClock(it.alarmAt) }.sorted().joinToString(", ")
     }
 
     private fun setInput(value: String) {
@@ -572,5 +615,10 @@ class MainActivity : Activity() {
         runCatching { startActivity(Intent(action, uri)) }.onFailure {
             runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)) }
         }
+    }
+
+    companion object {
+        /** Widget'taki artı: yazma kutusu klavyeyle açılır. */
+        const val ACTION_COMPOSE = "com.yuererg.cabuknot.YAZ"
     }
 }

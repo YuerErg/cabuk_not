@@ -1,8 +1,14 @@
 package com.yuererg.cabuknot.core
 
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+
 /** Notlar ve alarmlar üzerindeki bütün kararlar. Android'e bağlı değildir, birim testleriyle denetlenir. */
 object Rules {
     const val SNOOZE_MS = 5 * 60_000L
+    private const val EVENING = 20
+    private const val MORNING = 9
 
     /** Bundan daha geç kalan alarm (ör. telefon kapalıydı) çalmaz, "kaçırıldı" diye bildirilir. */
     const val LATE_LIMIT_MS = 10 * 60_000L
@@ -20,27 +26,57 @@ object Rules {
     fun nextAlarm(notes: List<Note>, ringing: Set<Long>): Note? =
         notes.filter { it.waiting && it.id !in ringing }.minByOrNull { it.dueAt }
 
-    fun stopped(note: Note) = note.copy(alarm = AlarmState.RANG, snoozedTo = 0)
+    /** Alarm susturuldu; not açık kalır. Tekrarlıysa sıradaki güne kurulur. */
+    fun stopped(note: Note, now: Long) = again(note, now) ?: note.copy(alarm = AlarmState.RANG, snoozedTo = 0)
 
-    fun snoozed(note: Note, now: Long) = note.copy(alarm = AlarmState.WAITING, snoozedTo = now + SNOOZE_MS)
+    /** Alarm ekranında "Bitti". Tekrarlı notta yalnızca bu seferi biter. */
+    fun finished(note: Note, now: Long) = again(note, now) ?: stopped(note, now).copy(done = true)
 
-    fun missed(note: Note) = note.copy(alarm = AlarmState.MISSED, snoozedTo = 0)
+    fun missed(note: Note, now: Long) = again(note, now) ?: note.copy(alarm = AlarmState.MISSED, snoozedTo = 0)
+
+    private fun again(note: Note, now: Long): Note? = note.repeat?.let {
+        note.copy(alarmAt = it.next(note.alarmAt, now), alarm = AlarmState.WAITING, snoozedTo = 0)
+    }
+
+    /** Uzun erteleme tekrarlı alarmın sıradaki gününü atlatmaz. */
+    fun snoozed(note: Note, until: Long, now: Long): Note {
+        val next = note.repeat?.next(note.alarmAt, now) ?: Long.MAX_VALUE
+        return if (next <= until) stopped(note, now) else note.copy(alarm = AlarmState.WAITING, snoozedTo = until)
+    }
+
+    /** Alarm ekranındaki erteleme seçenekleri: yazı ve çalacağı an. */
+    fun snoozeOptions(now: Long, zone: ZoneId = ZoneId.systemDefault()): List<Pair<String, Long>> {
+        val local = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
+        val later = if (local.hour < EVENING - 1) "Akşam $EVENING.00" to local.toLocalDate().atTime(EVENING, 0)
+        else {
+            // Gece yarısından sonra "yarın" değil, bu sabah kastedilir.
+            val day = if (local.hour < MORNING - 1) local.toLocalDate() else local.toLocalDate().plusDays(1)
+            "Yarın 0$MORNING.00" to day.atTime(MORNING, 0)
+        }
+        return listOf("5 dk" to now + SNOOZE_MS, "30 dk" to now + 30 * 60_000L, "1 saat" to now + 60 * 60_000L) +
+            (later.first to later.second.atZone(zone).toInstant().toEpochMilli())
+    }
 
     /** İşaretlenen notun alarmı (ertelenmişse o da) iptal olur; geri açılınca saati geçmediyse yeniden kurulur. */
     fun toggled(note: Note, now: Long): Note = when {
         !note.done -> note.copy(done = true, alarm = if (note.waiting) AlarmState.NONE else note.alarm, snoozedTo = 0)
+        note.repeat != null -> stopped(note, now).copy(done = false)
         note.kind == Kind.ALARM && note.alarmAt > now -> note.copy(done = false, alarm = AlarmState.WAITING)
         else -> note.copy(done = false)
     }
 
-    fun edited(note: Note, text: String, alarmAt: Long, now: Long): Note {
+    fun edited(note: Note, text: String, alarmAt: Long, repeat: Repeat?, now: Long): Note {
         val changed = note.copy(text = text)
         return when {
             note.kind == Kind.IDEA -> changed
-            alarmAt <= 0 -> changed.copy(kind = Kind.TODO, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE)
-            alarmAt == note.alarmAt -> changed
+            alarmAt <= 0 -> changed.copy(kind = Kind.TODO, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null)
+            alarmAt == note.alarmAt && repeat == note.repeat -> changed
+            repeat != null -> changed.copy(
+                kind = Kind.ALARM, alarmAt = repeat.next(alarmAt, now), snoozedTo = 0, done = false,
+                alarm = AlarmState.WAITING, repeat = repeat,
+            )
             else -> changed.copy(
-                kind = Kind.ALARM, alarmAt = alarmAt, snoozedTo = 0, done = false,
+                kind = Kind.ALARM, alarmAt = alarmAt, snoozedTo = 0, done = false, repeat = null,
                 alarm = if (alarmAt > now) AlarmState.WAITING else AlarmState.NONE,
             )
         }

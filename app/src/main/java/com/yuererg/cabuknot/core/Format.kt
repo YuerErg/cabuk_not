@@ -27,3 +27,5 @@ fun formatDay(ms: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = Z
 
 fun formatWhen(ms: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
     "${formatDay(ms, now, zone)} ${formatClock(ms, zone)}"
+
+fun String.capitalizeTr(): String = replaceFirstChar { it.toString().uppercase(TR) }

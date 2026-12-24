@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.yuererg.cabuknot.alarm.AlarmService
 import com.yuererg.cabuknot.alarm.Ringing
+import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.Skin
@@ -58,13 +59,17 @@ class AlarmActivity : Activity() {
             addView(skin.label(14, 700, skin.primary, "Alarm").apply { gravity = Gravity.CENTER }, skin.size(MATCH, WRAP))
             addView(clock, skin.size(MATCH, WRAP))
             addView(scroll, skin.size(MATCH, 0, 1f, top = 16, bottom = 16))
+            addView(skin.label(14, 700, skin.muted, "Ertele"), skin.size(WRAP, WRAP, bottom = 8))
+            addView(snoozeRow(0, 1), skin.size(MATCH, WRAP))
+            addView(snoozeRow(2, 3), skin.size(MATCH, WRAP, top = 8))
             addView(
-                skin.button("5 dakika ertele", skin.primaryContainer, skin.onPrimaryContainer) { send(AlarmService.ACTION_SNOOZE) },
-                skin.size(MATCH, 72),
-            )
-            addView(
-                skin.button("Durdur", skin.primary, skin.onPrimary) { send(AlarmService.ACTION_STOP) },
-                skin.size(MATCH, 72, top = 12),
+                skin.row(
+                    skin.button("Durdur", skin.primaryContainer, skin.onPrimaryContainer) { send(AlarmService.ACTION_STOP) }
+                        .apply { layoutParams = skin.size(0, 72, 1f, right = 8) },
+                    skin.button("Bitti", skin.primary, skin.onPrimary) { send(AlarmService.ACTION_DONE) }
+                        .apply { layoutParams = skin.size(0, 72, 1f) },
+                ),
+                skin.size(MATCH, WRAP, top = 20),
             )
         }
         val root = skin.column().apply {
@@ -107,7 +112,18 @@ class AlarmActivity : Activity() {
         )
     }
 
-    private fun send(action: String) {
-        startService(Intent(this, AlarmService::class.java).setAction(action))
+    private fun snoozeRow(first: Int, second: Int): LinearLayout = skin.row().apply {
+        for (i in listOf(first, second)) {
+            val label = Rules.snoozeOptions(System.currentTimeMillis())[i].first
+            val button = skin.button(label, skin.raised, skin.text) {
+                // Süre, ekran açıldığında değil dokunulduğunda başlar.
+                send(AlarmService.ACTION_SNOOZE, Rules.snoozeOptions(System.currentTimeMillis())[i].second)
+            }
+            addView(button, skin.size(0, 56, 1f, right = if (i == first) 8 else 0))
+        }
+    }
+
+    private fun send(action: String, until: Long = 0) {
+        startService(Intent(this, AlarmService::class.java).setAction(action).putExtra(AlarmService.EXTRA_UNTIL, until))
     }
 }

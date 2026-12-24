@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Çabuk Not</string>
+    <string name="widget_description">Sıradaki alarmı gösterir, hızlıca not eklersin.</string>
 </resources>

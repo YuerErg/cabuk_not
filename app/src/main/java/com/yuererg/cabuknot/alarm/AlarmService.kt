@@ -47,7 +47,8 @@ class AlarmService : Service() {
 
     private val giveUp = Runnable {
         val missed = Ringing.notes
-        finish(Rules::missed)
+        val now = System.currentTimeMillis()
+        finish { Rules.missed(it, now) }
         Notifications.missed(this, missed)
     }
 
@@ -55,11 +56,13 @@ class AlarmService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStart = startId
+        val now = System.currentTimeMillis()
         when (intent?.action) {
-            ACTION_STOP -> finish(Rules::stopped)
+            ACTION_STOP -> finish { Rules.stopped(it, now) }
+            ACTION_DONE -> finish { Rules.finished(it, now) }
             ACTION_SNOOZE -> {
-                val now = System.currentTimeMillis()
-                finish { Rules.snoozed(it, now) }
+                val until = maxOf(intent.getLongExtra(EXTRA_UNTIL, 0), now + Rules.SNOOZE_MS)
+                finish { Rules.snoozed(it, until, now) }
             }
             else -> ring()
         }
@@ -79,7 +82,7 @@ class AlarmService : Service() {
             return
         }
         if (all.isEmpty()) {
-            finish(Rules::stopped)
+            finish { it }
             return
         }
         Ringing.ids = all
@@ -188,6 +191,10 @@ class AlarmService : Service() {
     companion object {
         const val ACTION_RING = "com.yuererg.cabuknot.BASLAT"
         const val ACTION_STOP = "com.yuererg.cabuknot.DURDUR"
+        const val ACTION_DONE = "com.yuererg.cabuknot.BITTI"
+
+        /** Ertelenen an; verilmezse 5 dakika sonrası. */
+        const val EXTRA_UNTIL = "ne_zaman"
         const val ACTION_SNOOZE = "com.yuererg.cabuknot.ERTELE"
         private const val TAG = "AlarmService"
         private val ALARM_AUDIO: AudioAttributes = AudioAttributes.Builder()

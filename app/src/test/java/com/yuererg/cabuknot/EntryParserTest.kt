@@ -11,7 +11,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ErrorCollector
 
 class EntryParserTest {
     private val zone = ZoneId.of("Europe/Istanbul")
@@ -22,7 +24,11 @@ class EntryParserTest {
     private fun parse(s: String, now: String = "2026-12-25T10:00") =
         parser.parse(s, LocalDateTime.parse(now).atZone(zone).toInstant().toEpochMilli())
 
-    private fun alarm(s: String, at: String, text: String, now: String = "2026-12-25T10:00") {
+    /** İlk yanlışta durmaz; bir testteki bütün yanlış cümleler birlikte görünür. */
+    @get:Rule val errors = ErrorCollector()
+    private fun check(block: () -> Unit) = try { block() } catch (e: AssertionError) { errors.addError(e) }
+
+    private fun alarm(s: String, at: String, text: String, now: String = "2026-12-25T10:00") = check {
         val e = parse(s, now)
         assertEquals(s, Kind.ALARM, e.kind)
         val actual = LocalDateTime.ofInstant(Instant.ofEpochMilli(e.alarmAt), zone).format(format)
@@ -30,12 +36,12 @@ class EntryParserTest {
         assertEquals(s, text, e.text)
     }
 
-    private fun todo(vararg all: String) = all.forEach { s ->
+    private fun todo(vararg all: String) = all.forEach { s -> check {
         val e = parse(s)
         assertEquals(s, Kind.TODO, e.kind)
         assertEquals(s, 0L, e.alarmAt)
         assertEquals(s, s, e.text)
-    }
+    } }
 
     @Test fun `saat`() {
         alarm("mehmeti ara 15.00", "2026-12-25 15:00", "mehmeti ara")
@@ -129,7 +135,8 @@ class EntryParserTest {
             assertNotNull(s, e.hint)
         }
         assertNull(parse("pazar alışverişi").hint)
-        assertNotNull(parse("her gün 11.00 ilaç").hint)
+        assertNotNull(parse("her gün ilaç").hint)
+        assertNotNull(parse("her yıl 12 mayıs 10.00 doğum günü").hint)
     }
 
     @Test fun `anlami saate bagli cumle bozulmaz`() {
@@ -162,11 +169,12 @@ class EntryParserTest {
     @Test fun `rastgele metin cokmez`() {
         val parts = listOf(
             "saat", "15", "15.00", "yarım", "buçuk", "sonra", "dk", "gün", "haftaya", "'te", "99.99", ".", ":", "'", "akşam", "gece",
-            "31", "şubat", "2027", "on", "bir", "İ", "😀", "\n", "cuma", "0", "fikir", "31.12.0000", "9999", "-", "|", "$",
+            "9.00 ve 21.00", "ve", ",", "her", "salı", "günleri", "saatte bir", "ayın", "geçe", "kala", "8'i", "sabaha", "12.05", "hatırlat", "31", "şubat", "2027", "on", "bir", "İ", "😀", "\n", "cuma", "0", "fikir", "31.12.0000", "9999", "-", "|", "$",
         )
         val random = java.util.Random(7)
         repeat(60_000) {
             val s = (0..random.nextInt(7)).joinToString(if (random.nextBoolean()) " " else "") { parts[random.nextInt(parts.size)] }
+            parser.parseAll(s)
             val e = parse(s)
             if (s.isNotBlank()) assertTrue("[$s]", e.text.isNotBlank())
             assertEquals(s.length, fold(s).length)
@@ -177,5 +185,118 @@ class EntryParserTest {
         assertEquals("çay 10 dk sonra", EntryParser.withDelay("çay ", "10 dk sonra"))
         assertEquals("çay 30 dk sonra", EntryParser.withDelay("çay 10 dk sonra", "30 dk sonra"))
         assertEquals("1 saat sonra", EntryParser.withDelay("", "1 saat sonra"))
+    }
+
+    private fun repeat(s: String, label: String, at: String, text: String) {
+        alarm(s, at, text)
+        check { assertEquals(s, label, parse(s).repeat?.label) }
+    }
+
+    @Test fun `tekrar`() {
+        repeat("her gün 9.00 ilaç", "her gün", "2026-12-26 09:00", "ilaç")
+        repeat("hergün saat 21.30 ilaç", "her gün", "2026-12-25 21:30", "ilaç")
+        repeat("HER GÜN 9.00 İLAÇ", "her gün", "2026-12-26 09:00", "İLAÇ")
+        repeat("her sabah 7'de kalk", "her gün", "2026-12-26 07:00", "kalk")
+        repeat("akşamları 8'de yürüyüş", "her gün", "2026-12-25 20:00", "yürüyüş")
+        repeat("her akşam ilaç", "her gün", "2026-12-25 19:00", "ilaç")
+        repeat("hafta içi 7.30 kalk", "hafta içi", "2026-12-28 07:30", "kalk")
+        repeat("hafta içi her gün 7.30 kalk", "hafta içi", "2026-12-28 07:30", "kalk")
+        repeat("hafta sonları 11.00 spor", "hafta sonları", "2026-12-26 11:00", "spor")
+        repeat("her salı 14.00 ders", "her salı", "2026-12-29 14:00", "ders")
+        repeat("her hafta salı 14.00 ders", "her salı", "2026-12-29 14:00", "ders")
+        repeat("salı ve perşembe günleri 14.00 ders", "her salı, perşembe", "2026-12-29 14:00", "ders")
+        repeat("pazartesi, çarşamba, cuma 18.00 spor", "her pazartesi, çarşamba, cuma", "2026-12-25 18:00", "spor")
+        repeat("cumaları 13.00 toplantı", "her cuma", "2026-12-25 13:00", "toplantı")
+        repeat("her cuma gece 1'de maç", "her cumartesi", "2026-12-26 01:00", "maç")
+        repeat("her ayın 15'i 10.00 kira", "her ayın 15. günü", "2027-01-15 10:00", "kira")
+        repeat("her ayın 1'inde saat 10'da kira", "her ayın 1. günü", "2027-01-01 10:00", "kira")
+        repeat("6 saatte bir ilaç", "6 saatte bir", "2026-12-25 16:00", "ilaç")
+        repeat("her 8 saatte bir 7.00 ilaç", "8 saatte bir", "2026-12-25 15:00", "ilaç")
+        repeat("2 saatte bir su iç", "2 saatte bir", "2026-12-25 12:00", "su iç")
+        repeat("3 günde bir 10.30 çiçek sula", "3 günde bir", "2026-12-25 10:30", "çiçek sula")
+        repeat("gün aşırı 20.00 ilaç", "2 günde bir", "2026-12-25 20:00", "ilaç")
+    }
+
+    @Test fun `soylenen dakikalar`() {
+        alarm("8'i 10 geçe ara", "2026-12-25 20:10", "ara")
+        alarm("akşam 8'e 10 kala ara", "2026-12-25 19:50", "ara")
+        alarm("sekize çeyrek kala ara", "2026-12-25 19:45", "ara")
+        alarm("yediyi yirmi geçe ara", "2026-12-25 19:20", "ara")
+        alarm("saat 1530 toplantı", "2026-12-25 15:30", "toplantı")
+        alarm("saat 15 30 toplantı", "2026-12-25 15:30", "toplantı")
+        alarm("yedide ara", "2026-12-25 19:00", "ara")
+        alarm("beşte ara", "2026-12-25 17:00", "ara")
+        alarm("8 gibi ara", "2026-12-25 20:00", "ara")
+    }
+
+    @Test fun `gun bolumunden saat secilir`() {
+        alarm("yarın sabah ara", "2026-12-26 09:00", "ara")
+        alarm("bu akşam ekmek al", "2026-12-25 19:00", "ekmek al")
+        alarm("akşama ekmek al", "2026-12-25 19:00", "ekmek al")
+        alarm("salı öğleden sonra doktor", "2026-12-29 15:00", "doktor")
+        alarm("birazdan ara", "2026-12-25 10:15", "ara")
+        assertNotNull(parse("yarın sabah ara").hint)
+    }
+
+    @Test fun `daha cok tarih ve sure`() {
+        alarm("yarım saate çık", "2026-12-25 10:30", "çık")
+        alarm("10 dakikaya ara", "2026-12-25 10:10", "ara")
+        alarm("1 saat 15 dakikaya ara", "2026-12-25 11:15", "ara")
+        alarm("2 ay sonra 9.00 muayene", "2027-02-25 09:00", "muayene")
+        alarm("12.05 14.00 sınav", "2027-05-12 14:00", "sınav")
+        alarm("12/05 14.00 sınav", "2027-05-12 14:00", "sınav")
+        alarm("12 mayıs çarşamba 14.00 sınav", "2027-05-12 14:00", "sınav")
+        alarm("ayın 28'inde 10.00 fatura", "2026-12-28 10:00", "fatura")
+        alarm("gelecek hafta salı 14.00 ders", "2026-12-29 14:00", "ders")
+        alarm("haftaya bugün 14.00 ders", "2027-01-01 14:00", "ders")
+        alarm("hafta sonu 11.00 maç", "2026-12-26 11:00", "maç")
+        alarm("cumaya kadar bitir 15.00", "2026-12-25 15:00", "cumaya kadar bitir")
+        alarm("cuma namazı 13.00", "2026-12-25 13:00", "cuma namazı")
+        alarm("12.05 ilaç", "2026-12-25 12:05", "ilaç")
+    }
+
+    @Test fun `komut sozleri nottan cikar`() {
+        alarm("bana yarın 9.00'da ilacı hatırlat", "2026-12-26 09:00", "ilacı")
+        alarm("7.30'a alarm kur", "2026-12-26 07:30", "Hatırlatma")
+        alarm("yarın 7.30 için alarm kur", "2026-12-26 07:30", "Hatırlatma")
+        alarm("Yarın 3'te buluşalım mı?", "2026-12-26 15:00", "buluşalım mı?")
+    }
+
+    @Test fun `yaniltici cumleler alarm kurmaz`() {
+        todo(
+            "Beste'yi ara", "beste yap", "üçte biri bitti", "ikide bir arıyor", "akşam yemeği yap", "gece lambası al", "ona 10 var",
+            "sürüm 1.20", "sayfa 12.15", "fiyat 12.50", "12.50 liraya al", "bir de süt al", "onda kaldı", "her şeyi topla",
+            "haftada bir", "yarın akşam yemeği yap", "akşama kadar bitir", "2.30 saat sürer", "1/2 ekmek",
+        )
+        assertEquals("15.00 olan", parse("not: 15.00 olan").text)
+        assertEquals(Kind.TODO, parse("not: 15.00 olan").kind)
+    }
+
+    @Test fun `birden cok saat`() {
+        fun all(s: String, vararg at: String, text: String) = check {
+            val e = parser.parseAll(s, LocalDateTime.parse("2026-12-25T10:00").atZone(zone).toInstant().toEpochMilli())
+            assertEquals(s, at.toList(), e.map { LocalDateTime.ofInstant(Instant.ofEpochMilli(it.alarmAt), zone).toString() })
+            assertTrue(s, e.all { it.text == text })
+        }
+        all("9.00 ve 21.00 ilaç", "2026-12-25T21:00", "2026-12-26T09:00", text = "ilaç")
+        all("her gün saat 8'de ve 20'de ilaç", "2026-12-25T20:00", "2026-12-26T08:00", text = "ilaç")
+        all("ilaç 8.00, 14.00, 20.00", "2026-12-25T14:00", "2026-12-25T20:00", "2026-12-26T08:00", text = "ilaç")
+        all("yarın 3 ve 5'te ara", "2026-12-26T15:00", "2026-12-26T17:00", text = "ara")
+        all("mehmeti ara 15.00", "2026-12-25T15:00", text = "mehmeti ara")
+        check { assertEquals(1, parser.parseAll("2 ve 3 numara").size) }
+        check { assertNotNull(parse("Salı 9:00 fizik, 11:00 devre").hint) }
+        check { assertNull(parse("yarın 13.00-15.00 arası kargo").hint) }
+    }
+
+    @Test fun `gunluk cumleler`() {
+        alarm("cumartesi akşamı 7'de yemek", "2026-12-26 19:00", "yemek")
+        alarm("beni 7'de uyandır", "2026-12-26 07:00", "beni uyandır")
+        alarm("yarın 6'da kalk", "2026-12-26 06:00", "kalk")
+        alarm("ikindi 4'te ara", "2026-12-25 16:00", "ara")
+        alarm("Yarın saat 3 gibi Ahmet'le buluşma", "2026-12-26 15:00", "Ahmet'le buluşma")
+        alarm("31 aralık gece 12 kutlama", "2027-01-01 00:00", "kutlama")
+        repeat("hafta içi her sabah 7'de kalk", "hafta içi", "2026-12-28 07:00", "kalk")
+        repeat("her hafta 9.00 temizlik", "haftada bir", "2026-12-26 09:00", "temizlik")
+        todo("TL 15.00 kahve", "yarım saat ders çalış", "0555 123 45 67 ara", "saat kaçta geleceğini sor")
     }
 }

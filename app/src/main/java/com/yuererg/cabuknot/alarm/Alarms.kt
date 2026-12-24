@@ -8,6 +8,7 @@ import android.os.Build
 import com.yuererg.cabuknot.MainActivity
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.data.NoteStore
+import com.yuererg.cabuknot.widget.NextAlarmWidget
 
 /**
  * Android'de her zaman tek alarm kuruludur: sıradaki. O çalınca bir sonraki kurulur.
@@ -19,7 +20,7 @@ object Alarms {
         val now = System.currentTimeMillis()
         val late = Rules.overdue(NoteStore.notes, now, Ringing.ids)
         if (late.isNotEmpty()) {
-            NoteStore.change(late.mapTo(HashSet()) { it.id }, Rules::missed)
+            NoteStore.change(late.mapTo(HashSet()) { it.id }) { Rules.missed(it, now) }
             Notifications.missed(context, late)
         }
         val manager = context.getSystemService(AlarmManager::class.java)
@@ -27,6 +28,7 @@ object Alarms {
             context, 1, Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_FIRE), FLAGS,
         )
         val next = Rules.nextAlarm(NoteStore.notes, Ringing.ids)
+        NextAlarmWidget.refresh(context)
         if (next == null) {
             manager.cancel(fire)
             return

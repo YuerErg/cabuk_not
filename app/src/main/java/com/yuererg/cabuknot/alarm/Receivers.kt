@@ -27,11 +27,12 @@ class AlarmReceiver : BroadcastReceiver() {
 
         /** Servis çalışamadığında: sesi bildirimin kendisi çalar. */
         fun ringWithNotification(context: Context) {
-            val due = Rules.toRing(NoteStore.notes, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            val due = Rules.toRing(NoteStore.notes, now)
             Ringing.ids = emptySet()
             if (due.isNotEmpty()) {
                 Notifications.fallback(context, due)
-                NoteStore.change(due.mapTo(HashSet()) { it.id }, Rules::stopped)
+                NoteStore.change(due.mapTo(HashSet()) { it.id }) { Rules.stopped(it, now) }
             }
             Alarms.sync(context)
         }
@@ -41,11 +42,14 @@ class AlarmReceiver : BroadcastReceiver() {
 /** Telefon açılınca, saat değişince, uygulama güncellenince ya da alarm izni verilince alarmı yeniden kurar. */
 class SystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in ACTIONS) Alarms.sync(context)
+        if (intent.action in ACTIONS || intent.action == ACTION_NEW_DAY) Alarms.sync(context)
     }
 
-    private companion object {
-        val ACTIONS = setOf(
+    companion object {
+        /** Gece yarısı: widget'taki "yarın" yazısı "bugün" olur. */
+        const val ACTION_NEW_DAY = "com.yuererg.cabuknot.YENI_GUN"
+
+        private val ACTIONS = setOf(
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_LOCKED_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,

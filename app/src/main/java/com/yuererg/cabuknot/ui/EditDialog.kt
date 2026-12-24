@@ -9,6 +9,9 @@ import android.view.View
 import android.widget.EditText
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Repeat
+import com.yuererg.cabuknot.core.capitalizeTr
+import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatWhen
 import java.time.Instant
 import java.time.LocalDate
@@ -16,9 +19,10 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /** Notun yazısını ve alarmını değiştirir. Geçmiş bir saat ya da boş yazı kaydedilmez. */
-fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, alarmAt: Long) -> Unit): AlertDialog {
+fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, alarmAt: Long, repeat: Repeat?) -> Unit): AlertDialog {
     val zone = ZoneId.systemDefault()
     var alarmAt = note.alarmAt
+    var repeat = note.repeat
 
     val input = EditText(activity).apply {
         skin.style(this, 16, 500, skin.text)
@@ -32,10 +36,20 @@ fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, 
     val problem = skin.label(13, 500, skin.error).apply { show(false) }
     val status = skin.label(16, 700)
     lateinit var remove: View
+    lateinit var dayButton: View
+    lateinit var repeatButton: View
 
     fun refresh() {
-        status.text = if (alarmAt > 0) "Alarm: ${formatWhen(alarmAt)}" else "Alarm yok"
+        val rule = repeat
+        status.text = when {
+            alarmAt <= 0 -> "Alarm yok"
+            rule == null -> "Alarm: ${formatWhen(alarmAt)}"
+            rule.everyMin > 0 -> "Alarm: ${rule.label}, ${formatWhen(alarmAt)}"
+            else -> "Alarm: ${rule.label} ${formatClock(alarmAt)}"
+        }
         remove.show(alarmAt > 0)
+        dayButton.show(rule == null) // tekrarlıda gün, tekrardan gelir
+        repeatButton.show(alarmAt > 0)
         problem.show(false)
     }
 
@@ -64,7 +78,24 @@ fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, 
         ).show()
     }
 
-    remove = skin.textButton("Kaldır", skin.error) { alarmAt = 0; refresh() }
+    fun pickRepeat() {
+        val chosen = BooleanArray(7) { i -> (repeat?.days ?: 0) and (1 shl i) != 0 }
+        AlertDialog.Builder(activity)
+            .setTitle("Hangi günler çalsın?")
+            .setMultiChoiceItems(Repeat.DAY_NAMES.map { it.capitalizeTr() }.toTypedArray(), chosen) { _, i, on -> chosen[i] = on }
+            .setPositiveButton("Tamam") { _, _ ->
+                val days = chosen.foldIndexed(0) { i, sum, on -> if (on) sum or (1 shl i) else sum }
+                repeat = if (days == 0) null else Repeat(days = days)
+                refresh()
+            }
+            .setNeutralButton("Tekrarlama") { _, _ -> repeat = null; refresh() }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    remove = skin.textButton("Kaldır", skin.error) { alarmAt = 0; repeat = null; refresh() }
+    dayButton = skin.textButton("Gün") { pickDate() }
+    repeatButton = skin.textButton("Tekrar") { pickRepeat() }
     val content = skin.column().apply {
         setPadding(skin.dp(24), skin.dp(12), skin.dp(24), 0)
         addView(input, skin.size(MATCH, WRAP))
@@ -72,7 +103,7 @@ fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, 
             addView(status, skin.size(MATCH, WRAP, top = 16))
             addView(
                 skin.row(
-                    skin.textButton("Gün") { pickDate() },
+                    dayButton,
                     skin.textButton("Saat") {
                         // Yalnızca saat seçilirse bugüne, o saat geçtiyse yarına kurulur.
                         val day = current()?.toLocalDate()?.takeIf { it >= LocalDate.now(zone) }
@@ -85,6 +116,7 @@ fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, 
                             }, start.hour, 0, true).show()
                         }
                     },
+                    repeatButton,
                     remove,
                 ),
                 skin.size(MATCH, WRAP),
@@ -106,7 +138,7 @@ fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, 
         val text = input.text.toString().trim()
         val error = when {
             text.isEmpty() -> "Not boş olamaz"
-            alarmAt > 0 && alarmAt != note.alarmAt && alarmAt <= System.currentTimeMillis() -> "Bu saat geçti, ileri bir saat seç"
+            repeat == null && alarmAt > 0 && (alarmAt != note.alarmAt || note.repeat != null) && alarmAt <= System.currentTimeMillis() -> "Bu saat geçti, ileri bir saat seç"
             else -> null
         }
         if (error != null) {
@@ -114,7 +146,7 @@ fun editNote(activity: Activity, skin: Skin, note: Note, onSave: (text: String, 
             problem.show(true)
         } else {
             dialog.dismiss()
-            onSave(text, alarmAt)
+            onSave(text, alarmAt, repeat)
         }
     }
     return dialog

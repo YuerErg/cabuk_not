@@ -3,6 +3,7 @@ package com.yuererg.cabuknot
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Repeat
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.data.NoteJson
@@ -25,20 +26,20 @@ class RulesTest {
         val ringing = Rules.toRing(notes, now).map { it.id }.toSet()
         assertEquals(setOf(1L, 2L), ringing)
         assertEquals(3L, Rules.nextAlarm(notes, ringing)?.id)
-        val after = notes.map { if (it.id in ringing) Rules.stopped(it) else it }
+        val after = notes.map { if (it.id in ringing) Rules.stopped(it, now) else it }
         assertTrue(Rules.toRing(after, now).isEmpty())
         assertEquals(3L, Rules.nextAlarm(after, emptySet())?.id)
     }
 
     @Test fun `ertelenen alarm not bitince ya da silinince calmaz`() {
-        val snoozed = Rules.snoozed(alarm(1, now), now)
+        val snoozed = Rules.snoozed(alarm(1, now), now + 5 * min, now)
         assertEquals(now + 5 * min, Rules.nextAlarm(listOf(snoozed), emptySet())?.dueAt)
         assertNull(Rules.nextAlarm(listOf(Rules.toggled(snoozed, now)), emptySet()))
         assertNull(Rules.nextAlarm(emptyList(), emptySet()))
-        val again = Rules.snoozed(snoozed, now + 5 * min)
+        val again = Rules.snoozed(snoozed, now + 10 * min, now + 5 * min)
         assertEquals(now + 10 * min, again.dueAt)
         assertEquals(now, again.alarmAt)
-        assertEquals(0L, Rules.stopped(again).snoozedTo)
+        assertEquals(0L, Rules.stopped(again, now).snoozedTo)
     }
 
     @Test fun `gec kalan alarm kacirildi sayilir`() {
@@ -64,14 +65,14 @@ class RulesTest {
 
     @Test fun `duzenleme`() {
         val todo = Note(1, Kind.TODO, "a", now)
-        val withAlarm = Rules.edited(todo, "b", now + min, now)
+        val withAlarm = Rules.edited(todo, "b", now + min, null, now)
         assertTrue(withAlarm.kind == Kind.ALARM && withAlarm.waiting && withAlarm.text == "b")
-        val removed = Rules.edited(withAlarm, "b", 0, now)
+        val removed = Rules.edited(withAlarm, "b", 0, null, now)
         assertTrue(removed.kind == Kind.TODO && !removed.waiting && removed.alarmAt == 0L)
         val rang = alarm(1, now - min, AlarmState.RANG)
-        assertEquals(rang.copy(text = "yeni"), Rules.edited(rang, "yeni", rang.alarmAt, now))
-        val snoozed = Rules.snoozed(rang, now)
-        assertEquals(snoozed.dueAt, Rules.edited(snoozed, "yeni", snoozed.alarmAt, now).dueAt)
+        assertEquals(rang.copy(text = "yeni"), Rules.edited(rang, "yeni", rang.alarmAt, null, now))
+        val snoozed = Rules.snoozed(rang, now + 5 * min, now)
+        assertEquals(snoozed.dueAt, Rules.edited(snoozed, "yeni", snoozed.alarmAt, null, now).dueAt)
     }
 
     @Test fun `arama ve siralama`() {
@@ -90,7 +91,7 @@ class RulesTest {
 
     @Test fun `kayit yazilip aynen okunur`() {
         val notes = listOf(
-            Rules.snoozed(alarm(1, now), now), Note(2, Kind.IDEA, "\"tırnak\" \\ \n 😀 ğüşiöç", now, done = true),
+            Rules.snoozed(alarm(1, now), now + 5 * min, now), Note(2, Kind.IDEA, "\"tırnak\" \\ \n 😀 ğüşiöç", now, done = true),
         )
         assertEquals(notes, NoteJson.read(NoteJson.write(notes)).notes)
         val broken = NoteJson.write(notes).replaceFirst("ALARM", "YOK")
@@ -114,5 +115,50 @@ class RulesTest {
         assertEquals("salı 09:30", at("2026-12-29T09:30"))
         assertEquals("1 Ocak 2027 09:30", at("2027-01-01T09:30"))
         assertEquals("5 Mayıs 09:30", at("2026-05-05T09:30"))
+    }
+
+    @Test fun `tekrarli alarm susunca siradaki gune kurulur`() {
+        val zone = ZoneId.systemDefault()
+        fun ms(s: String) = LocalDateTime.parse(s).atZone(zone).toInstant().toEpochMilli()
+        val daily = alarm(1, ms("2026-12-25T09:00")).copy(repeat = Repeat(days = 127))
+        val t = ms("2026-12-25T09:01")
+        for (f in listOf(Rules.stopped(daily, t), Rules.finished(daily, t), Rules.missed(daily, t))) {
+            assertEquals(ms("2026-12-26T09:00"), f.dueAt)
+            assertTrue(f.waiting && !f.done)
+        }
+        // Telefon üç gün kapalı kaldıysa geçen günler tek tek çalmaz.
+        assertEquals(ms("2026-12-29T09:00"), Rules.missed(daily, ms("2026-12-28T12:00")).dueAt)
+        assertEquals(ms("2026-12-25T09:31"), Rules.snoozed(daily, t + 30 * min, t).dueAt)
+        // Yarın sabaha erteleme, yarınki asıl alarmı geçemez.
+        assertEquals(ms("2026-12-26T09:00"), Rules.snoozed(daily, ms("2026-12-26T09:00"), t).dueAt)
+        assertTrue(Rules.finished(alarm(2, now), now).done)
+        val done = Rules.toggled(daily, t)
+        assertTrue(done.done && !done.waiting)
+        assertEquals(ms("2026-12-26T09:00"), Rules.toggled(done, t).dueAt)
+        val weekly = Rules.edited(daily, "a", daily.alarmAt, Repeat(days = 1), t)
+        assertEquals(ms("2026-12-28T09:00"), weekly.dueAt)
+        assertEquals(listOf(weekly), NoteJson.read(NoteJson.write(listOf(weekly))).notes)
+    }
+
+    @Test fun `tekrar hesabi`() {
+        fun next(r: Repeat, anchor: String, after: String) =
+            r.next(LocalDateTime.parse(anchor), LocalDateTime.parse(after)).toString()
+        assertEquals("2027-02-28T10:00", next(Repeat(monthDay = 31), "2027-01-31T10:00", "2027-01-31T10:00"))
+        assertEquals("2026-12-31T10:00", next(Repeat(monthDay = 31), "2026-12-31T10:00", "2026-12-25T10:00"))
+        assertEquals("2026-12-25T22:00", next(Repeat(everyMin = 360), "2026-12-25T10:00", "2026-12-25T16:00"))
+        assertEquals("2026-12-26T09:00", next(Repeat(everyMin = 120), "2026-12-25T21:00", "2026-12-25T21:00"))
+        assertEquals("2027-01-01T09:00", next(Repeat(days = 16), "2026-12-25T09:00", "2026-12-25T09:00"))
+        assertEquals(listOf("her gün", "hafta içi", "her salı, perşembe", "6 saatte bir", "2 günde bir"),
+            listOf(Repeat(127), Repeat(31), Repeat(10), Repeat(everyMin = 360), Repeat(everyMin = 2880)).map { it.label })
+    }
+
+    @Test fun `erteleme secenekleri ileridedir`() {
+        val zone = ZoneId.of("Europe/Istanbul")
+        for (h in 0..23) for (m in listOf(0, 30, 59)) {
+            val t = LocalDateTime.of(2026, 12, 25, h, m).atZone(zone).toInstant().toEpochMilli()
+            val o = Rules.snoozeOptions(t, zone)
+            assertEquals(4, o.size)
+            assertEquals("$h", o.map { it.second }.sorted(), o.map { it.second })
+        }
     }
 }
