@@ -49,6 +49,7 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
             everyMin > 0 && everyMin % 1440 == 0 -> "${everyMin / 1440} günde bir"
             everyMin == 60 -> "saatte bir"
             everyMin > 0 && everyMin % 60 == 0 -> "${everyMin / 60} saatte bir"
+            everyMin > 60 -> "${everyMin / 60} saat ${everyMin % 60} dakikada bir"
             everyMin > 0 -> "$everyMin dakikada bir"
             monthDay == 31 -> "her ayın son günü"
             monthDay > 0 -> "her ayın $monthDay. günü"

@@ -339,4 +339,28 @@ class EntryParserTest {
         }
         todo("annem 5'te geldi", "dün gece 3'te uyudum", "ali 10 dakika önce çıktı", "her ayın ilk pazartesisi 10.00 toplantı")
     }
+
+    @Test fun `bucuklu ve dakikali araliklar`() {
+        for (every in listOf("2.30 saatte bir", "2:30 saatte bir", "2.5 saatte bir", "2 saat 30 dakikada bir", "2 saat 30 dk'da bir", "2.30 saat arayla")) {
+            repeat("$every ilaç", "2 saat 30 dakikada bir", "2026-12-25 12:30", "ilaç")
+        }
+        repeat("2.75 saatte bir ilaç", "2 saat 45 dakikada bir", "2026-12-25 12:45", "ilaç")
+        repeat("1 saat 15 dakikada bir su iç", "1 saat 15 dakikada bir", "2026-12-25 11:15", "su iç")
+        alarm("2.30 saat sonra ara", "2026-12-25 12:30", "ara")
+        alarm("2.30da ilaç", "2026-12-25 14:30", "ilaç")
+    }
+
+    /** Vazgeçme süzgeci gerçek işleri engellemesin. */
+    @Test fun `olumsuz gecse de is olanlar`() {
+        alarm("telefon çekmiyor 18.00de servisi ara", "2026-12-25 18:00", "telefon çekmiyor servisi ara")
+        alarm("yarın 9da toplantıda olmayacağım, notları iste", "2026-12-26 09:00", "toplantıda olmayacağım, notları iste")
+        alarm("arabayı servise bıraktım 17.00de al", "2026-12-25 17:00", "arabayı servise bıraktım al")
+        alarm("yarın 10.30 dişçi, gecikme olmaz", "2026-12-26 10:30", "dişçi, gecikme olmaz")
+        alarm("daire 12.30 emlakçı", "2026-12-25 12:30", "daire emlakçı")
+        alarm("20 tl 14.00te ver", "2026-12-25 14:00", "20 tl ver")
+        alarm("yarın kapalı çarşı 14.00", "2026-12-26 14:00", "kapalı çarşı")
+        alarm("üçte uçak kalkıyor", "2026-12-25 15:00", "uçak kalkıyor")
+        alarm("ilacı 9.00da içtim 15.00te tekrar iç", "2026-12-25 15:00", "ilacı 9.00da içtim tekrar iç")
+        todo("18.00deki servisi kullanmayacağım", "15 dakikaya yetiştiremem bu işi")
+    }
 }
