@@ -49,6 +49,15 @@
     </LinearLayout>
 
     <ImageView
+        android:id="@+id/speak"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="Sesle not"
+        android:padding="12dp"
+        android:src="@drawable/ic_mic"
+        android:tint="@color/brand" />
+
+    <ImageView
         android:id="@+id/add"
         android:layout_width="48dp"
         android:layout_height="48dp"

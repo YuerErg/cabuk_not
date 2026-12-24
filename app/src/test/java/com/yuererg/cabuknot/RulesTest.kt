@@ -3,6 +3,7 @@ package com.yuererg.cabuknot
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Repeat
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.formatWhen
@@ -160,5 +161,60 @@ class RulesTest {
             assertEquals(4, o.size)
             assertEquals("$h", o.map { it.second }.sorted(), o.map { it.second })
         }
+    }
+
+    private fun ms(s: String) = LocalDateTime.parse(s).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun quietly(quiet: Quiet, test: () -> Unit) {
+        val old = Quiet.current
+        Quiet.current = quiet
+        try { test() } finally { Quiet.current = old }
+    }
+
+    @Test fun `gece sessizligi secilen saatlere uyar`() {
+        fun next(r: Repeat, after: String) = r.next(LocalDateTime.parse(after), LocalDateTime.parse(after)).toString()
+        val often = Repeat(everyMin = 120)
+        quietly(Quiet(from = 22 * 60, to = 6 * 60 + 30)) {
+            assertEquals("2026-12-26T07:00", next(often, "2026-12-25T21:00"))
+            assertEquals("2026-12-25T23:00", next(often.copy(night = true), "2026-12-25T21:00"))
+            assertEquals("2026-12-26T01:00", next(Repeat(everyMin = 240), "2026-12-25T21:00"))
+        }
+        quietly(Quiet(on = false)) { assertEquals("2026-12-25T23:00", next(often, "2026-12-25T21:00")) }
+        quietly(Quiet(from = 13 * 60, to = 15 * 60)) { assertEquals("2026-12-25T16:00", next(often, "2026-12-25T12:00")) }
+        // Aralık açık kalan beş dakikaya hiç denk gelmiyor: sessizliğin bittiği an çalar, sonsuza kadar aramaz.
+        quietly(Quiet(from = 485, to = 480)) { assertEquals("2026-12-26T08:00", next(Repeat(everyMin = 60), "2026-12-25T10:30")) }
+    }
+
+    @Test fun `gece ayari degisince kurulu alarm hemen uyar`() {
+        val now = ms("2026-12-25T21:30")
+        val water = alarm(1, ms("2026-12-26T09:00")).copy(repeat = Repeat(everyMin = 120))
+        val day = Quiet()
+        quietly(Quiet(on = false)) { assertEquals(ms("2026-12-25T23:00"), Rules.requieted(water, day, now).alarmAt) }
+        quietly(Quiet(from = 1410)) { assertEquals(ms("2026-12-25T23:00"), Rules.requieted(water, day, now).alarmAt) }
+        quietly(Quiet(to = 10 * 60)) { assertEquals(ms("2026-12-26T11:00"), Rules.requieted(water, day, now).alarmAt) }
+        val always = Rules.nightChanged(water, true, now)
+        assertEquals(ms("2026-12-25T23:00"), always.alarmAt)
+        assertEquals(water, Rules.nightChanged(always, false, now))
+        // Yarın öğlene kurulan başlangıç ve elle yazılan gece saati yerinde kalır.
+        val later = water.copy(alarmAt = ms("2026-12-26T12:00"))
+        val daily = alarm(2, ms("2026-12-25T23:30")).copy(repeat = Repeat(days = 127))
+        quietly(Quiet(on = false)) { assertEquals(later, Rules.requieted(later, day, now)) }
+        assertEquals(daily, Rules.requieted(daily, Quiet.OFF, now))
+    }
+
+    @Test fun `gece ayari kaydedilir ve eski dosya okunur`() {
+        val note = alarm(1, 5).copy(repeat = Repeat(everyMin = 90, night = true))
+        val quiet = Quiet(false, 1300, 400)
+        val result = NoteJson.read(NoteJson.write(listOf(note), quiet))
+        assertEquals(listOf(note), result.notes)
+        assertEquals(quiet, result.quiet)
+        assertEquals(Quiet(), NoteJson.read("""{"surum":1,"notlar":[]}""").quiet)
+        assertEquals(Quiet(), NoteJson.read("""{"gece":{"bas":9999},"notlar":[]}""").quiet)
+    }
+
+    @Test fun `geri alinan notun gecmis alarmi yeniden calmaz`() {
+        val old = alarm(1, 1000)
+        assertEquals(AlarmState.RANG, Rules.restored(old, 2000).alarm)
+        assertEquals(old, Rules.restored(old, 500))
     }
 }

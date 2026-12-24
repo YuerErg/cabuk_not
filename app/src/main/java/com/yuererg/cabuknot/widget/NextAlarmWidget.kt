@@ -7,8 +7,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.os.UserManager
 import android.util.Log
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.yuererg.cabuknot.MainActivity
@@ -23,9 +25,12 @@ import com.yuererg.cabuknot.data.NoteStore
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Ana ekranda sıradaki alarm. Dokununca uygulama, artıya dokununca yazma kutusu açılır. */
+/** Ana ekranda sıradaki alarm. Dokununca uygulama, artıya dokununca yazma kutusu, mikrofona dokununca konuşma penceresi açılır. */
 class NextAlarmWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refresh(context)
+
+    /** Widget büyütülüp küçültüldü. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = refresh(context)
 
     companion object {
         fun refresh(context: Context) {
@@ -35,20 +40,33 @@ class NextAlarmWidget : AppWidgetProvider() {
                 val manager = AppWidgetManager.getInstance(context) ?: return
                 val ids = manager.getAppWidgetIds(ComponentName(context, NextAlarmWidget::class.java))
                 if (ids.isEmpty()) return
-                manager.updateAppWidget(ids, views(context))
+                for (id in ids) {
+                    val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                    manager.updateAppWidget(id, views(context, if (width > 0) width else USUAL_WIDTH))
+                }
                 refreshAtMidnight(context)
             } catch (e: RuntimeException) {
                 Log.w("NextAlarmWidget", "Widget yenilenemedi", e)
             }
         }
 
-        fun views(context: Context): RemoteViews {
+        private const val USUAL_WIDTH = 320
+
+        /** @param width dp. Yer daraldıkça önce notun yazısı, sonra gün gizlenir; düğmeler hep durur. */
+        fun views(context: Context, width: Int = USUAL_WIDTH): RemoteViews {
             val next = Rules.nextAlarm(NoteStore.notes, emptySet())
             return RemoteViews(context.packageName, R.layout.widget).apply {
                 setViewVisibility(R.id.clock, if (next == null) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.clock, next?.let { formatClock(it.dueAt) }.orEmpty())
                 setTextViewText(R.id.day, next?.let { formatDay(it.dueAt).capitalizeTr() } ?: "Alarm yok")
                 setTextViewText(R.id.text, next?.text ?: "Not eklemek için artıya dokun")
+                val speaks = MainActivity.canSpeak(context)
+                val room = width - if (speaks) 48 else 0
+                setViewVisibility(R.id.text, if (room >= 230) View.VISIBLE else View.GONE)
+                setViewVisibility(R.id.day, if (next == null || room >= 195) View.VISIBLE else View.GONE)
+                setTextViewTextSize(R.id.clock, TypedValue.COMPLEX_UNIT_SP, if (room >= 170) 28f else 20f)
+                setViewVisibility(R.id.speak, if (speaks) View.VISIBLE else View.GONE)
+                setOnClickPendingIntent(R.id.speak, open(context, MainActivity.ACTION_SPEAK, 10))
                 setOnClickPendingIntent(R.id.root, open(context, Intent.ACTION_MAIN, 7))
                 setOnClickPendingIntent(R.id.add, open(context, MainActivity.ACTION_COMPOSE, 8))
             }

@@ -17,6 +17,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 
 const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
@@ -123,6 +124,24 @@ class Skin(private val context: Context) {
         asButton(onClick)
     }
 
+    /** Başlık, açıklama ve anahtar; satırın her yerine dokunulabilir. */
+    fun switchRow(title: String, detail: TextView, onChange: (Boolean) -> Unit): Pair<LinearLayout, Switch> {
+        val toggle = Switch(context).apply {
+            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(primary, outline))
+            trackTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(primary, muted))
+            contentDescription = title
+            // Yalnızca kullanıcının dokunuşu bildirilir; koddan değiştirmek bildirmez.
+            setOnClickListener { onChange(isChecked) }
+        }
+        val row = row(column(label(16, 700, value = title), detail)).apply {
+            getChildAt(0).layoutParams = size(0, WRAP, 1f, right = 12)
+            minimumHeight = dp(56)
+            addView(toggle, size(WRAP, 48))
+            setOnClickListener { toggle.performClick() }
+        }
+        return row to toggle
+    }
+
     fun row(vararg children: View): LinearLayout = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         children.forEach { addView(it) }
@@ -137,8 +156,13 @@ class Skin(private val context: Context) {
         LinearLayout.LayoutParams(if (w > 0) dp(w) else w, if (h > 0) dp(h) else h, weight)
             .apply { setMargins(dp(left), dp(top), dp(right), dp(bottom)) }
 
-    /** İçerik durum çubuğunun arkasına uzanır; [root] sistem çubukları ve klavye kadar içeri çekilir. */
-    fun edgeToEdge(activity: Activity, root: View, onKeyboard: (Boolean) -> Unit = {}) {
+    /** Sistem çubuklarının ve klavyenin kapladığı yer. */
+    class Edges(val left: Int, val top: Int, val right: Int, val bars: Int, val keyboard: Int) {
+        val bottom get() = maxOf(bars, keyboard)
+    }
+
+    /** İçerik durum çubuğunun arkasına uzanır; [root] ya da [onEdges]'i verenin görünümleri o kadar içeri çekilir. */
+    fun edgeToEdge(activity: Activity, root: View, onEdges: (Edges) -> Unit = { root.setPadding(it.left, it.top, it.right, it.bottom) }) {
         val window = activity.window
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
@@ -151,22 +175,22 @@ class Skin(private val context: Context) {
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                 if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
-        root.setOnApplyWindowInsetsListener { v, insets ->
+        root.setOnApplyWindowInsetsListener { _, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
-                val i = insets.getInsets(
-                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()
-                )
-                v.setPadding(i.left, i.top, i.right, i.bottom)
-                onKeyboard(insets.isVisible(WindowInsets.Type.ime()))
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                onEdges(Edges(bars.left, bars.top, bars.right, bars.bottom, insets.getInsets(WindowInsets.Type.ime()).bottom))
                 WindowInsets.CONSUMED
             } else {
                 @Suppress("DEPRECATION")
-                v.setPadding(
-                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
-                )
+                val bottom = insets.systemWindowInsetBottom
+                val typing = bottom > dp(120)
                 @Suppress("DEPRECATION")
-                onKeyboard(insets.systemWindowInsetBottom > dp(120))
+                onEdges(
+                    Edges(
+                        insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight,
+                        if (typing) insets.stableInsetBottom else bottom, if (typing) bottom else 0,
+                    )
+                )
                 @Suppress("DEPRECATION")
                 insets.consumeSystemWindowInsets()
             }

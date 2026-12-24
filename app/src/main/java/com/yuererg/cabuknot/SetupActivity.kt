@@ -1,21 +1,33 @@
 package com.yuererg.cabuknot
 
 import android.app.Activity
+import android.app.TimePickerDialog
 import android.os.Bundle
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
 import com.yuererg.cabuknot.alarm.Permission
+import com.yuererg.cabuknot.core.Quiet
+import com.yuererg.cabuknot.data.NoteStore
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.WRAP
+import com.yuererg.cabuknot.ui.show
 
-/** İlk açılışta ve ana ekrandaki ayar düğmesinden: alarmın ihtiyaç duyduğu izinler tek listede. */
+/** İlk açılışta ve ana ekrandaki ayar düğmesinden: alarm izinleri ve gece sessizliği. */
 class SetupActivity : Activity() {
     private lateinit var skin: Skin
     private lateinit var list: LinearLayout
     private lateinit var next: TextView
+    private lateinit var later: View
+    private lateinit var quietSwitch: Switch
+    private lateinit var quietTimes: View
+    private lateinit var quietFrom: TextView
+    private lateinit var quietTo: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,15 +43,48 @@ class SetupActivity : Activity() {
                 skin.size(MATCH, WRAP, top = 8, bottom = 16),
             )
             addView(list, skin.size(MATCH, WRAP))
+            addView(buildQuiet(), skin.size(MATCH, WRAP, top = 14))
         }
         val root = skin.column().apply {
             setBackgroundColor(skin.background)
             addView(ScrollView(context).apply { addView(content) }, skin.size(MATCH, 0, 1f))
             addView(next, skin.size(MATCH, WRAP, left = 20, top = 8, right = 20))
-            addView(skin.textButton("Geç", skin.muted) { finish() }, skin.size(MATCH, 48, bottom = 8))
+            later = skin.textButton("Geç", skin.muted) { finish() }
+            addView(later, skin.size(MATCH, 48, bottom = 8))
         }
         setContentView(root)
         skin.edgeToEdge(this, root)
+    }
+
+    private fun buildQuiet(): View {
+        val detail = skin.label(13, 500, skin.muted, "4 saatten sık tekrarlar bu saatlerde çalmaz. Kendi yazdığın saatler ve ilaç gibi seyrek tekrarlar etkilenmez.")
+        val (row, toggle) = skin.switchRow("Gece sessizliği", detail) { setQuiet(Quiet.current.copy(on = it)) }
+        quietSwitch = toggle
+        quietFrom = skin.chip("") { pick(Quiet.current.from) { setQuiet(Quiet.current.copy(from = it)) } }
+        quietTo = skin.chip("") { pick(Quiet.current.to) { setQuiet(Quiet.current.copy(to = it)) } }
+        quietTimes = skin.row(quietFrom, quietTo).apply {
+            quietFrom.layoutParams = skin.size(0, 44, 1f, right = 8)
+            quietTo.layoutParams = skin.size(0, 44, 1f)
+        }
+        return skin.column().apply {
+            background = skin.box(skin.card, 16)
+            setPadding(skin.dp(16), skin.dp(10), skin.dp(16), skin.dp(14))
+            addView(row, skin.size(MATCH, WRAP))
+            addView(quietTimes, skin.size(MATCH, WRAP, top = 10))
+        }
+    }
+
+    private fun pick(minute: Int, onPick: (Int) -> Unit) =
+        TimePickerDialog(this, { _, h, m -> onPick(h * 60 + m) }, minute / 60, minute % 60, true).show()
+
+    private fun setQuiet(quiet: Quiet) {
+        if (quiet.from == quiet.to) {
+            Toast.makeText(this, "Başlangıç ve bitiş aynı olamaz", Toast.LENGTH_SHORT).show()
+        } else {
+            if (!NoteStore.setQuiet(quiet)) Toast.makeText(this, "Kaydedilemedi. Telefonda boş yer kalmamış olabilir.", Toast.LENGTH_LONG).show()
+            Alarms.sync(this)
+        }
+        refresh()
     }
 
     /** Ayarlardan her dönüşte durumlar yeniden okunur. */
@@ -66,7 +111,13 @@ class SetupActivity : Activity() {
         list.removeAllViews()
         for (p in Permission.entries.filter { it.exists() }) list.addView(row(p), skin.size(MATCH, WRAP, bottom = 10))
         val missing = Permission.missing(this)
+        val quiet = Quiet.current
+        quietSwitch.isChecked = quiet.on
+        quietTimes.show(quiet.on)
+        quietFrom.text = "Başlangıç ${Quiet.text(quiet.from)}"
+        quietTo.text = "Bitiş ${Quiet.text(quiet.to)}"
         next.text = missing.firstOrNull()?.let { "${it.title}: izin ver" } ?: "Tamam"
+        later.show(missing.isNotEmpty())
     }
 
     private fun row(p: Permission): LinearLayout {

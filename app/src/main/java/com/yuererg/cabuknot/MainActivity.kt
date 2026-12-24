@@ -2,11 +2,14 @@ package com.yuererg.cabuknot
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.speech.RecognizerIntent
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -18,7 +21,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
-import android.widget.ListView
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
@@ -37,14 +40,16 @@ import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.data.NoteStore
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.NoteAdapter
+import com.yuererg.cabuknot.ui.NoteSheet
 import com.yuererg.cabuknot.ui.Skin
+import com.yuererg.cabuknot.ui.SwipeList
 import com.yuererg.cabuknot.ui.WRAP
-import com.yuererg.cabuknot.ui.editNote
 import com.yuererg.cabuknot.ui.show
 
 class MainActivity : Activity() {
     private lateinit var skin: Skin
     private lateinit var adapter: NoteAdapter
+    private lateinit var sheet: NoteSheet
 
     private lateinit var summary: View
     private lateinit var nextTitle: TextView
@@ -53,6 +58,8 @@ class MainActivity : Activity() {
     private lateinit var searchBar: View
     private lateinit var search: EditText
     private lateinit var input: EditText
+    private lateinit var addButton: ImageView
+    private var canSpeak = false
     private lateinit var helper: View
     private lateinit var preview: TextView
     private lateinit var alarmSwitch: TextView
@@ -72,6 +79,7 @@ class MainActivity : Activity() {
     private var alarmFound = false
     private var keyboard = false
     private var deleted: List<Note> = emptyList()
+    private var undoAction: () -> Unit = {}
     private var noticeAction: () -> Unit = {}
     private var dialog: AlertDialog? = null
     private var resumed = false
@@ -97,7 +105,12 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         skin = Skin(this)
-        adapter = NoteAdapter(skin, ::toggle, ::open) { delete(listOf(it)) }
+        adapter = NoteAdapter(skin, ::toggle, ::open)
+        sheet = NoteSheet(
+            this, skin,
+            change = { id, transform -> store(NoteStore.change(setOf(id), transform)) },
+            onDelete = { delete(listOf(it)) }, onClosed = ::sheetClosed,
+        )
 
         val column = skin.column()
         summary = buildSummary()
@@ -113,17 +126,27 @@ class MainActivity : Activity() {
         column.addView(buildList(), skin.size(MATCH, 0, 1f))
         undoBar = buildUndo()
 
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(skin.background)
+        val content = FrameLayout(this).apply {
             addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
             addView(undoBar, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
                 setMargins(skin.dp(20), 0, skin.dp(20), skin.dp(16))
             })
         }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(skin.background)
+            addView(content, FrameLayout.LayoutParams(MATCH, MATCH))
+            addView(sheet, FrameLayout.LayoutParams(MATCH, MATCH))
+        }
         setContentView(root)
-        skin.edgeToEdge(this, root) { open ->
-            if (keyboard != open) {
-                keyboard = open
+        skin.edgeToEdge(this, root) { edges ->
+            sheet.fit(edges)
+            // Sekme açıkken klavye sekmenindir; arkadaki liste yerinden oynamaz.
+            val typing = edges.keyboard > 0 && !sheet.isOpen
+            content.setPadding(edges.left, edges.top, edges.right, if (typing) edges.bottom else edges.bars)
+            content.importantForAccessibility =
+                if (sheet.isOpen) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            if (keyboard != typing) {
+                keyboard = typing
                 // Düzen hesaplanırken görünürlük değiştirilmez, hemen sonrasına bırakılır.
                 handler.post { showParts() }
             }
@@ -138,6 +161,7 @@ class MainActivity : Activity() {
                 searchBar.show(true)
                 search.setText(q)
             }
+            NoteStore.find(s.getLong("acikNot"))?.let { note -> handler.post { open(note) } }
         }
         if (savedInstanceState == null) receive(intent)
         NoteStore.listeners += onStore
@@ -167,7 +191,7 @@ class MainActivity : Activity() {
                 setOnClickListener { Rules.nextAlarm(NoteStore.notes, emptySet())?.let(::open) }
             }, skin.size(0, WRAP, 1f))
             addView(skin.iconButton(R.drawable.ic_search, "Notlarda ara") { openSearch() }, skin.size(48, 48))
-            addView(skin.iconButton(R.drawable.ic_settings, "Alarm izinleri") { openSetup() }, skin.size(48, 48))
+            addView(skin.iconButton(R.drawable.ic_settings, "Ayarlar") { openSetup() }, skin.size(48, 48))
         }
     }
 
@@ -212,7 +236,8 @@ class MainActivity : Activity() {
             }
             setOnFocusChangeListener { _, _ -> showParts() }
         }
-        val addButton = skin.iconButton(R.drawable.ic_add, "Ekle", skin.onPrimary) { add() }.apply {
+        // Kutu boşken mikrofon, yazı varken artı.
+        addButton = skin.iconButton(R.drawable.ic_add, "Ekle", skin.onPrimary) { if (speaking) listen() else add() }.apply {
             background = skin.ripple(skin.box(skin.primary, 12))
         }
         return skin.row().apply {
@@ -282,7 +307,7 @@ class MainActivity : Activity() {
     private fun buildList(): View {
         empty = skin.label(16, 500, skin.muted).apply { setPadding(skin.dp(20), skin.dp(24), skin.dp(20), 0) }
         clearDone = skin.textButton("", skin.error) { delete(NoteStore.notes.filter { it.done }) }
-        val list = ListView(this).apply {
+        val list = SwipeList(this, skin) { id -> NoteStore.find(id)?.let { delete(listOf(it)) } }.apply {
             divider = null
             clipToPadding = false
             setPadding(0, 0, 0, skin.dp(88))
@@ -308,7 +333,7 @@ class MainActivity : Activity() {
             elevation = skin.dp(6).toFloat()
             isClickable = true
             addView(undoText, skin.size(0, WRAP, 1f))
-            addView(skin.textButton("Geri al", skin.background) { undo() }, skin.size(WRAP, 52))
+            addView(skin.textButton("Geri al", skin.background) { undoAction() }, skin.size(WRAP, 52))
             show(false)
         }
     }
@@ -335,12 +360,17 @@ class MainActivity : Activity() {
         val shared = when (intent.action) {
             Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
-            ACTION_COMPOSE -> ""
+            ACTION_COMPOSE, ACTION_SPEAK -> ""
             else -> null
         } ?: return
         val text = shared.toString().replace(Regex("\\s+"), " ").trim().take(2000)
         if (searchOpen) closeSearch()
+        sheet.close()
         if (text.isNotEmpty()) setInput(listOf(input.text.toString().trim(), text).filter { it.isNotEmpty() }.joinToString(" "))
+        if (intent.action == ACTION_SPEAK) {
+            handler.post { listen() }
+            return
+        }
         input.requestFocus()
         if (intent.action == ACTION_COMPOSE) {
             // Klavye ancak pencere öne geldikten sonra açılabilir.
@@ -353,6 +383,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        canSpeak = canSpeak(this)
         Alarms.sync(this)
         handler.removeCallbacks(everyHalfMinute)
         everyHalfMinute.run()
@@ -361,6 +392,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         resumed = false
+        sheet.flush()
         handler.removeCallbacks(everyHalfMinute)
         super.onPause()
     }
@@ -370,11 +402,13 @@ class MainActivity : Activity() {
         Ringing.listeners -= onRinging
         handler.removeCallbacksAndMessages(null)
         dialog?.dismiss()
+        sheet.release()
         super.onDestroy()
     }
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
+        sheet.openId?.let { out.putLong("acikNot", it) }
         out.putString("sekme", tab?.name)
         out.putString("yazi", input.text.toString())
         out.putBoolean("alarmsiz", withoutAlarm)
@@ -385,6 +419,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
         when {
+            sheet.isOpen -> sheet.close()
             searchOpen -> closeSearch()
             tab != null -> { tab = null; refresh() }
             else -> super.onBackPressed()
@@ -433,11 +468,21 @@ class MainActivity : Activity() {
     }
 
     private fun open(note: Note) {
-        if (dialog?.isShowing == true) return
-        dialog = editNote(this, skin, note) { text, alarmAt, repeat ->
-            val now = System.currentTimeMillis()
-            store(NoteStore.change(setOf(note.id)) { Rules.edited(it, text, alarmAt, repeat, now) })
+        hideKeyboard()
+        input.clearFocus()
+        sheet.open(note)
+    }
+
+    /** Sekmedeki değişiklikler hemen uygulandığı için geri alma, kapandıktan sonra sunulur. */
+    private fun sheetClosed(before: Note?) {
+        if (before == null) return
+        val now = NoteStore.find(before.id) ?: return
+        val message = when {
+            now.done && !before.done -> if (before.repeat != null) "Tekrar bitti" else "Not bitti"
+            else -> "Not değişti"
         }
+        deleted = emptyList()
+        offerUndo(message) { store(NoteStore.change(setOf(before.id)) { Rules.restored(before, System.currentTimeMillis()) }) }
     }
 
     private fun delete(notes: List<Note>) {
@@ -446,17 +491,53 @@ class MainActivity : Activity() {
         // Peş peşe silinenler birlikte geri alınabilir.
         deleted = deleted + NoteStore.notes.filter { it.id in ids }
         store(NoteStore.save(NoteStore.notes.filter { it.id !in ids }))
-        undoText.text = if (deleted.size == 1) "Not silindi" else "${deleted.size} not silindi"
+        val back = deleted
+        offerUndo(if (back.size == 1) "Not silindi" else "${back.size} not silindi") {
+            val now = System.currentTimeMillis()
+            store(NoteStore.save(NoteStore.notes + back.filter { NoteStore.find(it.id) == null }.map { Rules.restored(it, now) }))
+        }
+    }
+
+    private fun offerUndo(message: String, action: () -> Unit) {
+        undoText.text = message
+        undoAction = {
+            handler.removeCallbacks(hideUndo)
+            hideUndo.run()
+            action()
+        }
         undoBar.show(true)
         handler.removeCallbacks(hideUndo)
         handler.postDelayed(hideUndo, 6_000)
     }
 
-    private fun undo() {
-        val back = deleted
-        handler.removeCallbacks(hideUndo)
-        hideUndo.run()
-        store(NoteStore.save(NoteStore.notes + back.filter { NoteStore.find(it.id) == null }))
+    // ---------------- Sesle not ----------------
+
+    private val speaking get() = canSpeak && input.text.isBlank()
+
+    /** Telefonun kendi konuşma penceresi açılır; uygulama mikrofonu kendisi kullanmadığı için izin istemez. */
+    private fun listen() {
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(
+                speech().putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+                    .putExtra(RecognizerIntent.EXTRA_PROMPT, "Notunu saatiyle söyle"),
+                SPEECH,
+            )
+        } catch (_: ActivityNotFoundException) {
+            canSpeak = false
+            refreshPreview()
+            Toast.makeText(this, "Bu telefonda konuşmayı yazıya çeviren bir uygulama yok", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Söylenen kendiliğinden eklenmez; kutuya gelir ve ne anlaşıldığı görünür. */
+    @Deprecated("Ek kütüphane kullanmadan sonuç almanın tek yolu")
+    override fun onActivityResult(request: Int, result: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(request, result, data)
+        if (request != SPEECH || result != RESULT_OK) return
+        val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
+        if (said.isNotEmpty()) setInput((input.text.toString().trim() + " " + said).trim())
     }
 
     private fun store(saved: Boolean) {
@@ -504,6 +585,7 @@ class MainActivity : Activity() {
         nextClock.text = if (next == null) "Alarm yok" else formatClock(next.dueAt)
         nextText.text = next?.text.orEmpty()
         nextText.show(next != null)
+        sheet.refresh()
         showParts()
         refreshNotice()
     }
@@ -515,6 +597,8 @@ class MainActivity : Activity() {
     }
 
     private fun refreshPreview() {
+        addButton.setImageResource(if (speaking) R.drawable.ic_mic else R.drawable.ic_add)
+        addButton.contentDescription = if (speaking) "Sesle not" else "Ekle"
         val entries = read()
         val entry = entries.first()
         preview.setTextColor(if (entry.hint != null) skin.amber else skin.primary)
@@ -587,5 +671,16 @@ class MainActivity : Activity() {
     companion object {
         /** Widget'taki artı: yazma kutusu klavyeyle açılır. */
         const val ACTION_COMPOSE = "com.yuererg.cabuknot.YAZ"
+
+        /** Widget'taki mikrofon: konuşma penceresi açılır. */
+        const val ACTION_SPEAK = "com.yuererg.cabuknot.KONUS"
+
+        private const val SPEECH = 5
+
+        private fun speech() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+
+        /** Telefonda konuşmayı yazıya çeviren bir servis var mı? */
+        fun canSpeak(context: Context): Boolean = speech().resolveActivity(context.packageManager) != null
     }
 }

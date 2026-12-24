@@ -21,7 +21,6 @@ class NoteAdapter(
     private val skin: Skin,
     private val onToggle: (Note) -> Unit,
     private val onOpen: (Note) -> Unit,
-    private val onDelete: (Note) -> Unit,
 ) : BaseAdapter() {
     var notes: List<Note> = emptyList()
         set(value) {
@@ -34,19 +33,20 @@ class NoteAdapter(
     override fun getItemId(position: Int) = notes[position].id
     override fun hasStableIds() = true
 
-    private class Row(val mark: ImageView, val markArea: View, val text: TextView, val info: TextView, val delete: View)
+    private class Row(val mark: ImageView, val markArea: View, val text: TextView, val info: TextView, val more: View)
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view = convertView ?: create(parent)
         val row = view.tag as Row
         val note = notes[position]
+        view.translationX = 0f // sola kaydırılıp silinen satırın görünümü yeniden kullanılıyor olabilir
 
         row.text.text = note.text
         row.text.setTextColor(if (note.done) skin.muted else skin.text)
         row.text.paintFlags = row.text.paintFlags.let {
             if (note.done) it or Paint.STRIKE_THRU_TEXT_FLAG else it and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         }
-        val (info, color) = describe(note)
+        val (info, color) = describe(skin, note)
         row.info.text = info
         row.info.setTextColor(color)
 
@@ -70,20 +70,10 @@ class NoteAdapter(
             row.markArea.contentDescription = if (note.done) "Bitti, geri al" else "Bitti olarak işaretle"
             row.markArea.setOnClickListener { onToggle(note) }
         }
-        row.delete.contentDescription = "Sil: ${note.text}"
-        row.delete.setOnClickListener { onDelete(note) }
+        row.more.contentDescription = "Düzenle: ${note.text}"
+        row.more.setOnClickListener { onOpen(note) }
         view.setOnClickListener { onOpen(note) }
         return view
-    }
-
-    private fun describe(note: Note): Pair<String, Int> = when {
-        note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
-        note.waiting && note.repeat != null -> "${note.repeat.label.capitalizeTr()}, sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
-        note.waiting -> "Alarm ${formatWhen(note.alarmAt)}" to skin.primary
-        note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
-        note.alarm == AlarmState.RANG -> "Çaldı, ${formatWhen(note.alarmAt)}" to skin.muted
-        note.alarmAt > 0 -> "Alarm kapalı, ${formatWhen(note.alarmAt)}" to skin.muted
-        else -> formatWhen(note.createdAt) to skin.muted
     }
 
     private fun create(parent: ViewGroup): View {
@@ -98,15 +88,27 @@ class NoteAdapter(
             ellipsize = TextUtils.TruncateAt.END
         }
         val info = skin.label(12, 500, skin.muted)
-        val delete = skin.iconButton(R.drawable.ic_delete, "Sil", skin.muted) {}
+        val more = skin.iconButton(R.drawable.ic_more, "Düzenle", skin.muted) {}
         val view = skin.row().apply {
             setPadding(skin.dp(8), skin.dp(6), skin.dp(8), skin.dp(6))
             background = skin.ripple(null)
             addView(area, skin.size(48, 48))
             addView(skin.column(text, info), skin.size(0, WRAP, 1f, left = 6, right = 4))
-            addView(delete, skin.size(48, 48))
+            addView(more, skin.size(48, 48))
         }
-        view.tag = Row(mark, area, text, info, delete)
+        view.tag = Row(mark, area, text, info, more)
         return view
     }
+}
+
+/** Notun alt satırı: alarmın durumu, alarm yoksa kayıt zamanı. */
+fun describe(skin: Skin, note: Note): Pair<String, Int> = when {
+    note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
+    note.waiting && note.repeat != null ->
+        "${note.repeat.label.capitalizeTr()}${if (note.repeat.night) ", gece de" else ""}, sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
+    note.waiting -> "Alarm ${formatWhen(note.alarmAt)}" to skin.primary
+    note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
+    note.alarm == AlarmState.RANG -> "Çaldı, ${formatWhen(note.alarmAt)}" to skin.muted
+    note.alarmAt > 0 -> "Alarm kapalı, ${formatWhen(note.alarmAt)}" to skin.muted
+    else -> formatWhen(note.createdAt) to skin.muted
 }

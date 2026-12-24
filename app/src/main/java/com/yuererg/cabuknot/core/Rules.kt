@@ -82,6 +82,32 @@ object Rules {
         }
     }
 
+    /**
+     * Gece ayarı ya da notun "Gece de çalsın"ı değişince sıradaki çalma yeniden hesaplanır.
+     * Yalnızca [old] sessizliğinin atlattığı sıralar geri gelir; ileri bir güne kurulmuş başlangıç öne çekilmez.
+     */
+    fun requieted(note: Note, old: Quiet, now: Long, zone: ZoneId = ZoneId.systemDefault()): Note {
+        val repeat = note.repeat ?: return note
+        if (!repeat.frequent || !note.waiting) return note
+        var at = LocalDateTime.ofInstant(Instant.ofEpochMilli(note.alarmAt), zone)
+        val from = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
+        if (at <= from) return note // ertelenmiş alarm: sırası çaldığında hesaplanır
+        while (true) {
+            val before = at.minusMinutes(repeat.everyMin.toLong())
+            if (before <= from || !old.covers(before.toLocalTime())) break
+            at = before
+        }
+        return note.copy(alarmAt = repeat.afterQuiet(at).atZone(zone).toInstant().toEpochMilli())
+    }
+
+    fun nightChanged(note: Note, night: Boolean, now: Long): Note {
+        val repeat = note.repeat ?: return note
+        return requieted(note.copy(repeat = repeat.copy(night = night)), repeat.quiet(), now)
+    }
+
+    /** "Geri al": eski haline dönen notun saati bu arada geçtiyse alarm yeniden çalmaz. */
+    fun restored(old: Note, now: Long): Note = if (old.waiting && old.dueAt <= now) stopped(old, now) else old
+
     /** Ekrandaki liste: bitenler sona iner; Alarmlar sekmesinde sıradaki alarm en üsttedir. */
     fun visible(notes: List<Note>, kind: Kind?, query: String): List<Note> {
         val q = fold(query.trim())

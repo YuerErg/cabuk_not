@@ -19,8 +19,11 @@ Android 8.0 ve üstü gerekir.
 | `10 dk sonra çay`, `1 saat 30 dk sonra fırın`, `yarım saate çık` | O kadar süre sonrasına alarm |
 | `yarın sabah ara`, `akşama ekmek al` | Alışılmış saate alarm: sabah 9.00, öğlen 12.30, akşam 19.00, gece 22.00 |
 | `her gün 9.00 ilaç`, `hafta içi 7.30 kalk`, `salı ve perşembe günleri 14.00 ders` | Tekrarlı alarm |
-| `6 saatte bir ilaç`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
-| `9.00 ve 21.00 ilaç` | İki ayrı alarm |
+| `6 saatte bir ilaç`, `2.30 saatte bir damla`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
+| `pazartesiden cumaya 8.00 servis`, `pazar hariç her gün 9.00 dükkan` | O günlerde tekrarlı alarm |
+| `3 saatte bir bebeği besle gece de` | Gece sessizliğine uymayan tekrar |
+| `9.00 ve 21.00 ilaç`, `sabah akşam 8.30 ilaç` | İki ayrı alarm |
+| `14.00 değil 15.30da doktor`, `toplantıyı 16.00ya çektik` | Yeni saate alarm |
 | `15.00'ten 20 dk önce çık`, `yarın 14.00 dişçi 1 saat önce hatırlat` | O kadar önceye alarm |
 | `ocağın son iş günü 15.00`, `anneler günü 10.00`, `yılbaşından bir gün önce 16.00` | Hesaplanan güne alarm |
 | `ekmek al`, `ekmek 12.50 tl`, `dün 3'te aradım` | Yapılacak |
@@ -31,9 +34,18 @@ Android 8.0 ve üstü gerekir.
 - "Saat 8" gibi söylenen saatlerde sıradaki 8 alınır. 1 ile 6 arası öğleden sonra sayılır; gece için "gece 3" ya da "03.00" yaz. "7'de uyandır" sabahtır.
 - Dinî bayramların günü her yıl değiştiği için tarih olarak yazılmalıdır: "9 mart 10.00".
 - Olmuş bir işi ya da başkasının sözünü anlatan cümle ("müdür 9.45'te aradı") alarm kurmaz.
-- Dört saatten sık tekrarlar ("2 saatte bir su iç") 23.00 ile 08.00 arasında çalmaz.
+- Dört saatten sık tekrarlar ("2 saatte bir su iç") gece sessizliğinde, yani 23.00-08.00 arasında çalmaz. Saatler sağ üstteki ayar düğmesinden değişir ya da kapatılır; tek bir not için sekmesindeki "Gece de çalsın" açılır.
+- Aralıkta noktadan sonraki iki rakam dakikadır: "2.30 saat" 2 saat 30 dakika, "2.5 saat" de öyle.
+- Kutu boşken yanındaki düğme mikrofondur: telefonun kendi konuşma penceresi açılır, söylenen kutuya gelir. Uygulama mikrofon izni istemez.
 - Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
-- Ana ekrana "Sıradaki alarm" widget'ı eklenebilir.
+- Ana ekrana "Sıradaki alarm" widget'ı eklenebilir; üzerindeki mikrofon ve artıyla doğrudan not eklenir.
+
+## Notu düzenleme
+
+- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, gece ayarı, "Sil" ve "Bitti".
+- Değişiklikler hemen uygulanır. Sekme kapanınca altta altı saniye "Geri al" durur.
+- "Aralıkla" seçilince saat ve dakika tekerlekten ayarlanır; en kısa aralık 5 dakikadır.
+- Notu sola kaydırmak siler; o da geri alınabilir.
 
 ## Alarm
 
@@ -41,7 +53,7 @@ Android 8.0 ve üstü gerekir.
 - Kilit ekranında tam ekran açılır. Ses kısık başlayıp dokuz saniyede açılır.
 - **Durdur** sesi keser, not açık kalır. **Bitti** notu da tamamlar. Tekrarlı alarmda ikisi de yalnızca o seferi kapatır.
 - 5 dk, 30 dk, 1 saat ya da akşama/yarın sabaha ertelenir.
-- Tekrarlı alarmı bitirmek için notu sil ya da notu açıp "Tekrar"dan kaldır.
+- Tekrarlı alarmı bitirmek için nota dokunup "Tekrarı bitir"e bas.
 - Aynı anda gelen alarmlar tek ekranda toplanır, birlikte susar ya da ertelenir.
 - On dakika susturulmazsa durur ve "Kaçırılan alarm" bildirimi kalır. Telefon kapalıyken geçen alarmlar da böyle bildirilir.
 - Telefon yeniden başlayınca, kilit açılmadan da çalar.

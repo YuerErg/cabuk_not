@@ -363,4 +363,14 @@ class EntryParserTest {
         alarm("ilacı 9.00da içtim 15.00te tekrar iç", "2026-12-25 15:00", "ilacı 9.00da içtim tekrar iç")
         todo("18.00deki servisi kullanmayacağım", "15 dakikaya yetiştiremem bu işi")
     }
+
+    @Test fun `gece de`() {
+        for (s in listOf("3 saatte bir bebeği besle gece de", "gece dahil 3 saatte bir bebeği besle", "3 saatte bir gece gündüz bebeği besle")) {
+            repeat(s, "3 saatte bir", "2026-12-25 13:00", "bebeği besle")
+            check { assertTrue(s, parser.parse(s, LocalDateTime.parse("2026-12-25T10:00").atZone(zone).toInstant().toEpochMilli()).repeat!!.night) }
+        }
+        repeat("3 saatte bir gece kremini kontrol et", "3 saatte bir", "2026-12-25 13:00", "gece kremini kontrol et")
+        repeat("6 saatte bir ilaç gece de", "6 saatte bir", "2026-12-25 16:00", "ilaç")
+        alarm("gece de kapıyı kilitle 23.30", "2026-12-25 23:30", "gece de kapıyı kilitle")
+    }
 }

@@ -311,27 +311,37 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 }
                 if (minutes !in 1..366 * 1440) return null
                 val repeat = if (minutes == 1440 && !unit.startsWith("saat")) Repeat(days = Repeat.EVERY_DAY) else Repeat(everyMin = minutes)
-                val rest = mask(f, m.range)
+                val night = NIGHT_TOO.find(f)
+                val every = if (minutes < 240) repeat.copy(night = night != null) else repeat
+                var rest = mask(f, m.range)
+                if (night != null) {
+                    rest = mask(rest, night.range)
+                    cuts += night.range
+                }
                 val date = findDate(rest)
                 val time = findTime(if (date == null) rest else mask(rest, date.range))
                 cuts += m.range
                 if (date != null && time != null) cuts += date.range
                 val start = if (time == null) null else STARTING.matchAt(f, lastTime!!.last + 1)
-                val hint = if (repeat.quietAtNight) "Gece 23.00 ile 08.00 arası çalmaz" else null
+                val hint = when {
+                    every.night -> "Gece de çalar"
+                    every.quiet().on -> "${Quiet.current.label} arası çalmaz"
+                    else -> null
+                }
                 return when {
                     time == null && minutes >= 1440 && !unit.startsWith("saat") -> needTime()
-                    time == null -> alarm(repeat.next(now.plusMinutes(minutes.toLong()), now), hint, repeat)
+                    time == null -> alarm(every.next(now.plusMinutes(minutes.toLong()), now), hint, every)
                     // "11.00'den başlayarak 2 saatte bir"
                     start != null -> {
                         cuts += lastTime!!
                         cuts += start.range
                         val first = if (date != null) time.on(date.day) else time.next(now)
-                        alarm(repeat.next(first, first.minusMinutes(1)), hint, repeat)
+                        alarm(every.next(first, first.minusMinutes(1)), hint, every)
                     }
                     // "6 saatte bir 8.00": bugünün 8.00'inden sayılır.
-                    minutes < 1440 -> alarm(repeat.next(time.on(now.toLocalDate()), now), hint, repeat)
-                    date != null -> alarm(time.on(date.day).let { if (it <= now) it.plusWeeks(1) else it }, hint, repeat)
-                    else -> alarm(time.next(now), hint, repeat)
+                    minutes < 1440 -> alarm(every.next(time.on(now.toLocalDate()), now), hint, every)
+                    date != null -> alarm(time.on(date.day).let { if (it <= now) it.plusWeeks(1) else it }, hint, every)
+                    else -> alarm(time.next(now), hint, every)
                 }
             }
             MONTHLY.find(f)?.let { m ->
@@ -799,6 +809,12 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val ADVERBS = setOf("aksamustu", "aksamuzeri", "ogleden sonra")
         /** Dinî bayramların günü her yıl değişir; yanlış güne alarm kurmaktansa sorulur. */
         private val MOVING_HOLIDAY = Regex("$L(?:arife|ramazan\\s+bayrami|kurban\\s+bayrami|bayram(?:da|dan|a|in)?$R(?!\\s+(?:abi|amca|bey|usta|hoca)))")
+
+        /** "3 saatte bir ilaç gece de": yalnızca aralıklı tekrarın yanında aranır. */
+        private val NIGHT_TOO = Regex(
+            "$L(?:ve\\s+)?(?:gece(?:leri|leyin)?\\s+(?:de|dahil|bile)(?:\\s+(?:cals[iu]n|calacak|devam))?|gece\\s+gunduz|gunduz\\s+gece|gece\\s+boyunca(?:\\s+da)?|gece\\s+atlama(?:dan)?|" +
+                "uyurken\\s+de|24\\s+saat(?:\\s+boyunca)?(?!\\s+(?:sonra|once|icinde)))$R"
+        )
 
         private val DAY_SET = Regex("${L}gunset(\\d{1,3})$R")
         private val STARTING = Regex("\\s+(?:baslayarak|baslayip|itibaren)$R")

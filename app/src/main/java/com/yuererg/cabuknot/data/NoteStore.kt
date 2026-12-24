@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Quiet
+import com.yuererg.cabuknot.core.Rules
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArraySet
@@ -42,6 +44,7 @@ object NoteStore {
         try {
             val result = NoteJson.read(String(bytes, Charsets.UTF_8))
             notes = result.notes
+            Quiet.current = result.quiet
             if (result.broken > 0) setAside(f, copy = true)
         } catch (e: JSONException) {
             Log.e(TAG, "Kayıt okunamadı", e)
@@ -66,7 +69,7 @@ object NoteStore {
      */
     fun save(updated: List<Note>): Boolean {
         notes = updated
-        val saved = write(NoteJson.write(updated).toByteArray(Charsets.UTF_8))
+        val saved = write(NoteJson.write(updated, Quiet.current).toByteArray(Charsets.UTF_8))
         listeners.forEach { it() }
         return saved
     }
@@ -74,6 +77,13 @@ object NoteStore {
     /** [ids] içindeki notları değiştirir. */
     fun change(ids: Set<Long>, transform: (Note) -> Note): Boolean =
         save(notes.map { if (it.id in ids) transform(it) else it })
+
+    /** Gece sessizliği değişti; kurulu sık tekrarlar hemen yeni saatlere uyar. */
+    fun setQuiet(quiet: Quiet, now: Long = System.currentTimeMillis()): Boolean {
+        val old = Quiet.current
+        Quiet.current = quiet
+        return save(notes.map { note -> note.repeat?.let { Rules.requieted(note, it.quiet(old), now) } ?: note })
+    }
 
     private fun write(bytes: ByteArray): Boolean {
         val target = file ?: return false

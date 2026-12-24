@@ -16,6 +16,13 @@
     <!-- Telefon yeniden başlayınca alarmları kurma -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Sesle not: konuşmayı yazıya çeviren servisin varlığı ancak böyle görülebilir -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <!-- directBootAware: telefon yeniden başladıktan sonra kilit açılmadan da alarm çalabilsin -->
     <application
         android:name=".CabukNotApp"

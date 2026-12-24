@@ -11,11 +11,15 @@ import java.time.temporal.ChronoUnit
  * @param days Haftanın günleri, pazartesi 1. bit.
  * @param monthDay Ayın günü. Ay kısaysa son gün çalar.
  * @param everyMin Kaç dakikada bir.
+ * @param night Sık tekrar gece sessizliğinde de çalsın.
  */
-data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0) {
+data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0, val night: Boolean = false) {
 
-    /** Sık aralıklar ("2 saatte bir su iç") gece uyandırmasın; 4 saat ve üstü (ilaç) gece de çalar. */
-    val quietAtNight get() = everyMin in 1 until 240
+    /** Gece sessizliği yalnızca bunlara uygulanır ("2 saatte bir su iç"); 4 saat ve üstü (ilaç) hep çalar. */
+    val frequent get() = everyMin in 1 until 240
+
+    /** Bu tekrarın uyacağı sessizlik. */
+    fun quiet(setting: Quiet = Quiet.current) = if (frequent && !night) setting else Quiet.OFF
 
     /** [after] anından sonraki ilk çalma. Saat, ve aralıklı tekrarda başlangıç, [anchor]'dan gelir. */
     fun next(anchor: LocalDateTime, after: LocalDateTime): LocalDateTime {
@@ -24,8 +28,7 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
                 val passed = ChronoUnit.MINUTES.between(anchor, after) / everyMin
                 anchor.plusMinutes((passed + 1) * everyMin)
             }
-            while (quietAtNight && (at.hour >= 23 || at.hour < 8)) at = at.plusMinutes(everyMin.toLong())
-            return at
+            return afterQuiet(at)
         }
         val time = anchor.toLocalTime()
         if (monthDay > 0) {
@@ -35,6 +38,21 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
         }
         return (0L..7L).map { after.toLocalDate().plusDays(it).atTime(time) }
             .first { it > after && days and (1 shl (it.dayOfWeek.value - 1)) != 0 }
+    }
+
+    /** Sessiz saate düşen çalma, aralık bozulmadan sessizlikten sonraki ilk sıraya kalır. */
+    fun afterQuiet(first: LocalDateTime): LocalDateTime {
+        val quiet = quiet()
+        var at = first
+        while (quiet.covers(at.toLocalTime())) {
+            at = at.plusMinutes(everyMin.toLong())
+            // Sessizlik neredeyse bütün günse aralık boş saate hiç denk gelmeyebilir; bittiği an çalar.
+            if (at > first.plusDays(2)) {
+                val end = first.toLocalDate().atTime(quiet.to / 60, quiet.to % 60)
+                return if (end > first) end else end.plusDays(1)
+            }
+        }
+        return at
     }
 
     fun next(anchor: Long, after: Long, zone: ZoneId = ZoneId.systemDefault()): Long {
