@@ -40,11 +40,13 @@ internal class Span private constructor(private val range: IntRange, private val
         private val DATE = Regex("$L(\\d{1,2})[\\s.]+$MONTH(?:[gtk]?'?[aeiu]?)(?:\\s+(20\\d{2}))?(?:'?[ey]?[ae])?\\s+(?:kadar|dek|dahil(?:\\s+olmak\\s+uzere)?)$R")
         /** "31ine kadar", "ayın 5ine dek" */
         private val NTH = Regex("$L(?:ayin\\s+)?(\\d{1,2})'?(?:s?[iu]n[ae])\\s+(?:kadar|dek)$R")
+        private val NTH_BETWEEN = Regex("$L(?:ayin\\s+)?(\\d{1,2})'?s?[iu](?:\\s+(?:ile|ve)\\s+|nd[ae]n\\s+)(\\d{1,2})'?s?[iu](?:\\s+aras(?:i|inda)|n[ae]\\s+(?:kadar|dek))$R(?=.*(?:her\\s?gun|her\\s))")
         /** "28 aralık 2 ocak arası her gün": başı ve sonu belli */
         private val BETWEEN = Regex("$L(\\d{1,2}\\s+$MONTH[a-z]{0,2})(\\s*(?:-|ile|ve)?\\s*(\\d{1,2})\\s+$MONTH[a-z]{0,2}\\s+aras(?:i|inda))$R(?=.*(?:her\\s?gun|her\\s))")
         private val NUMBERS = Regex("$L(\\d{1,2})[./](\\d{1,2})(?:[./](20\\d{2}))?'?(?:y?[ae])?\\s+kadar$R")
         private val WEEKDAY = Regex("$L(haftaya\\s+|gelecek\\s+(?:hafta\\s+)?|onumuzdeki\\s+)?(${DAYS.sortedByDescending { it.length }.joinToString("|")})(?:'?y?[ae])(?:\\s+gunune)?\\s+kadar$R")
-        private val NAMED = Regex("$L(?:(hafta)(?:\\s+|nin\\s+)?sonuna|(?:bu\\s+)?(ay)(?:in)?\\s+sonuna|(?:$MONTH[a-z]{0,3}\\s+(?:ayi(?:nin)?\\s+)?sonuna)|(yil|sene|yilin|senenin)\\s+(?:sonuna|son\\s+gunune)|(yilbasi)na|(yarin)a)\\s+kadar$R")
+        private val FROM_DAY = Regex("(?:${DAYS.joinToString("|")})n?[dt][ae]n\\s+$")
+        private val NAMED = Regex("$L(?:(hafta)(?:\\s+|nin\\s+)?sonuna|(?:bu\\s+)?(ay)(?:in)?\\s+sonuna|(?:$MONTH[a-z]{0,3}\\s+(?:ayi(?:nin)?\\s+)?sonuna)|(yil|sene|yilin|senenin)\\s+(?:sonuna|son\\s+gunune)|(yilbasi|yeni\\s+yil)(?:na|a)|(yarin)a)\\s+kadar$R")
 
         fun find(f: String, today: LocalDate): Span? {
             FOR.find(f)?.let { m ->
@@ -54,6 +56,13 @@ internal class Span private constructor(private val range: IntRange, private val
             }
             fun until(m: MatchResult, day: LocalDate) = Span(m.range, day, 0, "")
             try {
+                NTH_BETWEEN.find(f)?.let { m ->
+                    fun next(n: Int, from: LocalDate) = (0L..12L).map { YearMonth.from(from).plusMonths(it) }.first { it.lengthOfMonth() >= n && it.atDay(n) >= from }.atDay(n)
+                    val (a, b) = m.groupValues[1].toInt() to m.groupValues[2].toInt()
+                    if (a in 1..31 && b in 1..31) next(a, today).let { from ->
+                        return Span(m.range, next(b, from), 0, "", "%02d.%02d.%04d'dan itibaren ".format(java.util.Locale.ROOT, from.dayOfMonth, from.monthValue, from.year))
+                    }
+                }
                 BETWEEN.find(f)?.let { m ->
                     return Span(m.groups[3]!!.range, day(m.groupValues[4].toInt(), MONTHS.indexOf(m.groupValues[5]) + 1, "", today), 0, "", "'dan itibaren ")
                 }
@@ -74,7 +83,7 @@ internal class Span private constructor(private val range: IntRange, private val
             } catch (_: DateTimeException) {
                 return null
             }
-            WEEKDAY.find(f)?.let { m ->
+            WEEKDAY.find(f)?.takeUnless { FROM_DAY.containsMatchIn(f.substring(0, it.range.first)) }?.let { m ->
                 val day = DayOfWeek.of(DAYS.indexOf(m.groupValues[2]) + 1)
                 val next = if (m.groupValues[1].isEmpty() || m.groupValues[1].startsWith("onu")) today.with(TemporalAdjusters.next(day))
                     else today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(1).with(TemporalAdjusters.nextOrSame(day))

@@ -19,6 +19,11 @@ internal object Jobs {
         val after = s.substring(clocks.last().range.last + 1)
 
         if (clocks.size == 2) {
+            // "pazar 13.00 bina toplantısı için sandalye indir 12de", "salı 9daki ameliyat için pazartesi akşam 11de yemeyi kes"
+            if (REASON.containsMatchIn(between) && (does(after) || does(between.substringAfter("icin")))) {
+                val day = DAY.find(s.substring(0, first.range.first))?.takeIf { DAY.containsMatchIn(between) }
+                return listOf(without(s, (day?.range?.first ?: first.range.first)..first.range.last))
+            }
             // "yarın 5te dur 6da berber", "14.00te pardon 15.00te": son söylenen geçerlidir.
             if (OOPS.matches(between)) return listOf(without(s, first.range.first..second.range.first - 1))
             // "film 20.00de başlıyor 22.30da bitiyor", "10.00dan 12.00ye kadar": başlangıç.
@@ -29,7 +34,7 @@ internal object Jobs {
         }
         // "9.00da ekmek al 14.00te aliyi ara": her saatin ardında kendi işi var.
         val ends = clocks.mapIndexed { i, c -> i to (clocks.getOrNull(i + 1)?.let { before(s, it.range.first) } ?: s.length) }
-        val bodies = ends.map { (i, end) -> s.substring(clocks[i].range.last + 1, end).trim(' ', ',') }
+        val bodies = ends.map { (i, end) -> s.substring(clocks[i].range.last + 1, end).trim(' ', ',').replace(TOO, "") }
         val lead = s.substring(0, first.range.first)
         val day = DAY.find(lead)
         val opens = day?.let { lead.removeRange(it.range).isBlank() } ?: lead.replace(FILL, "").isBlank()
@@ -59,7 +64,7 @@ internal object Jobs {
     private const val R = "(?![a-z0-9])"
     private const val DAYS = "(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|yarin|bugun|obur\\s+gun)(?:\\s+gunu)?"
     private const val PARTS = "(?:sabah|oglen|ogleden\\s+sonra|ogle|ikindi|aksam|gece)"
-    private val CLOCK = Regex("$L(?:saat\\s+)?(?:[01]?\\d|2[0-3])(?:[.:][0-5]\\d(?:\\s?'?(?:[dt][ae]n?|y?[ae]))?|\\s+bucuk'?\\s?t[ae]|\\s?'?[dt][ae]n?)$R")
+    private val CLOCK = Regex("$L(?:saat\\s+)?(?:[01]?\\d|2[0-3])(?:[.:][0-5]\\d(?:\\s?'?(?:[dt][ae]n?|y?[ae]))?|\\s+bucuk'?\\s?t[ae]|\\s?'?[dt][ae](?:n|ki)?)$R")
     private val DAY = Regex("$L$DAYS$R")
     private val LEAD = Regex("(?:$L(?:ve|sonra|bir\\s+de)\\s+)?(?:$L$DAYS\\s+)?(?:$L$PARTS\\s+)?$")
     private val FILL = Regex("$L(?:$PARTS|saat|lutfen|bana)$R")
@@ -74,6 +79,8 @@ internal object Jobs {
     private val FROM = Regex("[dt][ae]n$")
     private val UP_TO = Regex("(?:y?[ae])\\s*kadar$R|(?:y?[ae])\\s+kadar$R")
     private val FACT = Regex("(?:[iu]yor|acak|ecek|[iu]yormus|verdi|var|acagim)$")
+    private val TOO = Regex("^(?:de|da)\\s+")
+    private val REASON = Regex("^(?:ki)?\\s*(?:[a-z]+\\s+){1,3}icin$R")
     /** "18.40ta inecek halama ...", "23te kapanıyor": saat bir bilgidir. */
     private val NEWS = Regex("^\\s*(?:in|kalk|kapan|bit|basla|acil|gel|var|don)[a-z]*(?:[iu]yor|[ae]ca[kg]|ece[kg])$R")
     private val DOES by lazy { Regex("$L(?:$TASK_VERBS|kapat|soyle|hallet|baslat|ettir|yakala|yazdir|topla|cagir|getir|ciksin|gelsin|hareket\\s+et)$R|$L[a-z]+(?:acagim|ecegim|alim|elim|m[ae]m\\s+(?:lazim|gerek[a-z]*))$R") }

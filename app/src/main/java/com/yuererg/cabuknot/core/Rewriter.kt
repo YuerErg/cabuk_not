@@ -350,8 +350,8 @@ class Rewriter(now: LocalDateTime, private val original: String) {
 
     companion object {
         /** "16.00ya çektik" ile bulunan yeni saatin işareti; klavyeden yazılamaz. */
-        private val OLSUN = Regex("\\s*,?\\s+(?:(?:dur|yok|hayir|ya\\s+da|dedim\\s+ya)\\s+(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk)?)\\s+olsun|pardon\\s+(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk))(?:\\s?'?[dt][ae])?(?:\\s+olsun)?)(?![a-z0-9])")
-        private val EARLIER = Regex("(?<![a-z0-9.,:])(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk)?)(?='?\\s?(?:[dt][ae]|gibi|civari)(?![a-z0-9]))")
+        private val OLSUN = Regex("\\s*,?\\s+(?:(?:dur|yok|hayir|ya\\s+da|dedim\\s+(?:ya|ama))\\s+(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk)?)\\s+olsun|pardon\\s+(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk))(?:\\s?'?[dt][ae])?(?:\\s+olsun)?)(?![a-z0-9])")
+        private val EARLIER = Regex("(?<![a-z0-9.,:])(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk)?)(?='?\\s?(?:[dt][ae]|gibi|civari|dedim)(?![a-z0-9]))")
         const val MOVED_MARK = "\u0001"
 
         /** Tekrarın başlangıç gününün işareti: "28.12.2026'dan itibaren". */
@@ -641,10 +641,10 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             rx("(?:saat\\s+)?$CLK$NOT(?=(?:saat\\s+)?\\d{1,2}(?:[.:]\\d{2}|$CASE$R))") to { "" },
             rx("(?:her\\s+)?(?:$DAYS|yarin|bugun)(?:\\s+gunu)?$NOT(?=(?:her\\s+)?(?:$DAYS|yarin|obur))") to { "" },
             rx("(?:\\d{1,2}\\s+$MONTH_NAMES|\\d{2}\\.\\d{2}\\.\\d{4})(?:'?[dt][ae])?$NOT(?=\\d{1,2}\\s+$MONTH_NAMES)") to { "" },
-            rx("(?:bu\\s+|yarin\\s+)?$PARTS$NOT(?=(?:bu\\s+|yarin\\s+)?$PARTS)") to { "" },
+            rx("(?:bu\\s+|(yarin\\s+))?$PARTS$NOT(?=(bu\\s+|yarin\\s+)?$PARTS)") to { if (it.groupValues[2].isEmpty()) it.groupValues[1] else "" },
             rx("hafta\\s?(?:sonu|ici)$NOT(?=hafta)") to { "" },
             rx("$LONG(?:te|de|da)\\s+bir$NOT(?=$LONG(?:te|de|da)\\s+bir)") to { "" },
-            rx("$LONG(?:\\s+sonra)?$NOT(?=$LONG\\s+sonra)") to { "" },
+            rx("$LONG(?:\\s+sonra)?$NOT(?=$LONG\\s+sonra)|$LONG\\s+sonra$NOT(?=yarin|bugun|$DAYS)") to { "" },
         )
 
         val SPELLING: List<Pair<Regex, (MatchResult) -> String?>> = listOf(

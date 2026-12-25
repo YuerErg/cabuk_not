@@ -4597,7 +4597,7 @@ salı 10.00 ve cuma 10.00da doktor kontrolü|ALARM|2026-12-29 10:00;2027-01-01 1
 13.45te su faturasını öde 18.00de yöneticiyle konuş|ALARM|2026-12-25 13:45;2026-12-25 18:00|-|su faturasını öde|KESIN
 19.00da değil 20.00de maç başlıyor|ALARM|2026-12-25 20:00|-|maç başlıyor|KESIN
 sunucu loglarini 12.30 ve 17.30da kontrol et|ALARM|2026-12-25 12:30;2026-12-25 17:30|-|sunucu loglarini kontrol et|KESIN
-tren 15.30da hareket ediyor 14.45te garda ol|ALARM|2026-12-25 14:45|-|tren hareket ediyor garda ol|KESIN
+tren 15.30da hareket ediyor 14.45te garda ol|ALARM|2026-12-25 14:45|-|tren 15.30da hareket ediyor garda ol|KESIN
 sabah 9da çamaşır as akşam 7de topla|ALARM|2026-12-25 19:00;2026-12-26 09:00|-|topla|KESIN
 çarşamba 10.00da başlayıp 11.30da biten webinar|ALARM|2026-12-30 10:00|-|başlayıp biten webinar|KESIN
 salı 3te yok ya 4te kuaför|ALARM|2026-12-29 16:00|-|kuaför|KESIN
@@ -4630,7 +4630,7 @@ pazartesi 09.30 ile 11.00 arası mülakat|ALARM|2026-12-28 09:30|-|09.30 ile 11.
 tiyatro 20.00de basliyor 22.00de bitiyor|ALARM|2026-12-25 20:00|-|tiyatro basliyor bitiyor|KESIN
 yarın kuaför 13.00te randevu verdi 12.30da evden çık|ALARM|2026-12-26 12:30|-|kuaför randevu verdi evden çık|KESIN
 çocuğun ateşini 15.00te ve 22.00de ölç|ALARM|2026-12-25 15:00;2026-12-25 22:00|-|çocuğun ateşini ölç|KESIN
-pasta siparişi 19.00da teslim edilecek 17.00de fırını ara|ALARM|2026-12-25 17:00|-|pasta siparişi teslim edilecek fırını ara|KESIN
+pasta siparişi 19.00da teslim edilecek 17.00de fırını ara|ALARM|2026-12-25 17:00|-|pasta siparişi 19.00da teslim edilecek fırını ara|KESIN
 21.00de dur dur 21.30da diziyi aç|ALARM|2026-12-25 21:30|-|diziyi aç|KESIN
 seminer 11.30da başlıyor 11.15te bağlantıyı test et|ALARM|2026-12-25 11:15|-|seminer 11.30da başlıyor bağlantıyı test et|KESIN
 pazartesi 15.00 - 16.30 arası proje sunumu|ALARM|2026-12-28 15:00|-|15.00 - 16.30 arası proje sunumu|KESIN

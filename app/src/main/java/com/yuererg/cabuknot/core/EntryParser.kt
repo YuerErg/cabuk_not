@@ -64,7 +64,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         val whole = Normalizer.normalize(raw, Normalizer.Form.NFC)
         val edge = Talk.edge(whole)
         // Anlam çekirdekten okunur; alarm kurulmayan not ise yazıldığı gibi, satırlarıyla kalır.
-        return read(edge.core, nowMs).map { e ->
+        return read(edge.core, nowMs).map { if (it.kind == Kind.ALARM) it.copy(text = OLSUN_END.replace(it.text, "").ifBlank { it.text }) else it }.map { e ->
             if (e.kind != Kind.ALARM && e.text == edge.core) e.copy(text = whole.trim())
             else if (edge.tail.isEmpty()) e else e.copy(text = e.text + edge.tail)
         }
@@ -91,6 +91,26 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 if (all.isNotEmpty()) return all.sortedBy { it.alarmAt }
             }
         }
+        Talk.dayBefore(text)?.let { d ->
+            val first = spanned(d.first, nowMs)
+            val timed = first.size == 1 && first[0].kind == Kind.ALARM && first[0].repeat == null
+            // "başvuru 5 ocakta kapanıyor, iki gün önce 10da bak": olayın yalnızca günü belli.
+            val event = if (timed) first[0].alarmAt else Clauses.DAY_SAID.find(fold(d.first))?.let { parseAll(it.value + " 12.00 ara", nowMs, nested = true).singleOrNull() }?.alarmAt ?: 0
+            if (event > 0) {
+                val day = java.time.Instant.ofEpochMilli(event).atZone(zone).toLocalDate().minusDays(d.days)
+                val own = parseAll("%02d.%02d.%04d ".format(Locale.ROOT, day.dayOfMonth, day.monthValue, day.year) + d.second, nowMs, nested = true)
+                if (own.size == 1 && own[0].kind == Kind.ALARM) {
+                    val second = if (own[0].text == NO_NAME) own[0].copy(text = first[0].text) else own[0]
+                    if (!timed) return listOf(second.copy(text = if (d.alone) d.first.trim(' ', ',') else d.first.trim(' ', ',') + ", " + second.text))
+                    return if (d.alone) listOf(second) else listOf(second, first[0]).sortedBy { it.alarmAt }
+                }
+            }
+        }
+        Clauses.split(text)?.let { two -> clauses(two, nowMs)?.let { return listOf(it) } }
+        Talk.pair(text)?.let { (a, b) ->
+            val both = listOf(a, b).flatMap { parseAll(it, nowMs, nested = true) }
+            if (both.size == 2 && both.all { it.kind == Kind.ALARM } && both[0].alarmAt != both[1].alarmAt) return both.sortedBy { it.alarmAt }
+        }
         Talk.chain(text)?.let { c ->
             val first = spanned(c.first, nowMs)
             if (first.size == 1 && first[0].kind == Kind.ALARM && first[0].repeat == null) {
@@ -110,6 +130,27 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             if (end < first) return listOf(Entry(Kind.TODO, text, hint = "Bitiş günü ilk alarmdan önce, alarm kurulmayacak"))
             e.copy(repeat = e.repeat!!.copy(until = end.toEpochDay()))
         }
+    }
+
+    /** "düğün cumartesi 7de başlıyor, 5te hazırlan": işin saati, gerekiyorsa olayın gününde. Olay notta kalır. */
+    private fun clauses(two: Clauses.Two, nowMs: Long): Entry? {
+        fun alone(s: String) = parseAll(s, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM }
+        fun note(task: String) = if (task == NO_NAME || Clauses.ONLY_TELL.matches(fold(task))) two.fact.trim(' ', ',') else two.fact.trim(' ', ',') + two.joint + task
+        if (two.before > 0) {
+            val said = Clauses.lastEvent(two.fact)
+            val event = alone(said) ?: alone("$said hatırlat") ?: return null
+            val at = event.alarmAt - two.before * 60_000
+            if (event.repeat != null || at <= nowMs) return null
+            return Entry(Kind.ALARM, note(two.task.trim(' ', ',')), at)
+        }
+        val said = Clauses.DAY_SAID.find(fold(two.fact))?.value?.takeIf { !two.ownDay }
+        val day = said?.let { alone("$it 12.00 ara") }?.let { java.time.Instant.ofEpochMilli(it.alarmAt).atZone(zone).toLocalDate() }
+        val prefix = if (day == null) "" else "%02d.%02d.%04d ".format(Locale.ROOT, day.dayOfMonth, day.monthValue, day.year)
+        val first = alone(prefix + two.task) ?: return null
+        fun minute(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(zone).let { it.hour * 60 + it.minute }
+        val event = if ((two.ownDay && first.repeat == null) || !Clauses.certain(two.fact)) null else alone(two.fact) ?: alone(two.fact + " hatırlat")
+        val side = if (event == null) "" else Clauses.side(two.task, minute(event.alarmAt), minute(first.alarmAt))
+        return (if (side.isEmpty()) first else alone(prefix + Clauses.withSide(two.task, side)) ?: first).let { it.copy(text = note(it.text)) }
     }
 
     /** "yarın akşam 8'de on gün boyunca": günü yazılmışsa her gün, o günden başlar. */
@@ -166,7 +207,11 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         // Ayrı işler ayrı ayrı okunur; her birinin notunda yalnızca kendi işi kalır.
         if (!nested) Jobs.split(sentence.s)?.let { parts ->
             val texts = parts.map { part -> part.keep.joinToString(" ") { text.substring(sentence.original(it)) }.replace(SPACES, " ").trim() }
-            val jobs = texts.map { parseAll(it, nowMs, nested = true) }
+            // "bu akşam 7de market, 9da çamaşır, 11de bulaşık": akşam sonrakiler için de geçerli.
+            val evening = Regex("(?:bu )?(?:aksam|gece) ").containsMatchIn(fold(texts[0]))
+            val jobs = texts.mapIndexed { i, s ->
+                parseAll(if (i > 0 && evening && Regex("^(?:saat )?(?:[6-9]|1[01])(?:'?[dt][ae]| bucuk)").containsMatchIn(fold(s))) "akşam $s" else s, nowMs, nested = true)
+            }
             if (jobs.all { it.size == 1 && it[0].kind == Kind.ALARM } && jobs.map { it[0].alarmAt }.toSet().size == jobs.size) return jobs.map { it[0] }.sortedBy { it.alarmAt }
         }
 
@@ -435,7 +480,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             }
             // "bugün 9da" saat 10'da yazıldıysa akşam dokuzdur.
             val said = time.on(date.day)
-            val at = if (said <= now && date.day == now.toLocalDate()) time.next(now).takeIf { it.toLocalDate() == date.day } ?: said else said
+            val at = if (said <= now && !date.weekly && date.day == now.toLocalDate()) time.next(now).takeIf { it.toLocalDate() == date.day } ?: said else said
             // "salı 9.00" salı günü saat 10'da yazıldıysa gelecek salı demektir.
             if (at <= now && date.weekly) return alarm(at.plusWeeks(1), hint)
             return alarm(
@@ -972,7 +1017,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val HOUR_FOR = Regex("$L(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2})?)(?:\\s?'?(?:y?[ae])|\\s+icin)$SET_ALARM")
         private val FOR_ALARM = Regex("$L((?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma|gun)\\s+)?[a-z]+)(\\s+(?:icin|(?:saati|vakti|zamani)(?:ne|\\s+icin)?))?$SET_ALARM")
         /** "bu cuma değil haftaya cuma": söylenip geri alınan gün. */
-        private val NOT_THAT_DAY = Regex("$L(?:(?:bu|haftaya)\\s+)?(?:bugun|yarin|$DAYS)(?:\\s+(?:sabah|aksam|gece|ogle|oglen))?\\s+degil\\s+(?=(?:(?:bu|haftaya|gelecek|onumuzdeki)\\s+)?(?:bugun|yarin|obur|haftaya|$DAYS))")
+        private val NOT_THAT_DAY = Regex("$L(?:(?:bu|haftaya)\\s+)?(?:bugun|yarin|$DAYS)(?:\\s+(?:sabah|aksam|gece|ogle|oglen)[iu]?)?\\s+degil\\s+(?=(?:(?:bu|haftaya|gelecek|onumuzdeki)\\s+)?(?:bugun|yarin|obur|haftaya|$DAYS))")
         private val ONCE_A_YEAR = Regex("${L}yilda\\s+(?:bir|1)(?:\\s+(?:kez|kere|defa))?(?=\\s+\\d{1,2}\\s+[a-z]{4,})")
         private val MOMENT_UNTIL = Regex("$L(?<![dt][ae]n\\s)((?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma)\\s+)?[a-z]+)\\s+kadar$R(?!.*$L(?:uyu|calis|bekle|dinlen|otur|kal|yat|dur|sur|acik|kapali|devam|oruc))")
         /** "beni 8'e kaldır" */
@@ -1005,6 +1050,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         /** "en geç 17.00'de", "en geç yarın 17.00'ye kadar" */
         private val LATEST = Regex("${L}en\\s+gec\\s+(?:\\S+\\s+){0,3}$")
         private val RANGE_FROM = Regex("(?:\\d|$L(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|bucuk))'?\\s?[dt][ae]n\\s+(?:\\S+\\s+){0,3}?kadar$R")
+        private val OLSUN_END = Regex("[,\\s]+(?:dur|yok|hayır|hayir|pardon|dedim\\s+ya)\\s+(?:saat\\s+)?\\d{1,2}(?:[.:]\\d{2}|\\s+buçuk|\\s+bucuk)?(?:'?[dt][ae])?(?:\\s+olsun)?\\s*$", RegexOption.IGNORE_CASE)
         private val NAP = Regex("$L(?:ogle|ikindi|ogleden\\s+sonra)\\s+uyku[a-z]*\\s+(?:uyan|kalk)")
         private val LASTS = Regex("$L(?:uyu|calis(?!tir)|bekle|dinlen|otur|kal(?!dir|em)|yat(?!ir)|dur(?!dur)|sur(?!ucu)|acik|kapali|devam|oruc|ac\\s+kal|tut|nobet|izle|izin|mesai|ders|kurs)[a-z]*")
         private val SOON = Regex("$L(?:(?:cok\\s+)?az\\s+sonra|birazdan|biraz\\s+sonra|az[i]?cik\\s+sonra|birkac\\s+dakika(?:ya|\\s+sonra)|(?:kisa|az)\\s+bir\\s+(?:sure|zaman)\\s+sonra)$R")
@@ -1112,7 +1158,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             Regex("$L(?:on\\s+birde|on\\s+ikide|ikide|ucte|dortte|beste|altida|yedide|sekizde|dokuzda)$R")
         private val ABOUT_HOUR = Regex("$L()(\\d{1,2})(?:\\s+(?:gibi|civari|civarinda|sularinda|suralarinda|dolaylarinda)|'?(?:ye|ya|e|a)\\s+(?:dogru|alarm))$R")
         private val NOT_TIME_BEFORE =
-            Regex("$L(?:surum|versiyon|sayfa|madde|bolum|no|fiyat|fiyati|oda|kur|toplam|tutar|net|ucret|ucreti|kuru|orani|skor|skoru|android|ios|(?<![\\d#]\\s)(?:tl|lira|dolar|euro))\\s*:?\\s*(?:\\d+[.:]\\d+\\s+(?:ve|ile)\\s+)?$")
+            Regex("$L(?:surum|versiyon|sayfa|madde|bolum|no|fiyat|fiyati|oda|(?<!alarm\\s)(?<!alrm\\s)(?<!hatirlatici\\s)kur|toplam|tutar|net|ucret|ucreti|kuru|orani|skor|skoru|android|ios|(?<![\\d#]\\s)(?:tl|lira|dolar|euro))\\s*:?\\s*(?:\\d+[.:]\\d+\\s+(?:ve|ile)\\s+)?$")
         private val HALF_HOUR = Regex(
             "$L(?:($PART_WORDS)\\s+)?$HOUR\\s+bucuk(\\s?'?\\s?$ENDING|(?=\\s+(?:gibi|civar|sulari|dolayla)))$R" +
                 "(?:\\s+(?:gibi|civari|civarinda|sularinda|dolaylarinda|dogru)$R)?"
