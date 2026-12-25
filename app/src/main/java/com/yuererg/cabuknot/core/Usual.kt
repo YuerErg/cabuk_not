@@ -67,7 +67,7 @@ internal object Usual {
         "telefon|bilgisayar|kombi|internet|elektrik|elektrikler|su|sular|gaz|hava|havalar|yagmur|kar|ruzgar|firtina|yaz|kis|bahar|sonbahar|ilkbahar|firsat|vakit|zaman|vaktim|zamanim|musait|usta|tamirci|misafir|" +
         "hastalik|agri|izin|vize|pasaport|ehliyet|diploma|bebek|kredi|cevap|onay|mail|maili|mesaj|rapor|belge|tasarim|odeme|guncelleme|kitap|bolum|albüm|boya|hamur|sonuc(?:lar|lari)?|hazir|rahat|hata|sira|yapraklari)"
     private val OWNED by lazy {
-        Regex("$L$OWNER\\s+(?:\\S+\\s+)?$SELF$|(?:secerken|degistirince|sahiplenince|yemeyince|vermeyince|calismayinca|gelmeyince)$")
+        Regex("$L$OWNER\\s+(?:\\S+\\s+)?$SELF$|(?:tren|otobus|ucak|vapur|feribot|servis|gemi|metro)\\s+(?:kalk|in)[a-z]+(?:\\s+once)?$|(?:secerken|degistirince|sahiplenince|yemeyince|vermeyince|calismayinca|gelmeyince)$")
     }
     private val OUTSIDE by lazy {
         Regex(

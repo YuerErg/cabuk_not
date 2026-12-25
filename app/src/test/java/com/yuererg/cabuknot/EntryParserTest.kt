@@ -287,7 +287,8 @@ class EntryParserTest {
         all("yarın 3 ve 5'te ara", "2026-12-26T15:00", "2026-12-26T17:00", text = "ara")
         all("mehmeti ara 15.00", "2026-12-25T15:00", text = "mehmeti ara")
         check { assertEquals(1, parser.parseAll("2 ve 3 numara").size) }
-        check { assertNotNull(parse("Salı 9:00 fizik, 11:00 devre").hint) }
+        // Ayrı işler ayrı alarmdır.
+        check { assertEquals(listOf("fizik", "devre"), parser.parseAll("Salı 9:00 fizik, 11:00 devre").map { it.text }) }
         check { assertNull(parse("yarın 13.00-15.00 arası kargo").hint) }
     }
 
@@ -326,6 +327,23 @@ class EntryParserTest {
             )
             assertEquals(sentence, listOf(kind, times, repeat, fold(note)), actual)
         }
+    }
+
+    /** Yazım biçimi anlamı değiştirmez: boşluk, noktalama, simge, büyük harf, nezaket. */
+    @Test fun `kenar isaretleri sonucu degistirmez`() {
+        val forms = listOf<(String) -> String>({ "$it." }, { "$it!" }, { "$it 😊" }, { "- $it" }, { "\"$it\"" }, { "$it lütfen" }, { it.replace(" ", "  ") }, { it.replaceFirst(" ", "\n") })
+        for (s in listOf("yarın 15.00te mehmeti ara", "her gün 9.00 ilaç", "2 saatte bir su iç", "balkona küçük bir masa koysak güzel olur", "ekmek al", "sabahları kahve içmeden uyanamıyorum")) {
+            val want = parser.parseAll(s).map { listOf(it.kind, it.repeat, it.silent) }
+            for (f in forms) check { assertEquals(f(s), want, parser.parseAll(f(s)).map { listOf(it.kind, it.repeat, it.silent) }) }
+        }
+        check { assertEquals("su iç 😊", parse("su iç 15.00 😊").text) }
+        check { assertEquals("süt al\nekmek al", parse("süt al\nekmek al").text) }
+    }
+
+    /** Alt ajanların çekirdeği görmeden yazdığı cümlelerden doğru çıkanlar. */
+    @Test fun `duştan sonraki sure su andan sayilmaz`() {
+        check { assertEquals(Kind.TODO, parse("duştan 10 dk sonra krem sür").kind) }
+        check { assertEquals(Kind.ALARM, parse("fırından 20 dakika sonra ekmeği al").kind) }
     }
 
     /** cümle|tür|zaman|tekrar|S ya da -|not|öneri */

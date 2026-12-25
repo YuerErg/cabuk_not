@@ -1356,7 +1356,7 @@ YARIN AKSAMUSTU 6DA FIRINDAN EKMEK AL|ALARM|2026-12-26 18:00|-|FIRINDAN EKMEK AL
 ya bana yarın sabah sekiz buçukta dişçiye gideceğimi hatırlatsana|ALARM|2026-12-26 08:30|-|dişçiye gideceğimi|KESIN
 şey yarın öğleden sonra üç gibi kargoyu şubeden almayı unutma|ALARM|2026-12-26 15:00|-|kargoyu şubeden almayı unutma|KESIN
 on beş dakika sonra çayın altını kapat diye alarm kur|ALARM|2026-12-25 10:15|-|çayın altını kapat|KESIN
-hafta içi her sabah yedi kırk beşte beni uyandır lütfen|ALARM|2026-12-28 07:45|GUN:1,2,3,4,5|beni uyandır lütfen|KESIN
+hafta içi her sabah yedi kırk beşte beni uyandır lütfen|ALARM|2026-12-28 07:45|GUN:1,2,3,4,5|beni uyandır|KESIN
 salı perşembe akşam sekizde spor salonu var hatırlat|ALARM|2026-12-29 20:00|GUN:2,4|spor salonu var|KESIN
 iki saat sonra fırındaki tavuğu çevir|ALARM|2026-12-25 12:00|-|fırındaki tavuğu çevir|KESIN
 bu akşam dokuzu çeyrek geçe babamı ara|ALARM|2026-12-25 21:15|-|babamı ara|KESIN
@@ -1480,7 +1480,7 @@ fikir yanlis yazilan ilac saatlerini uyaran sistem|FIKIR|-|-|yanlis yazilan ilac
 FIKIR HER AYIN 1INDE FATURALARI TOPLAYAN DOSYA|FIKIR|-|-|HER AYIN 1INDE FATURALARI TOPLAYAN DOSYA|KESIN
 selam arkadaşlar 4. kat 12 nolu odadaki bütçe toplantısı 14.30da başlıyor 3 adet çıktı alıp gelin|ALARM|2026-12-25 14:30|-|selam arkadaşlar 4. kat 12 nolu odadaki bütçe toplantısı başlıyor 3 adet çıktı alıp gelin|KESIN
 günaydın ekip zoom id 842 195 304 şifre 4512 bugün 15.15te müşteri sunumu var kaçırmayalım|ALARM|2026-12-25 15:15|-|günaydın ekip zoom id 842 195 304 şifre 4512 müşteri sunumu var kaçırmayalım|KESIN
-beyler 13.00teki sprint toplantısını 16.00ya çektik 5 maddelik gündemi önceden okuyun lütfen|ALARM|2026-12-25 16:00|-|beyler 13.00teki sprint toplantısını çektik 5 maddelik gündemi önceden okuyun lütfen|KESIN
+beyler 13.00teki sprint toplantısını 16.00ya çektik 5 maddelik gündemi önceden okuyun lütfen|ALARM|2026-12-25 16:00|-|beyler 13.00teki sprint toplantısını çektik 5 maddelik gündemi önceden okuyun|KESIN
 hocam 250 sayfalık ihale dosyasını 17.00ye kadar sisteme yüklememiz lazım şifre 1907|ALARM|2026-12-25 16:30|-|hocam 250 sayfalık ihale dosyasını 17.00ye kadar sisteme yüklememiz lazım şifre 1907|KESIN
 arkadaşlar 14.50 tl lik öğle yemeği fişlerini yarın sabah 9.30da muhasebeden ayşe hanıma teslim edin|ALARM|2026-12-26 09:30|-|arkadaşlar 14.50 tl lik öğle yemeği fişlerini muhasebeden ayşe hanıma teslim edin|KESIN
 selam ahmet bey 3 nolu depo sayımı için pazartesi 08.45te kapıda olalım 120 koli mal inecek|ALARM|2026-12-28 08:45|-|selam ahmet bey 3 nolu depo sayımı için kapıda olalım 120 koli mal inecek|KESIN

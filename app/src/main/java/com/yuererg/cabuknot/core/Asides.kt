@@ -7,8 +7,8 @@ import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 
 /** "10 gün boyunca", "5 ocağa kadar her gün": tekrarın ne zaman biteceği. */
-internal class Span private constructor(private val range: IntRange, private val last: LocalDate?, private val count: Int, private val unit: String) {
-    fun without(text: String) = text.removeRange(range).replace(Regex("\\s+"), " ").trim(' ', ',', ';', '-')
+internal class Span private constructor(private val range: IntRange, private val last: LocalDate?, private val count: Int, private val unit: String, private val put: String = "") {
+    fun without(text: String) = text.replaceRange(range, put).replace(Regex("\\s+"), " ").trim(' ', ',', ';', '-')
 
     /** Süre yazılmışsa "her gün" demeye gerek yoktur; "cumaya kadar" ise tekrar değilse son gündür. */
     val daily get() = last == null
@@ -30,16 +30,21 @@ internal class Span private constructor(private val range: IntRange, private val
         private val MONTHS = listOf("oca", "suba", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "arali")
         private val MONTH = "(${MONTHS.joinToString("|")})"
         private val DAYS = listOf("pazartesi", "sali", "carsamba", "persembe", "cuma", "cumartesi", "pazar")
+        private val EVERY_DAY = Regex("(?:her|hafta\\s?ici|saatte|gunde|(?:sabah|aksam)lari|$)(?=\\s)")
         private const val EVERY = "(?:her\\s|hafta\\s?ici|gunde\\s+(?:bir|1)\\s|\\d{1,2}\\s+saatte\\s+bir|(?:iki|uc|dort|alti|sekiz)\\s+saatte\\s+bir|sabah\\s+aksam|sabahlari|aksamlari)"
 
         private val FOR = Regex(
             "$L$NUM\\s*(gun|hafta|ay|yil)(?:\\s+(?:boyunca|sureyle|suresince|sure\\s+ile|ust\\s+uste|arka\\s+arkaya|pes\\s+pese)|(?:lugune|ligina|ligine))$R|" +
                 "$L$NUM\\s*(gun|hafta|ay|yil)(?=\\s+$EVERY)"
         )
-        private val DATE = Regex("$L(\\d{1,2})[\\s.]+$MONTH(?:[gt]?'?[aeiu]?)(?:\\s+(20\\d{2}))?(?:'?[ey]?[ae])?\\s+kadar$R")
+        private val DATE = Regex("$L(\\d{1,2})[\\s.]+$MONTH(?:[gtk]?'?[aeiu]?)(?:\\s+(20\\d{2}))?(?:'?[ey]?[ae])?\\s+(?:kadar|dek|dahil(?:\\s+olmak\\s+uzere)?)$R")
+        /** "31ine kadar", "ayın 5ine dek" */
+        private val NTH = Regex("$L(?:ayin\\s+)?(\\d{1,2})'?(?:s?[iu]n[ae])\\s+(?:kadar|dek)$R")
+        /** "28 aralık 2 ocak arası her gün": başı ve sonu belli */
+        private val BETWEEN = Regex("$L(\\d{1,2}\\s+$MONTH[a-z]{0,2})(\\s*(?:-|ile|ve)?\\s*(\\d{1,2})\\s+$MONTH[a-z]{0,2}\\s+aras(?:i|inda))$R(?=.*(?:her\\s?gun|her\\s))")
         private val NUMBERS = Regex("$L(\\d{1,2})[./](\\d{1,2})(?:[./](20\\d{2}))?'?(?:y?[ae])?\\s+kadar$R")
         private val WEEKDAY = Regex("$L(haftaya\\s+|gelecek\\s+(?:hafta\\s+)?|onumuzdeki\\s+)?(${DAYS.sortedByDescending { it.length }.joinToString("|")})(?:'?y?[ae])(?:\\s+gunune)?\\s+kadar$R")
-        private val NAMED = Regex("$L(?:(hafta)(?:\\s+|nin\\s+)?sonuna|(?:bu\\s+)?(ay)(?:in)?\\s+sonuna|(?:$MONTH[a-z]{0,3}\\s+(?:ayi(?:nin)?\\s+)?sonuna)|(yil|sene|yilin|senenin)\\s+sonuna|(yilbasi)na|(yarin)a)\\s+kadar$R")
+        private val NAMED = Regex("$L(?:(hafta)(?:\\s+|nin\\s+)?sonuna|(?:bu\\s+)?(ay)(?:in)?\\s+sonuna|(?:$MONTH[a-z]{0,3}\\s+(?:ayi(?:nin)?\\s+)?sonuna)|(yil|sene|yilin|senenin)\\s+(?:sonuna|son\\s+gunune)|(yilbasi)na|(yarin)a)\\s+kadar$R")
 
         fun find(f: String, today: LocalDate): Span? {
             FOR.find(f)?.let { m ->
@@ -49,6 +54,13 @@ internal class Span private constructor(private val range: IntRange, private val
             }
             fun until(m: MatchResult, day: LocalDate) = Span(m.range, day, 0, "")
             try {
+                BETWEEN.find(f)?.let { m ->
+                    return Span(m.groups[3]!!.range, day(m.groupValues[4].toInt(), MONTHS.indexOf(m.groupValues[5]) + 1, "", today), 0, "", "'dan itibaren ")
+                }
+                NTH.find(f)?.takeIf { EVERY_DAY.containsMatchIn(f) }?.let { m ->
+                    val n = m.groupValues[1].toInt()
+                    if (n in 1..31) return until(m, (0L..12L).map { YearMonth.from(today).plusMonths(it) }.first { it.lengthOfMonth() >= n && it.atDay(n) >= today }.atDay(n))
+                }
                 DATE.find(f)?.let { m ->
                     return until(m, day(m.groupValues[1].toInt(), MONTHS.indexOf(m.groupValues[2]) + 1, m.groupValues[3], today))
                 }

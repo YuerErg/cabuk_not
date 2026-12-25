@@ -36,7 +36,7 @@ internal object Manner {
         }
         val real = runs.filter { run ->
             val parts = run.map { it.part }
-            Part.LOUD in parts || Part.QUIET in parts || (Part.WAY in parts && Part.PLACE in parts) || (Part.WAY in parts && Part.TELL in parts)
+            Part.LOUD in parts || Part.QUIET in parts || run.any { it.part == Part.WAY && LATER.containsMatchIn(f.substring(it.range.last + 1)) && free(f, it.range.first, emptyList()) } || (Part.WAY in parts && Part.PLACE in parts) || (Part.WAY in parts && Part.TELL in parts)
         }
         if (real.isEmpty()) return ALONE.find(f)?.let { Asked(true, tidy(text.removeRange(it.range))) }
         val loud = real.any { run -> run.any { it.part == Part.LOUD } }
@@ -57,12 +57,14 @@ internal object Manner {
         return word.any { it.isDigit() } || word in TIMES || TIME_END.containsMatchIn(word)
     }
 
+    /** "8de sessizce ilacımı hatırlat": söz saatin yanında, istek sonda. */
+    private val LATER by lazy { Regex("\\s$TELLS(?:\\s+(?:beni|bana|lutfen))?\\s*[.!]*$|\\s(?:de|soyle)\\s*[.!]*$") }
     /** "saatte bir titreşim at": "bir" tekrarındır. */
     private val EACH = Regex("(?:saatte|dakikada|dkda|dk'?\\s?da|gunde|haftada|ayda|yilda)\\s+$")
     private val TIMES = "yarin bugun sabah aksam gece oglen ogle ikindi gunu gun ici sonu sonra once saatte dakikada bir kala gece gibi kadar itibaren her haftaya de da te ta".split(" ").toSet()
     private val TIME_END = Regex("(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|bucuk|ceyrek|kirk)'?(?:t?d?[ae])$|(?:sabahi|aksami|gecesi)$")
     /** Tek başına zayıf söz: önünde başka bir ad varsa o adın işidir. */
-    private val WEAK by lazy { Regex("$NOTE\\s+(?:gonder|at|yolla|ver|birak|koy|cikar)|(?:cal|ot|caldir|ottur)$NOT|(?:not|yazi|isaret|uyari|banner|mesaj)\\s+(?:dussun|gelsin|dus|birak|ver|cikar|at)") }
+    private val WEAK by lazy { Regex("$NOTE\\s+(?:gonder|at|yolla|ver|birak|koy|cikar)|sessizden|(?:cal|ot|caldir|ottur)$NOT|(?:not|yazi|isaret|uyari|banner|mesaj)\\s+(?:dussun|gelsin|dus|birak|ver|cikar|at)") }
     /** "ses çıkarmadan kapıyı kapat": işin nasıl yapılacağı; "ses çıkarmadan hatırlat" ise istektir. */
     private val UNDONE = Regex("(?:mad[ae]n|med[ae]n)$")
 
@@ -73,17 +75,17 @@ internal object Manner {
     private const val QUIETLY = "(?:s+es+i?z)"
     private const val NOTE = "(?:bildi?ri?m)"
     private const val SCREEN = "(?:ekra?na|ekranda|ekrandan|yukarida|yukaridan|ustten|ustte)"
-    private const val SMALL = "(?:sadece|yalnizca|sirf|tek|sade|kuru|ufak|kucuk|hafif|basit|kibar|minik|bir|tane|tek\\s+seferlik|$QUIETLY|zilsiz|gurultusuz|ust)"
+    private const val SMALL = "(?:sad[ea]?ce|sadc[ae]|yalniz(?:ca)?|sirf|tek|sade|kuru|ufak|kucuk|hafif|basit|kibar|minik|bir|tane|tek\\s+seferlik|$QUIETLY|zilsiz|gurultusuz|ust)"
     private const val SEND = "(?:gonder(?:sin)?|at(?:sin)?|yolla(?:sin)?|birak(?:sin)?|dus(?:sun|ur|ursun)?|gelsin|olsun|aksin|cik(?:sin|ar|arsin)?|ver(?:sin)?|koy(?:sun)?|kalsin|dursun|gorunsun|gozuksun|goster(?:sin)?|yansin|yeter(?:li)?)"
     /** Olumsuz emir: "çalma", "çalmasın", "çalmadan" */
     private const val NOT = "(?:(?:ma|me)(?:s[iu]?n|d[ae]n|y[ae]r[ae]k)?)"
-    private const val TELLS = "(?:uyar(?:sin|iver)?|hati?rlat(?:ma|sin|iver)?|hatrlat|bildir(?:sin)?|haber\\s+(?:ver|et)(?:sin)?|bilgilendir|durt)"
+    private const val TELLS = "(?:uyar(?:sin|iver)?|ikaz\\s+et|animsat|hati?rlat(?:ma|sin|iver|irsin)?|hatrlat|bildir(?:sin)?|haber\\s+(?:ver|et)(?:sin)?|bilgilendir|durt)"
     private const val LOUDER = "(?:cal(?:s[iu]n|ip)?|ots[iu]n|ot(?:t[iu]r)?|caldir|uyar|uyandir|hatirlat|cinlasin)"
 
     /** Saymaya değer bir söz yoksa cümle hiç bölünmez. */
     private val HINT = Regex(
         "s+es+i?z|bildi?ri?m|titre|titres|ekra?n|yeter|calma|otme|caldir|cals|\\scal$R|\\sotsun|ottur|sesli|sesle|sesini|sesi$R|\\sses\\s|\\szil\\s|zilsiz|melodi|muziksiz|gurultu|" +
-            "durt|gibi|gorunsun|ustte|yukari|kimse|caktir|gizli|gizlice|usulca|haber|duyma|duyul|inletme|kaldirmadan|dikkat\\s+cek|goze\\s+batma|ortami|\\s(?:cit|citini|tik|bip|dit)\\s|\\ssese\\s|uyandir|belli\\s+etme|goz\\s+kirp|isaret|banner|pop|uyari|alarm|bagir|cinlat|dit\\s+bile|\\sses(?:siz)?|^ses|^dit|^zil|inlet|zirildama|ciyakla|bangir|rahatsiz|gumbur"
+            "durt|alarmsiz|yetin|notla|yalniz|mute|silent|yazi|fisil|bagir|vizil|goreyim|gorsem|usul|kibar|sinsi|gibi|gorunsun|ustte|yukari|kimse|caktir|gizli|gizlice|usulca|haber|duyma|duyul|inletme|kaldirmadan|dikkat\\s+cek|goze\\s+batma|ortami|\\s(?:cit|citini|tik|bip|dit)\\s|\\ssese\\s|uyandir|belli\\s+etme|goz\\s+kirp|isaret|banner|pop|uyari|alarm|bagir|cinlat|dit\\s+bile|\\sses(?:siz)?|^ses|^dit|^zil|inlet|zirildama|ciyakla|bangir|rahatsiz|gumbur"
     )
     private val WAKE = Regex("uyandir$R")
 
@@ -93,6 +95,7 @@ internal object Manner {
         "sessize\\s+(?:dusmesin|alma|cekme)", "$QUIETLY\\s+modda\\s+(?:birakma|kalma|olmasin)",
         "(?:$SMALL\\s+)*$NOTE(?:le|i|e)?\\s+(?:kesinlikle\\s+)?(?:yetmez|yetmiyor|yetersiz|kesmez|olmaz|olmuyor|degil|atma|gonderme|verme|yollama|olmasin|istemiyorum|istemem|gecistirme|gecme|ugrastirma|(?:atip|yollayip|gonderip)\\s+(?:birakma|gecme))",
         "(?:yuksek|son|tam|acik|guclu\\s+bir|guclu)\\s+ses(?:le)?\\s+(?:alarm\\s+)?$LOUDER", "(?:sesle|sesli(?:\\s+(?:olarak|bir))?|ses(?:i)?\\s+acik|melodisiyle)\\s+$LOUDER",
+        "$QUIETLY\\s+(?:falan|filan)\\s+olmasin",
         "sesli(?:\\s+bir)?\\s+(?:alarm|uyari)(?:\\s+(?:kur|caldir|ver|cal|calsin|olsun))?",
         "(?:bagira\\s+bagira)\\s+uyar", "(?:bangir\\s+bangir|gumbur\\s+gumbur|ciyak\\s+ciyak|zir\\s+zir|bagira\\s+bagira|cinlata\\s+cinlata)\\s+(?:alarm\\s+)?(?:$LOUDER|kur)",
         "(?:(?:gercek|direkt|bildigin|normal|guclu\\s+bir|mutlaka)\\s+)*alarm(?:i|la)?\\s+(?:sesiyle\\s+)?(?:$LOUDER|olsun|haber\\s+ver)", "alarm\\s+sesiyle\\s+$LOUDER",
@@ -102,6 +105,12 @@ internal object Manner {
         "calip\\s+dursun", "(?:mutlaka|kesin(?:likle)?)\\s+$LOUDER", "caldir", "cinlasin(?:\\s+telefon)?", "yuksek\\s+$LOUDER",
     )
     private val QUIET = listOf(
+        "alarmsiz\\s+$TELLS", "cal(?:may|dirmay)an\\s+(?:bir\\s+)?(?:hatirlatma|hatirlatici|alarm)(?:\\s+kur)?", "(?:telefon(?:u|umu)?\\s+)(?:ottur|caldir|bagirt)meden", "(?:caldir|ottur)m[ae]d[ae]n\\s+soyle",
+        "(?:$SMALL\\s+)*yazili\\s+(?:uyari|not|mesaj)(?:\\s+(?:$SEND|yolla|ver))?", "rahatsiz\\s+etmeyecek\\s+sekilde(?:\\s+$TELLS)?", "$NOTE(?:le)?\\s+yetin", "(?:not|yazi)(?:la|yla)\\s+(?:dursun|kalsin|yetin)", "(?:$SMALL\\s+)+${NOTE}le",
+        "$QUIETLY(?=\\s+[a-z]+\\s+hatirlatmasi$R)", "$QUIETLY(?:ce)?\\s+(?:bi\\s+|bir\\s+)?(?:hatirlatici|hatirlatma|animsat)", "alarm(?:la)?\\s+degil\\s+(?:sadece\\s+)?(?:$NOTE|titresim|yazi)(?:\\s+(?:istiyorum|isterim|olsun|gelsin|gonder))?",
+        "$NOTE\\s+(?:kafi|istiyorum|isterim|yeterli|kadar[iu]\\s+yeter)", "(?:mute|silent)\\s+(?:olsun|modda|$TELLS)", "sessizden(?:\\s+(?:olsun|$TELLS))?", "$QUIETLY(?:ce)?\\s+soyle(?=\\s)", "(?:sesli|alarmli)\\s+degil(?:\\s+(?:yazili|yaziyla|$NOTE(?:le)?))?(?:\\s+$TELLS)?", "yazi(?:yla|li)\\s+$TELLS",
+        "(?:hoparlorden\\s+)?ses(?:ler)?\\s+(?:gelme(?:sin|den)|kapali(?:\\s+olsun)?)(?:\\s+(?:yine\\s+de|ama))*", "(?:alarm|zil|bildirim)\\s+sesi\\s+(?:olmadan|olmasin|istemiyorum|istemem)", "(?:hic\\s+)?ses\\s+etme(?:den|yerek)?", "(?:melodi|zil|ses|muzik)\\s+(?:falan\\s+|filan\\s+)?(?:istemem|istemiyorum)",
+        "(?:bana\\s+)?fisilda(?:yiver)?", "(?:vizildama|bagirma|gurultu\\s+yapma)(?:dan)?", "durtmen\\s+yeter(?:li)?", "(?:ekranda\\s+)?gor(?:sem|eyim)\\s+yeter", "ekranda\\s+goreyim", "sunu\\s+goster",
         "(?:kimse|etraf|baskasi|kimseler)\\s+(?:duymasin|anlamasin|uyanmasin|fark\\s+etmesin)",
         "$QUIETLY(?:ce)?\\s+(?:bir\\s+)?(?:(?:modda|sekilde|olarak|sedasiz)\\s+)?(?:$TELLS|kal(?:ip)?|dussun|gelsin|olsun|not\\s+dus|mesaj\\s+gibi\\s+gelsin|alarm(?:\\s+(?:kur|olsun))?|uyari(?:\\s+$SEND)?)",
         "$QUIETLY\\s+(?:sedasiz|modda|ortamdayim)", "$QUIETLY\\s+hatirlatma(?:\\s+(?:kur|koy|ekle|ayarla|at|yap|olsun))?", "$TELLS\\s+$QUIETLY(?:ce|\\s+olsun)?",
@@ -136,7 +145,7 @@ internal object Manner {
     )
     /** "usulca", "kimseye çaktırmadan": yanında "uyar", "hatırlat" yoksa işin nasıl yapılacağını anlatır. */
     private val WAYS = listOf(
-        "usulca", "gizlice", "gizli\\s+gizli", "gizliden", "caktirmadan", "hafifce", "$QUIETLY(?:ce)?", "zilsiz", "gurultusuz", "ses\\s+olmadan",
+        "usul\\s+usul", "usuldan", "sinsice", "kibarca(?:\\s+ve\\s+$QUIETLY(?:ce)?)?", "titresimsiz", "alttan\\s+alttan", "usulca", "gizlice", "gizli\\s+gizli", "gizliden", "caktirmadan", "hafifce", "$QUIETLY(?:ce)?", "zilsiz", "gurultusuz", "ses\\s+olmadan",
         "(?:hic\\s+)?(?:kimse|kimsenin|kimseye|kimseyi|baskasi|etraf|ortami)\\s+(?:duymadan|duymasin|anlamasin|uyanmasin|fark\\s+etmeden|rahatsiz\\s+etmeden|caktirmadan|bozmadan)", "rahatsiz\\s+etmeden", "ortami\\s+bozmadan", "goze\\s+batmadan", "dikkat\\s+cekmeden",
     )
     private val TELL = listOf(TELLS)
@@ -147,7 +156,7 @@ internal object Manner {
 
     /** Tek başına "sessiz": yalnızca başta zamandan önce ya da en sonda. "telefon sessiz" ayrı bir iştir. */
     private val ALONE = Regex(
-        "^sessiz(?=\\s+(?:\\d|saat\\s|yarin|bugun|her\\s|sabah|ogle|aksam|gece\\s))|" +
-            "(?<!telefon)(?<!telefonu)(?<!telefonlar)(?<!ortam)(?<!cok)(?<!oda)(?<!mod)(?<!modu)[\\s,]+sessiz(?:\\s+(?:olsun|kalsin))?\\s*[.!]*$"
+        "(?<=saatte\\sbir\\s)$QUIETLY(?:ce)?(?=\\s)|^$QUIETLY(?:ce)?(?=\\s+(?:\\d|saat\\s|yarin|bugun|her\\s|sabah|ogle|aksam|gece\\s))|" +
+            "(?<!telefon)(?<!telefonu)(?<!telefonlar)(?<!ortam)(?<!cok)(?<!oda)(?<!mod)(?<!modu)[\\s,]+$QUIETLY(?:ce)?(?:\\s+(?:olsun|kalsin))?\\s*[.!]*$"
     )
 }

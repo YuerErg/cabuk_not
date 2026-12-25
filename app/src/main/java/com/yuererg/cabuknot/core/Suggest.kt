@@ -27,6 +27,7 @@ object Suggest {
         val last = words.last()
         if (INFINITIVE.matches(last)) return true
         val before = words.dropLast(1)
+        if (words.size >= 4 && before.any { MAKES.matches(it) }) return true
         return before.any { it == "icin" || it == "yerine" || it == "olarak" || (WHERE.containsMatchIn(it) && it !in NOT_WHERE) || (words.size > 3 && OF.matches(it)) || (words.size > 2 && MADE_BY.matches(it) && it !in NOT_WHERE) }
     }
 
@@ -64,6 +65,8 @@ object Suggest {
     private val OF = Regex("[a-z]{3,}(?:l[iu]|may[ae]n|mey[ae]n|[iu]l[ae]n)|ozel|entegre|hem|gibi|kadar|sekilli|seklinde|biciminde|boyutunda")
     /** "taslağı avukata okut", "vidayı optikçide sıktır": sözlükte olmayan bir buyrukla biten cümle */
     private val BIDDING = Regex("$L[a-z]{3,}[iu]\\s+(?:\\S+\\s+)*[a-z]{2,}(?:l[ae]|t[iu]r|d[iu]r|[aeiu]t|l[ae]t|t[iu]rt|sun|cek|koy|sur|gider|or)$|$L(?:krem|merhem|sal|atki|kazak)\\s+(?:sur|or)$|$L[a-z]+(?:sam|sem|sak|sek)\\s+iyi\\s+olur$")
+    /** "tamir öğrettiği kurs", "bilmece soran arkadaş": bir şeyi niteleyen eylem */
+    private val MAKES = Regex("[a-z]{3,}(?:y[ae]n|[lrtdkpsz][ae]n|[dt][iu]g[iu])(?<!insan)(?<!zaman)(?<!neden)(?<!hemen)(?<!roman)(?<!kazan)(?<!bazen)(?<!sultan)(?<!birden)")
     private val WHEN = Regex("$L[a-z]+(?:[iu]nc[ae]|rken|rs[ae]|d[iu]g[iu]nd[ae])$R|$L(?:dun|gecen)$R")
     private val GROCERY = Regex(
         "$L(?:sut|yumurta|havuc|brokoli|ispanak|marul|salatalik|peynir|kasar|ekmek|un$R|seker|tuz$R|pirinc|bulgur|mercimek|nohut|makarna|domates|biber|sogan|patates|sarimsak|limon|maydanoz|elma|muz|portakal|zeytin$R|tereyagi|bal$R|cay$R|deterjan|sampuan|sabun|kagit\\s+havlu|tuvalet\\s+kagidi|" +

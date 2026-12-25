@@ -26,7 +26,7 @@ internal object Context {
         val rest = WORD.findAll(f.substring(range.last + 1)).map { it.value }.toList()
         val w = rest.firstOrNull() ?: return false
         if (f.getOrNull(range.last + 1) != ' ' || f.getOrNull(range.last + 2) == '#' || rest.size < 2 || PERSON.matches(w) || w in PARTS) return false
-        val acts = rest.drop(1).any { it in ACTS } || rest.last() in ACTS
+        val acts = rest.drop(1).any { it in ACTS } || rest.last() in ACTS || CAUSES.matches(rest.last())
         val shops = rest.last() in SHOPS || rest.drop(1).any { it in SHOPS }
         // "vardiyası", "kahvesi": ünlüden sonra "-sı" hep sahipliktir; belirtme hali "-yı" olurdu.
         POSSESSIVE_VOWEL.matchEntire(w)?.let { m -> return !(m.groupValues[1] == "ni" || m.groupValues[1] == "nu") || !acts }
@@ -66,7 +66,7 @@ internal object Context {
     private val FUTURE = Regex("^[a-z]{3,}(?:acak|ecek)$")
     /** "-an" ile bitse de sıfat-fiil olmayanlar. */
     private val NOT_PARTICIPLE = (
-        "duman zaman insan plan ekran divan roman orman liman meydan hemen neden keten beden desen saman sultan harman kaptan cuzdan yorgan sogan patlican " +
+        "lastikleri plastikleri lastigi plastigi antibiyotikleri antibiyotigi duman zaman insan plan ekran divan roman orman liman meydan hemen neden keten beden desen saman sultan harman kaptan cuzdan yorgan sogan patlican " +
             "ayran tavan ilan kazan fidan organ vatan ceyran mercan aslan tavsan kaplan yilan ceylan hayran kurban ramazan turban sirkulan yeniden erkenden ordan burdan " +
             "sabahtan aksamdan evden isten okuldan sonradan aniden birden bazen lutfen aynen resmen tamamen gercekten maalesefen yaban zeytinyagindan fincan mihman dukkan " +
             "raptiyeden vitaminden bakimdan taraftan sirkeden kordan asman derman dolan kalan sivan ozan kaan hasan osman suleyman burhan orhan kenan sinan erkan " +
@@ -85,6 +85,8 @@ internal object Context {
     private val OBJECT = Regex("^(?:ilac|hap|ekmeg|cop|siparis|paket|sut|vitamin|surub|cocug|cocuklar|fatura|bebeg|kopeg|kediler|misafir|arabayi)[iu]?$|l[ae]r[iu]$")
     private val SHOPS = ("al bak bul sor ara arastir ogren sec indir incele listele karsilastir oku izle siparis yenile iste takvimi yaptir ogret kaydet bastir paylas kes " +
         "oluştur hesapla topla duzenle gez dene").split(" ").toSet()
+    /** "değiştirt", "söktür": sözlükte olmayan ettirgen buyruklar */
+    private val CAUSES = Regex("[a-z]{2,}(?:t[iu]rt|d[iu]rt|t[iu]r|d[iu]r|l[ae]t|l[ae]n|l[ae])")
     private val ACTS = ("ac kapat sondur yak ic cikar unutma doldur sula kilitle at birak ver hazirla yika temizle boşalt bosalt calistir demle kontrol sur as topla gonder ode git ugra " +
         "ara besle gezdir uyandir yatir").split(" ").toSet() - setOf("ara", "topla")
     private const val WHEN = "(?:rken|[iu]nc[ae]|[dt][iu]g[iu]nd[ae]|[dt][iu]g[iu]md[ae]|[dt][iu]g[iu]m(?=\\s+(?:gibi|an|zaman)$R)|(?:m[ae]d[ae]n)(?=\\s+(?:once|evvel)$R)|[dt][iu]kt[ae]n(?=\\s+(?:hemen\\s+)?sonra$R))"

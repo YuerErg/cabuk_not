@@ -32,6 +32,11 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         for ((pattern, new) in DAY_SETS) m = m.replace(pattern, new)
         for ((pattern, new) in CORRECTIONS) m = m.replace(pattern, new)
         // "13.00teki toplantıyı 16.00ya çektik": yeni saat geçerlidir, eskisi notta kalır.
+        // "akşam 8 gibi ara babamı, dur 9 olsun"
+        OLSUN.find(m.s)?.let { said ->
+            val before = m.s.substring(0, said.range.first)
+            EARLIER.findAll(before).lastOrNull()?.let { old -> m = m.replace(said.range, "").replace(old.groups[1]!!.range, said.groupValues[1] + said.groupValues[2]) }
+        }
         MOVED.find(m.s)?.let { moved ->
             val time = moved.groups[1]!!.range
             m = m.replace(time, moved.groupValues[1].replace(DATIVE_END, "") + "'de $MOVED_MARK")
@@ -49,7 +54,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         var m = sentence
         for (pattern in BACKGROUND_DAY) m = m.replace(pattern) { hide(it) }
         if (REPEATED.containsMatchIn(m.s)) return m
-        val near = DAY_AT_CLOCK.findAll(m.s).toList()
+        val near = DAY_AT_CLOCK.findAll(m.s).toList().ifEmpty { DAY_AT_PART.findAll(m.s).toList() }
         if (near.size != 1) return m
         val chosen = near[0].groups[1]!!.range
         for (other in ANY_DAY.findAll(m.s).toList().asReversed()) {
@@ -345,6 +350,8 @@ class Rewriter(now: LocalDateTime, private val original: String) {
 
     companion object {
         /** "16.00ya çektik" ile bulunan yeni saatin işareti; klavyeden yazılamaz. */
+        private val OLSUN = Regex("\\s*,?\\s+(?:(?:dur|yok|hayir|ya\\s+da|dedim\\s+ya)\\s+(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk)?)\\s+olsun|pardon\\s+(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk))(?:\\s?'?[dt][ae])?(?:\\s+olsun)?)(?![a-z0-9])")
+        private val EARLIER = Regex("(?<![a-z0-9.,:])(\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk)?)(?='?\\s?(?:[dt][ae]|gibi|civari)(?![a-z0-9]))")
         const val MOVED_MARK = "\u0001"
 
         /** Tekrarın başlangıç gününün işareti: "28.12.2026'dan itibaren". */
@@ -433,6 +440,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         private const val ANY_DAY_P = "(?:(?:bu|gelecek|onumuzdeki|haftaya)\\s+(?:hafta\\s+)?)?(?:$DAYS(?:\\s+gunu)?|hafta\\s?sonu|bugun|yarin|obur\\s+gun|haftaya|\\d{1,2}\\s+$MONTH_NAMES|\\d{2}\\.\\d{2}\\.\\d{4})"
         val ANY_DAY = rx("$ANY_DAY_P$R")
         val DAY_AT_CLOCK = rx("($ANY_DAY_P)\\s+(?:$PARTS[iu]?\\s+)?(?:saat\\s+)?(?:$PARTS\\s+)?\\d{1,2}(?:[.:]\\d{2}|\\s+bucuk|'?[dt][ae]$R)")
+        val DAY_AT_PART = rx("($ANY_DAY_P)\\s+$PARTS[iu]?$R")
         val CLOCK_THEN_AND = Regex("\\d\\s*(?:'?[dt][ae])?\\s*(?:,|ve)\\s*$")
         val LIST_JOINER = Regex("(?:\\s*,\\s*|\\s+ve\\s+|\\s+)(?:$DAYS(?:\\s*,\\s*|\\s+ve\\s+|\\s+))*|\\s+(?:degil|yerine).*|\\s*[-–]\\s*")
         val REPEATED = rx("(?:her|haric|disinda|gunleri|$DAYS(?:lari|leri))$R")
@@ -463,6 +471,8 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             rx("(saat)(?=\\s+kules[a-z]*)"),
             rx("(gun)(?=\\s+(?:isig|batim|dogum|sonu)[a-z]*)"),
             rx("(00\\.00)(?=\\s+ekspres)"),
+            // "geçen salı saat üçte": yazıyla söylenmiş geçmiş
+            rx("(?:dun|gecen|evvelsi|evvelki)((?:\\s+(?:hafta|ay|yil|sene|gun|gece|saat|$DAYS|$PARTS))*\\s+$CLK)"),
         )
         val DATIVE_END = Regex("'?\\s?(?:ye|ya|e|a)$")
         val TIME_IN_TEXT = rx(CLK_FULL)
