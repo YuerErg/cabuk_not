@@ -17,7 +17,9 @@ Android 8.0 ve üstü gerekir.
 | `mehmeti ara 15.00`, `akşam 8'de ara`, `sekize çeyrek kala ara`, `saat 1530 toplantı` | Sıradaki o saate alarm |
 | `yarın 9.30 toplantı`, `salı 14.00 ders`, `12 mayıs 10.00 sınav`, `12.05 10.00 sınav` | O güne alarm |
 | `10 dk sonra çay`, `1 saat 30 dk sonra fırın`, `yarım saate çık` | O kadar süre sonrasına alarm |
-| `yarın sabah ara`, `akşama ekmek al` | Alışılmış saate alarm: sabah 9.00, öğlen 12.30, akşam 19.00, gece 22.00 |
+| `yarın sabah ara`, `akşam ekmek al` | Günüm'deki saate alarm: sabah 9.00, öğle 12.30, akşam 19.00, gece 22.00 |
+| `uyanınca su iç`, `yemekten 15 dk sonra ilaç`, `iş çıkışı market` | Günüm'e eklenen vakte alarm; belli değilse saat düğmeleri çıkar |
+| `iftara 10 dk kala pide al`, `her gün akşam ezanında perdeyi çek`, `sahurda ilaç` | Seçilen ilçenin vaktine alarm |
 | `her gün 9.00 ilaç`, `hafta içi 7.30 kalk`, `salı ve perşembe günleri 14.00 ders` | Tekrarlı alarm |
 | `6 saatte bir ilaç`, `2.30 saatte bir damla`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
 | `pazartesiden cumaya 8.00 servis`, `pazar hariç her gün 9.00 dükkan` | O günlerde tekrarlı alarm |
@@ -27,7 +29,7 @@ Android 8.0 ve üstü gerekir.
 | `15.00'ten 20 dk önce çık`, `yarın 14.00 dişçi 1 saat önce hatırlat` | O kadar önceye alarm |
 | `ocağın son iş günü 15.00`, `anneler günü 10.00`, `yılbaşından bir gün önce 16.00` | Hesaplanan güne alarm |
 | `ekmek al`, `ekmek 12.50 tl`, `dün 3'te aradım` | Yapılacak |
-| `fikir yeni proje` | Fikir |
+| `fikir yeni proje`, `balkona küçük bir masa koysak güzel olur` | Fikir |
 | `not: 15.00 yazan kâğıt` | Saat olsa da yapılacak |
 
 - Ne anlaşıldığı, eklemeden önce kutunun altında yazar. Alarm istemiyorsan "Alarmsız"a dokun.
@@ -40,9 +42,25 @@ Android 8.0 ve üstü gerekir.
 - Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
 - Ana ekrana "Sıradaki alarm" widget'ı eklenebilir; üzerindeki mikrofon ve artıyla doğrudan not eklenir.
 
+## Günüm
+
+Sağ üstteki ayar düğmesindedir.
+
+- Sabah, öğle, ikindi, akşam gibi vakitlerin saati değiştirilebilir. Değişiklik önceden kurulmuş alarmları oynatmaz.
+- "Uyanış 8.30", "spor 18.00" gibi kendi vakitlerin eklenir. "Uyanış" eklenince "kalkınca", "uyandıktan 10 dk sonra" da anlaşılır.
+- Süre söylenmezse "önce" ve "sonra" 30 dakikadır.
+
+## Ezan, iftar, sahur
+
+- İl ve ilçe bir kez seçilir. Vakitler telefonda hesaplanır, internet gerekmez; Diyanet'in yayımladığı vakitlerle karşılaştırıldı.
+- Ezan ve iftar ilçede en son girdiği yere göre ve 3 dakika sonra, imsak en erken girdiği yere göre ve 3 dakika önce alınır.
+- "Sahurda" imsaktan 45 dakika öncedir, ayarlardan değişir.
+- Tekrarlı olanlarda saat her gün yeniden hesaplanır.
+- Kesin vakit için Diyanet takvimi esastır.
+
 ## Notu düzenleme
 
-- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, gece ayarı, "Sil" ve "Bitti".
+- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, gece ayarı ve "Fikirlere taşı". "Tamam" yalnızca kapatır; notu tamamlamak soldaki yuvarlaktadır.
 - Değişiklikler hemen uygulanır. Sekme kapanınca altta altı saniye "Geri al" durur.
 - "Aralıkla" seçilince saat ve dakika tekerlekten ayarlanır; en kısa aralık 5 dakikadır.
 - Notu sola kaydırmak siler; o da geri alınabilir.
@@ -76,4 +94,4 @@ Notlar Android'in kendi yedeğine dahildir; istenmezse `AndroidManifest.xml` iç
 
 ## Lisanslar
 
-Yazı tipi Manrope (`licenses/Manrope-OFL.txt`), simgeler Material Symbols (`licenses/Material-Symbols-Apache-2.0.txt`).
+İlçe sınırları `licenses/Yerler.txt` dosyasındaki açık kaynaklardan türetildi. Yazı tipi Manrope (`licenses/Manrope-OFL.txt`), simgeler Material Symbols (`licenses/Material-Symbols-Apache-2.0.txt`).

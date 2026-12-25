@@ -3,6 +3,7 @@ package com.yuererg.cabuknot.data
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
+import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
@@ -45,6 +46,8 @@ object NoteStore {
             val result = NoteJson.read(String(bytes, Charsets.UTF_8))
             notes = result.notes
             Quiet.current = result.quiet
+            MyDay.current = result.day
+            Places.load(context)
             if (result.broken > 0) setAside(f, copy = true)
         } catch (e: JSONException) {
             Log.e(TAG, "Kayıt okunamadı", e)
@@ -69,7 +72,7 @@ object NoteStore {
      */
     fun save(updated: List<Note>): Boolean {
         notes = updated
-        val saved = write(NoteJson.write(updated, Quiet.current).toByteArray(Charsets.UTF_8))
+        val saved = write(NoteJson.write(updated, Quiet.current, MyDay.current).toByteArray(Charsets.UTF_8))
         listeners.forEach { it() }
         return saved
     }
@@ -83,6 +86,15 @@ object NoteStore {
         val old = Quiet.current
         Quiet.current = quiet
         return save(notes.map { note -> note.repeat?.let { Rules.requieted(note, it.quiet(old), now) } ?: note })
+    }
+
+    /** Günüm değişti. Kurulu alarmlar yerinde kalır; yalnızca ezana ve güneşe bağlı tekrarlar yeni şehre uyar. */
+    fun setDay(context: Context, day: MyDay, now: Long = System.currentTimeMillis()): Boolean {
+        val old = MyDay.current
+        MyDay.current = day
+        val moved = old.province != day.province || old.district != day.district || old.sahurLead != day.sahurLead
+        if (moved) Places.load(context)
+        return save(if (moved) notes.map { Rules.replaced(it, now) } else notes)
     }
 
     private fun write(bytes: ByteArray): Boolean {

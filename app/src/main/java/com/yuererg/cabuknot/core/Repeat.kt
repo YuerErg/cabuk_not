@@ -12,8 +12,12 @@ import java.time.temporal.ChronoUnit
  * @param monthDay Ayın günü. Ay kısaysa son gün çalar.
  * @param everyMin Kaç dakikada bir.
  * @param night Sık tekrar gece sessizliğinde de çalsın.
+ * @param sky Doluysa saat sabit değildir, her gün güneşe göre yeniden hesaplanır; [shift] dakika farkıdır.
  */
-data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0, val night: Boolean = false) {
+data class Repeat(
+    val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0, val night: Boolean = false,
+    val sky: SkyTime? = null, val shift: Int = 0,
+) {
 
     /** Gece sessizliği yalnızca bunlara uygulanır ("2 saatte bir su iç"); 4 saat ve üstü (ilaç) hep çalar. */
     val frequent get() = everyMin in 1 until 240
@@ -30,6 +34,11 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
             }
             return afterQuiet(at)
         }
+        val place = MyDay.place
+        if (sky != null && place != null) {
+            return (-1L..400L).asSequence().map { after.toLocalDate().plusDays(it) }.filter(::onDay)
+                .map { Sky.at(sky, it, place).plusMinutes(shift.toLong()) }.first { it > after }
+        }
         val time = anchor.toLocalTime()
         if (monthDay > 0) {
             val month = YearMonth.from(after)
@@ -39,6 +48,9 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
         return (0L..7L).map { after.toLocalDate().plusDays(it).atTime(time) }
             .first { it > after && days and (1 shl (it.dayOfWeek.value - 1)) != 0 }
     }
+
+    private fun onDay(day: java.time.LocalDate) =
+        if (monthDay > 0) day.dayOfMonth == minOf(monthDay, day.lengthOfMonth()) else days and (1 shl (day.dayOfWeek.value - 1)) != 0
 
     /** Sessiz saate düşen çalma, aralık bozulmadan sessizlikten sonraki ilk sıraya kalır. */
     fun afterQuiet(first: LocalDateTime): LocalDateTime {
@@ -61,6 +73,13 @@ data class Repeat(val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 
     }
 
     val label: String
+        get() = if (sky == null) rule else rule + ", " + when {
+            shift < 0 -> "${sky.from} ${-shift} dk önce"
+            shift > 0 -> "${sky.from} $shift dk sonra"
+            else -> sky.at
+        }
+
+    private val rule: String
         get() = when {
             everyMin == 7 * 1440 -> "haftada bir"
             everyMin == 1440 -> "24 saatte bir"

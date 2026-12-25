@@ -105,6 +105,15 @@ object Rules {
         return requieted(note.copy(repeat = repeat.copy(night = night)), repeat.quiet(), now)
     }
 
+    /** Şehir ya da sahur süresi değişti: güneşe bağlı tekrarların sıradaki saati yeniden hesaplanır. */
+    fun replaced(note: Note, now: Long): Note =
+        if (note.repeat?.sky == null || !note.waiting || note.snoozedTo > 0) note else note.copy(alarmAt = note.repeat.next(now, now))
+
+    /** Fikir ile yapılacak arasında taşıma. Fikrin alarmı olmaz. */
+    fun moved(note: Note): Note =
+        if (note.kind == Kind.IDEA) note.copy(kind = Kind.TODO)
+        else note.copy(kind = Kind.IDEA, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false)
+
     /** "Geri al": eski haline dönen notun saati bu arada geçtiyse alarm yeniden çalmaz. */
     fun restored(old: Note, now: Long): Note = if (old.waiting && old.dueAt <= now) stopped(old, now) else old
 

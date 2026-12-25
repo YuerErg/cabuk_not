@@ -31,7 +31,10 @@ import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Entry
 import com.yuererg.cabuknot.core.EntryParser
 import com.yuererg.cabuknot.core.Kind
+import com.yuererg.cabuknot.core.Moment
+import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.fold
 import com.yuererg.cabuknot.core.formatClock
@@ -44,6 +47,7 @@ import com.yuererg.cabuknot.ui.NoteSheet
 import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.SwipeList
 import com.yuererg.cabuknot.ui.WRAP
+import com.yuererg.cabuknot.ui.pickPlace
 import com.yuererg.cabuknot.ui.show
 
 class MainActivity : Activity() {
@@ -63,6 +67,9 @@ class MainActivity : Activity() {
     private lateinit var helper: View
     private lateinit var preview: TextView
     private lateinit var alarmSwitch: TextView
+    private lateinit var choices: android.widget.LinearLayout
+    private lateinit var choicesRow: View
+    private var choicesFor: Entry? = null
     private lateinit var notice: View
     private lateinit var noticeTitle: TextView
     private lateinit var noticeText: TextView
@@ -254,6 +261,8 @@ class MainActivity : Activity() {
             withoutAlarm = !withoutAlarm
             refreshPreview()
         }
+        choices = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), skin.dp(8)) }
+        choicesRow = sideways(choices)
         val chips = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), 0) }
         for ((label, delay) in listOf("+10 dk" to "10 dk sonra", "+30 dk" to "30 dk sonra", "+1 saat" to "1 saat sonra")) {
             chips.addView(skin.chip(label) { setInput(EntryParser.withDelay(input.text.toString(), delay)) }, skin.size(WRAP, 40, right = 8))
@@ -269,6 +278,7 @@ class MainActivity : Activity() {
                 addView(preview, skin.size(0, WRAP, 1f))
                 addView(alarmSwitch, skin.size(WRAP, 48))
             }, skin.size(MATCH, WRAP))
+            addView(choicesRow, skin.size(MATCH, WRAP))
             addView(sideways(chips), skin.size(MATCH, WRAP))
         }
     }
@@ -479,7 +489,8 @@ class MainActivity : Activity() {
         val now = NoteStore.find(before.id) ?: return
         val message = when {
             now.done && !before.done -> if (before.repeat != null) "Tekrar bitti" else "Not bitti"
-            else -> "Not değişti"
+            now.kind != before.kind -> if (now.kind == Kind.IDEA) "Fikirlere taşındı" else "Yapılacaklara taşındı"
+            else -> "Kaydedildi"
         }
         deleted = emptyList()
         offerUndo(message) { store(NoteStore.change(setOf(before.id)) { Rules.restored(before, System.currentTimeMillis()) }) }
@@ -608,15 +619,52 @@ class MainActivity : Activity() {
             entry.kind == Kind.IDEA -> "Fikirlere eklenecek"
             else -> entry.hint ?: "Yapılacaklara eklenecek"
         }
+        showChoices(entry)
         alarmSwitch.show(alarmFound)
         alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
         showParts()
     }
 
+    /** Saat belli değilse önerilen saatler, şehir gerekiyorsa seçme düğmesi. */
+    private fun showChoices(entry: Entry) {
+        choicesRow.show(entry.options.isNotEmpty() || entry.needsPlace)
+        // Yazarken düğmeler boş yere yeniden kurulup dokunuşu kaçırmasın.
+        if (choicesFor?.options == entry.options && choicesFor?.needsPlace == entry.needsPlace && choicesFor?.momentName == entry.momentName &&
+            choicesFor?.shift == entry.shift) return
+        choicesFor = entry
+        choices.removeAllViews()
+        for (minute in entry.options) {
+            choices.addView(skin.chip(Quiet.text(minute)) { choose(entry, minute) }.also { skin.paintChip(it, true) }, skin.size(WRAP, 44, right = 8))
+        }
+        if (entry.needsPlace) {
+            choices.addView(skin.chip("Şehir seç") {
+                hideKeyboard()
+                dialog = pickPlace(this, skin) { place ->
+                    storeDay(MyDay.current.copy(province = place.province, district = place.district))
+                    refreshPreview()
+                }
+            }.also { skin.paintChip(it, true) }, skin.size(WRAP, 44, right = 8))
+        }
+    }
+
+    private fun choose(entry: Entry, minute: Int) {
+        setInput(input.text.toString().trim() + " " + Quiet.text(minute))
+        val name = entry.momentName ?: return
+        val base = (minute - entry.shift).mod(1440)
+        dialog = AlertDialog.Builder(this)
+            .setMessage("Günüm'e “$name ${Quiet.text(base)}” olarak ekleyeyim mi? Bir daha sormam.")
+            .setPositiveButton("Ekle") { _, _ -> storeDay(MyDay.current.copy(own = MyDay.current.own + Moment(name, base))) }
+            .setNegativeButton("Yalnızca bu not", null)
+            .show()
+    }
+
+    private fun storeDay(day: MyDay) = store(NoteStore.setDay(this, day))
+
     /** "Alarm bugün 15:00", "Alarm her gün 09:00, 21:00" */
     private fun describe(entries: List<Entry>): String {
         val repeat = entries.first().repeat ?: return "Alarm " + entries.joinToString(", ") { formatWhen(it.alarmAt) }
         if (repeat.everyMin > 0) return "Alarm ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
+        if (repeat.sky != null) return "Alarm ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
         return "Alarm ${repeat.label} " + entries.map { formatClock(it.alarmAt) }.sorted().joinToString(", ")
     }
 

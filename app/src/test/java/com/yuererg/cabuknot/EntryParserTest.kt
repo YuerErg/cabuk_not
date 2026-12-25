@@ -122,7 +122,7 @@ class EntryParserTest {
         todo(
             "ekmek al", "ekmek 12.50 tl", "süt ₺12.50", "12.50₺ borç", "2.50 kg elma", "sürüm 1.20.3", "v1.20",
             "ara 0532.12.34", "2 saat 15 dk sürer", "akşam 2 yumurta al", "sabah 2 ekmek al", "3'te 1 oranında",
-            "99.99 indirim", "12.75 not", "yemekten sonra ara", "akşam ara", "sonra", "", "pazardan elma al",
+            "99.99 indirim", "12.75 not", "yemekten sonra ara", "sonra", "", "pazardan elma al",
             "99999999999 dk sonra", "0 dk sonra",
         )
     }

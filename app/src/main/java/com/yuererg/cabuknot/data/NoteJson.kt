@@ -2,25 +2,56 @@ package com.yuererg.cabuknot.data
 
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
+import com.yuererg.cabuknot.core.Moment
+import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Repeat
+import com.yuererg.cabuknot.core.SkyTime
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
 object NoteJson {
-    fun write(notes: List<Note>, quiet: Quiet = Quiet()): String {
+    fun write(notes: List<Note>, quiet: Quiet = Quiet(), day: MyDay = MyDay()): String {
         val list = JSONArray()
         for (n in notes) list.put(
             JSONObject().put("id", n.id).put("tur", n.kind.name).put("metin", n.text).put("kayit", n.createdAt)
                 .put("alarm", n.alarmAt).put("ertelenen", n.snoozedTo).put("durum", n.alarm.name).put("bitti", n.done)
                 .apply {
-                    n.repeat?.let { put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night) }
+                    n.repeat?.let {
+                        put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
+                        if (it.sky != null) put("gok", it.sky.name).put("kayma", it.shift)
+                    }
                 }
         )
         val night = JSONObject().put("acik", quiet.on).put("bas", quiet.from).put("son", quiet.to)
-        return JSONObject().put("surum", 1).put("gece", night).put("notlar", list).toString()
+        return JSONObject().put("surum", 1).put("gece", night).put("gunum", writeDay(day)).put("notlar", list).toString()
+    }
+
+    private fun writeDay(day: MyDay) = JSONObject()
+        .put("bolumler", JSONObject().apply { day.parts.forEach { (key, minute) -> put(key, minute) } })
+        .put("vakitler", JSONArray().apply {
+            for (m in day.own) put(JSONObject().put("ad", m.name).put("saat", m.minute).put("sozler", JSONArray().apply { m.words.forEach { put(it) } }))
+        })
+        .put("il", day.province ?: "").put("ilce", day.district ?: "").put("sahur", day.sahurLead)
+
+    private fun readDay(o: JSONObject?): MyDay {
+        if (o == null) return MyDay()
+        val parts = o.optJSONObject("bolumler")
+        val own = o.optJSONArray("vakitler") ?: JSONArray()
+        return MyDay(
+            parts = MyDay.PARTS.mapNotNull { p -> parts?.optInt(p.key, -1)?.takeIf { it in 0..1439 }?.let { p.key to it } }.toMap(),
+            own = (0 until own.length()).mapNotNull { i ->
+                val m = own.optJSONObject(i) ?: return@mapNotNull null
+                val words = m.optJSONArray("sozler") ?: JSONArray()
+                val minute = m.optInt("saat", -1)
+                if (m.optString("ad").isBlank() || minute !in 0..1439) null
+                else Moment(m.optString("ad"), minute, (0 until words.length()).map { words.optString(it) }.filter { it.isNotBlank() })
+            },
+            province = o.optString("il").ifEmpty { null }, district = o.optString("ilce").ifEmpty { null },
+            sahurLead = o.optInt("sahur", 45).coerceIn(0, 240),
+        )
     }
 
     /** Dosya bütünüyle okunamıyorsa hata verir; tek bir not bozuksa yalnızca o atlanır. */
@@ -51,7 +82,7 @@ object NoteJson {
                 broken++
             }
         }
-        return Result(notes.values.toList(), broken, readQuiet(whole.optJSONObject("gece")))
+        return Result(notes.values.toList(), broken, readQuiet(whole.optJSONObject("gece")), readDay(whole.optJSONObject("gunum")))
     }
 
     /** 1.4 öncesinin kayıtlarında yoktur. */
@@ -65,9 +96,11 @@ object NoteJson {
 
     /** 1.0 sürümünün kayıtlarında bu alanlar yoktur. */
     private fun readRepeat(o: JSONObject): Repeat? {
-        val repeat = Repeat(o.optInt("tekrarGunler") and Repeat.EVERY_DAY, o.optInt("tekrarAyGunu"), o.optInt("tekrarDakika"), o.optBoolean("gecede"))
+        val repeat = Repeat(o.optInt("tekrarGunler") and Repeat.EVERY_DAY, o.optInt("tekrarAyGunu"), o.optInt("tekrarDakika"), o.optBoolean("gecede"),
+            SkyTime.entries.firstOrNull { it.name == o.optString("gok") }, o.optInt("kayma"),
+        )
         return repeat.takeIf { it.days > 0 || it.monthDay in 1..31 || it.everyMin > 0 }
     }
 
-    class Result(val notes: List<Note>, val broken: Int, val quiet: Quiet)
+    class Result(val notes: List<Note>, val broken: Int, val quiet: Quiet, val day: MyDay)
 }

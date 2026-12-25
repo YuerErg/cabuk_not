@@ -84,7 +84,8 @@ class NoteSheet(
     private lateinit var minutes: NumberPicker
     private lateinit var nightRow: View
     private lateinit var nightSwitch: Switch
-    private lateinit var doneButton: TextView
+    private lateinit var endRepeat: View
+    private lateinit var moveButton: TextView
 
     private var before: Note? = null
     private var touched = false
@@ -134,19 +135,22 @@ class NoteSheet(
         }
         problem = skin.label(14, 600, skin.error).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         alarmPart = buildAlarm()
-        doneButton = skin.button("Bitti", skin.primary, skin.onPrimary) { finish() }
+        // Yalnızca kapatır: değişiklikler zaten uygulandı. Notu tamamlamak listedeki yuvarlaktadır.
+        val okButton = skin.button("Tamam", skin.primary, skin.onPrimary) { close() }
+        moveButton = skin.textButton("") { edit { Rules.moved(it) } }
 
         val body = skin.column().apply {
             setPadding(skin.dp(20), 0, skin.dp(20), skin.dp(4))
             addView(input, skin.size(MATCH, WRAP))
             addView(problem, skin.size(MATCH, WRAP, top = 8))
             addView(alarmPart, skin.size(MATCH, WRAP, top = 16))
+            addView(moveButton, skin.size(WRAP, 48, top = 8))
         }
         scroll.addView(body)
         val buttons = skin.row().apply {
             setPadding(skin.dp(12), skin.dp(8), skin.dp(20), skin.dp(12))
             addView(skin.textButton("Sil", skin.error) { remove() }, skin.size(88, 56, right = 8))
-            addView(doneButton, skin.size(0, WRAP, 1f))
+            addView(okButton, skin.size(0, WRAP, 1f))
         }
         panel.addView(handle, skin.size(MATCH, 28))
         // Yer yetmezse yalnızca orta bölüm kayar, düğmeler hep görünür.
@@ -187,6 +191,8 @@ class NoteSheet(
         nightRow = row.apply { tag = nightDetail }
         nightSwitch = toggle
 
+        endRepeat = skin.textButton("Tekrarı bitir", skin.error) { finish() }
+
         return skin.column().apply {
             addView(status, skin.size(MATCH, WRAP, bottom = 10))
             addView(sideways(clockChip, dayChip, removeChip), skin.size(MATCH, WRAP))
@@ -195,6 +201,7 @@ class NoteSheet(
             addView(dayRow, skin.size(MATCH, WRAP, top = 10))
             addView(wheels, skin.size(MATCH, WRAP, top = 4))
             addView(nightRow, skin.size(MATCH, WRAP, top = 8))
+            addView(endRepeat, skin.size(WRAP, 48, top = 6))
         }
     }
 
@@ -302,12 +309,7 @@ class NoteSheet(
         if (!isOpen) return
         val note = note() ?: return hide()
         alarmPart.show(note.kind != Kind.IDEA)
-        doneButton.text = when {
-            note.kind == Kind.IDEA -> "Tamam"
-            note.done -> "Yeniden aç"
-            note.repeat != null -> "Tekrarı bitir"
-            else -> "Bitti"
-        }
+        moveButton.text = if (note.kind == Kind.IDEA) "Yapılacaklara taşı" else "Fikirlere taşı"
         val rule = note.repeat
         val has = note.alarmAt > 0
         if (has) describe(skin, note).let { (text, color) -> status.text = text; status.setTextColor(color) }
@@ -316,6 +318,7 @@ class NoteSheet(
         dayChip.text = if (has) "Gün: ${formatDay(note.alarmAt)}" else "Gün seç"
         dayChip.show(rule == null) // tekrarlıda gün, tekrardan gelir
         removeChip.show(has)
+        endRepeat.show(rule != null && !note.done)
         skin.paintChip(onceChip, rule == null)
         skin.paintChip(daysChip, rule != null && rule.everyMin == 0)
         daysChip.text = if (rule != null && rule.monthDay > 0) rule.label.capitalizeTr() else "Günler"
@@ -362,7 +365,7 @@ class NoteSheet(
 
     private fun finish() {
         flush()
-        if (note()?.kind != Kind.IDEA) edit { Rules.toggled(it, System.currentTimeMillis()) }
+        edit { Rules.toggled(it, System.currentTimeMillis()) }
         close()
     }
 
@@ -400,7 +403,8 @@ class NoteSheet(
         val day = time(note)?.toLocalDate()?.takeIf { note.repeat == null && it >= now.toLocalDate() }
         val at = day?.atTime(clock) ?: coming(clock)
         if (at <= now) tell("Bugün ${formatClock(ms(at))} geçti. Önce günü değiştir.") else {
-            setAlarm(ms(at), note.repeat)
+            // Ezana bağlı tekrara saat seçilirse artık o saatte çalar.
+            setAlarm(ms(at), note.repeat?.copy(sky = null, shift = 0))
         }
     }
 
@@ -431,7 +435,7 @@ class NoteSheet(
     private fun toggleDay(i: Int) {
         val note = note() ?: return
         val days = (note.repeat?.days ?: 0) xor (1 shl i)
-        if (days == 0) tell("En az bir gün seçili kalmalı") else setAlarm(note.alarmAt, Repeat(days = days))
+        if (days == 0) tell("En az bir gün seçili kalmalı") else setAlarm(note.alarmAt, note.repeat!!.copy(days = days))
     }
 
     private fun chooseEvery() {

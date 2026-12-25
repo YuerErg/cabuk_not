@@ -2,10 +2,13 @@ package com.yuererg.cabuknot
 
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
+import com.yuererg.cabuknot.core.Moment
+import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Repeat
 import com.yuererg.cabuknot.core.Rules
+import com.yuererg.cabuknot.core.SkyTime
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.data.NoteJson
 import java.time.LocalDateTime
@@ -216,5 +219,21 @@ class RulesTest {
         val old = alarm(1, 1000)
         assertEquals(AlarmState.RANG, Rules.restored(old, 2000).alarm)
         assertEquals(old, Rules.restored(old, 500))
+    }
+
+    @Test fun `gunum ve gunese bagli tekrar kaydedilir`() {
+        val note = alarm(1, 5).copy(repeat = Repeat(days = 127, sky = SkyTime.AKSAM, shift = -10))
+        val day = MyDay(mapOf("aksam" to 1200), listOf(Moment("Uyanış", 510, listOf("alarm çalınca"))), "Konya", "Selçuklu", 60)
+        val result = NoteJson.read(NoteJson.write(listOf(note), Quiet(), day))
+        assertEquals(listOf(note), result.notes)
+        assertEquals(day, result.day)
+        assertEquals(MyDay(), NoteJson.read("""{"surum":1,"notlar":[]}""").day)
+    }
+
+    @Test fun `fikirlere tasinan notun alarmi kalmaz`() {
+        val idea = Rules.moved(alarm(1, 1000).copy(repeat = Repeat(days = 127)))
+        assertEquals(Kind.IDEA, idea.kind)
+        assertEquals(null, Rules.nextAlarm(listOf(idea), emptySet()))
+        assertEquals(Kind.TODO, Rules.moved(idea).kind)
     }
 }

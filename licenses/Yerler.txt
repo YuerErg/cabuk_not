@@ -1,0 +1,6 @@
+İlçe sınırlarının uç noktaları şu kaynaktan türetildi:
+https://github.com/uyasarkocal/borders-of-turkey (CC0 1.0 Universal)
+
+İl ve ilçe adları: https://github.com/muratgozel/turkey-neighbourhoods (MIT)
+Sonradan kurulan ilçelerde, ayrıldıkları ilçenin sınırları kullanıldı.
+Yerleşim merkezleri şununla denetlendi: https://www.geonames.org (CC BY 4.0)

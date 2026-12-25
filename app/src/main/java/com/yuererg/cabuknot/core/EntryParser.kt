@@ -15,6 +15,12 @@ import java.util.Locale
 /** Yazılan cümleden çıkan sonuç. [hint] doluysa kullanıcıya gösterilecek kısa açıklamadır. */
 data class Entry(
     val kind: Kind, val text: String, val alarmAt: Long = 0, val hint: String? = null, val repeat: Repeat? = null,
+    /** Saat belli değilse önerilen saatler (günün dakikası); biri seçilince cümleye eklenir. */
+    val options: List<Int> = emptyList(),
+    /** Seçilen saat Günüm'e bu adla eklenebilir; [shift] kadar çıkarılır. */
+    val momentName: String? = null, val shift: Int = 0,
+    /** Ezan, iftar ya da sahur geçiyor ama şehir seçilmemiş. */
+    val needsPlace: Boolean = false,
 )
 
 /**
@@ -56,7 +62,15 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         IDEA.find(f)?.let { m -> return listOf(Entry(Kind.IDEA, text.substring(m.value.length).trim().ifEmpty { text })) }
         NOTE.find(f)?.let { m -> return listOf(Entry(Kind.TODO, text.substring(m.value.length).trim().ifEmpty { text })) }
         val now = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(nowMs), zone)
-        val sentence = Rewriter(now, text).rewrite(f)
+        if (!ANY_CLOCK.containsMatchIn(f)) {
+            val found = moments().find(f)
+            // "8 saatte bir tok karnına", "sabah aç karnına": vakit zaten belliyse söz nota kalır.
+            val settled = found != null && (INTERVAL.containsMatchIn(Rewriter(now, text).rewrite(Mapped(f)).s) || ((found is Found.Ask || f.substring(found.range).endsWith("karnina")) && plainRead(text, f, now).kind == Kind.ALARM))
+            if (found is Found.Ask && soundsLikeIdea(f)) return listOf(Entry(Kind.IDEA, text))
+            if (found != null && !settled) return byMoment(text, f, found, now)
+        }
+
+        val sentence = Rewriter(now, text).rewrite(Mapped(f))
         fun read(m: Mapped) = try {
             Reading(text, m, now).entry()
         } catch (_: DateTimeException) {
@@ -80,12 +94,63 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
      */
     private fun soundsLikeIdea(f: String) = !IDEA_NOT.containsMatchIn(f) && IDEA_LIKE.any { it.containsMatchIn(f) }
 
+    private fun plainRead(text: String, f: String, now: LocalDateTime) =
+        try { Reading(text, Rewriter(now, text).rewrite(Mapped(f)), now).entry() } catch (_: DateTimeException) { Entry(Kind.TODO, text) }
+
+    /** "uyanınca", "iftardan 10 dk önce": söz, geldiği saatle değiştirilip cümle öyle okunur. */
+    private fun byMoment(text: String, f: String, found: Found, now: LocalDateTime): List<Entry> {
+        // "iftar vakti trafik kilitleniyor", "güneş batınca hava soğudu": anlatım, iş değil.
+        if (MOMENT_TOLD.containsMatchIn(f)) return listOf(Entry(Kind.TODO, text))
+        fun read(minute: Int, before: String = ""): Entry {
+            val h = minute / 60
+            val clock = before + (if (h in 5..11) "sabah " else "") + "%02d.%02d".format(Locale.ROOT, h, minute % 60)
+            val sentence = Rewriter(now, text).rewrite(Mapped(f).replace(found.range, clock))
+            return try { Reading(text, sentence, now).entry() } catch (_: DateTimeException) { Entry(Kind.TODO, text) }
+        }
+        val said = text.substring(found.range)
+        return listOf(when (found) {
+            is Found.Clock -> read(found.minute).let {
+                val clock = clockText(LocalTime.of(found.minute / 60, found.minute % 60))
+                if (it.kind == Kind.ALARM) it.copy(hint = "“$said” için $clock seçildi") else it
+            }
+            is Found.Ask -> read(found.options.first()).let {
+                // İş gibi durmuyorsa saat sormanın da anlamı yok.
+                if (it.kind != Kind.ALARM) it else Entry(
+                    Kind.TODO, text, hint = "“$said” saat kaçta? Seç ya da yaz", options = found.options,
+                    momentName = Moments.GROUP_NAMES[found.group], shift = found.shift,
+                )
+            }
+            is Found.Sun -> {
+                val place = MyDay.place
+                fun at(day: LocalDate) = Sky.at(found.time, day, place!!).plusMinutes(found.shift.toLong())
+                val week = if (found.friday && !WEEKDAY.containsMatchIn(f.replaceRange(found.range, ""))) "cuma " else ""
+                val today = if (place == null) now.toLocalDate().atTime(12, 0) else at(now.toLocalDate())
+                val e = read(today.hour * 60 + today.minute, week)
+                if (e.kind != Kind.ALARM) e
+                else if (place == null) Entry(Kind.TODO, text, hint = "Ezan vakti için bir kez şehrini seç", needsPlace = true)
+                else if (e.repeat != null && e.repeat.everyMin == 0) {
+                    val repeat = e.repeat.copy(sky = found.time, shift = found.shift)
+                    e.copy(alarmAt = repeat.next(now, now).atZone(zone).toInstant().toEpochMilli(), repeat = repeat, hint = null)
+                } else {
+                    val day = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.alarmAt), zone).toLocalDate()
+                    val exact = at(day).let { if (it > now) it else at(day.plusDays(1)) }
+                    e.copy(alarmAt = exact.atZone(zone).toInstant().toEpochMilli(), hint = "${place.district ?: place.province} için hesaplandı")
+                }
+            }
+        })
+    }
+
+    private var known: Pair<MyDay, Moments>? = null
+    private fun moments(): Moments = known?.takeIf { it.first == MyDay.current }?.second
+        ?: Moments(MyDay.current).also { known = MyDay.current to it }
+
     /** "sabah akşam 9.30da", "her gün sabah öğlen akşam" */
     private fun severalParts(m: Mapped): List<Mapped>? {
         val found = PART_LIST.find(m.s) ?: return null
         val clock = found.groupValues[4]
         val daily = EVERY_ANY.containsMatchIn(m.s)
-        if (clock.isEmpty() && !daily) return null
+        // "sabah akşam yemeği için et çıkar" iki vakit değildir.
+        if (clock.isEmpty() && PART_NOUN.matchesAt(m.s, found.range.last + 1)) return null
         val parts = found.groupValues.subList(1, 4).filter { it.isNotEmpty() }
         val every = if (daily) "" else "her gun "
         return parts.map { m.replace(found.range, (every + it + clock).trim()) }
@@ -189,7 +254,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             val rest = if (date == null) f else mask(f, date.range)
             val time = findTime(rest) ?: usualTime(rest, date != null)
             if (time == null) return Entry(
-                Kind.TODO, text, hint = if (date != null && date.sure) "Alarm için saat de yaz: 9.30 gibi" else null,
+                Kind.TODO, text, hint = if ((date != null && date.sure) || VAGUE.containsMatchIn(f)) "Alarm için saat de yaz: 9.30 gibi" else null,
             )
             val hint = when {
                 time.guessed -> "Saat yazmadın, ${clockText(time.time)} seçildi"
@@ -482,24 +547,22 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
 
         /** Saat yazılmamış ama "yarın akşam", "bu sabah", "akşama" denmişse o bölümün alışılmış saati. */
         fun usualTime(s: String, dated: Boolean): FoundTime? {
-            for (m in PART_ALONE.findAll(s)) {
+            // "sabah yıldızı pastanesinden yarın ikindi": ad olmayan bölüm öncelikli.
+            val all = PART_ALONE.findAll(s).toList().sortedBy { PART_THING.matchesAt(s, it.range.last + 1) }
+            for (m in all) {
                 val word = m.groupValues[1]
                 val dative = m.groupValues[2].isNotEmpty()
                 val thisDay = word.startsWith("bu ")
-                // "akşamüstü", "sabahleyin", "öğleden sonra" tek başına da zamandır; "akşam" değildir.
+                // "akşamüstü", "sabahleyin", "öğleden sonra" bir işin adı olamaz.
                 val adverb = word.endsWith("leyin") || part(word) in ADVERBS
-                if (!dated && !dative && !thisDay && !adverb) continue
                 if (!adverb && PART_NOUN.matchesAt(s, m.range.last + 1)) continue // "akşam yemeği"
+                // Tarihsiz ve eksizse daha dikkatli bakılır: "gece lambası al", "gece gürültü yapıyor"
+                if (!dated && !dative && !thisDay && !word.endsWith("leyin") &&
+                    (PART_THING.matchesAt(s, m.range.last + 1) || (!adverb && HAPPENS.containsMatchIn(s)))
+                ) continue
                 val part = part(word)
-                val (h, min) = when {
-                    part == "sabah" -> 9 to 0
-                    part == "ogleden sonra" -> 15 to 0
-                    part.startsWith("ogle") -> 12 to 30
-                    part == "ikindi" -> 16 to 0
-                    part == "aksamustu" || part == "aksamuzeri" -> 18 to 0
-                    part == "gece" -> 22 to 0
-                    else -> 19 to 0
-                }
+                val minute = MyDay.current.minute(if (part == "aksamuzeri") "aksamustu" else if (part.startsWith("ogle") && part != "ogleden sonra") "ogle" else part)
+                val (h, min) = minute / 60 to minute % 60
                 cuts += m.range
                 return FoundTime(h, min, part, spoken = false, literal = true, guessed = true, today = thisDay)
             }
@@ -711,7 +774,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         )
         private val NOTE = Regex("^not\\s*:\\s*")
         private val YEARLY = Regex("${L}her\\s+(?:yil|sene)$R")
-        private val SOON = Regex("$L(?:birazdan|az\\s+sonra)$R")
+        private val SOON = Regex("$L(?:(?:cok\\s+)?az\\s+sonra|birazdan|biraz\\s+sonra|az[i]?cik\\s+sonra|birkac\\s+dakika(?:ya|\\s+sonra)|(?:kisa|az)\\s+bir\\s+(?:sure|zaman)\\s+sonra)$R")
 
         private val ALARM_COMMAND = Regex("$L(?:icin\\s+|diye\\s+)?(?:alarm|alrm|alram|hatirlatici)\\s+(?:kur|kurar\\s+misin|kursana|koy|ekle|ayarla)$R[.!?]*")
         private val REMIND_COMMAND = Regex("(?:$L)(?:diye\\s+)?(?:hatirlat|htrlat|hatrlat|hatirlatir\\s+misin|hatirlatsana|bana\\s+haber\\s+ver|beni\\s+uyar|telefon\\s+otsun|bildirim\\s+gelsin)$R[.!?]*")
@@ -778,8 +841,23 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val SAAT = Regex("$L(?:($PART_WORDS)\\s+)?saat\\s+$HOUR(?![.,:/]\\d)(\\s+bucuk)?$SUFFIX")
         private val PART_HOUR = Regex("$L($PART_WORDS)\\s+$HOUR(?![.,:/]\\d)(\\s+bucuk)?$SUFFIX")
         private val PART_ALONE = Regex("$L((?:bu\\s+)?$PART_NAME(?:lari|leri|leyin|si|i)?)(a|ye|e)?$R(?:\\s+(?:gibi|dogru|sularinda|civari|vakti)$R)?")
+        private val MOMENT_TOLD = Regex("(?!(?:simdi|kendi|hadi)\\s*[.!]*$)$L[a-z]{2,}(?:[iu]yor|[dt][iu]|m[iu]s|maz|mez)\\s*[.!]*$")
+        /** Zaman söylüyor ama saati belli etmiyor. */
+        private val VAGUE = Regex(
+            "$L(?:gec\\s+(?:saat|vakit)(?:te|lerde|ler)?|erkenden|gun\\s+(?:icinde|icerisinde|ortasinda|agarirken)|ilerleyen\\s+(?:saat|vakit)lerde|kuslukta?|kusluk\\s+vakti|" +
+                "alacakaranlikta|hava\\s+(?:kararinca|aydinlaninca)|karanlik\\s+cokunce|mesai\\s+(?:saatlerinde|icinde)|(?:is|calisma)\\s+saatlerinde|bugun\\s+(?:bir\\s+ara|daha\\s+sonra|icinde)|" +
+                "safakta|bir\\s+ara)$R"
+        )
+        private val ANY_CLOCK = Regex("\\d{1,2}[.:]\\d{2}|\\d'?\\s?(?:de|da|te|ta|ye|ya|e|a)$R|saat\\s+\\d|\\d\\s+bucuk(?!\\s+saat)")
+        /** Gün bölümüyle kurulan adlar: "gece lambası", "akşam haberleri", "sabah programı" */
+        private val PART_THING = Regex(
+            "\\s+(?:(?!(?:lamba|kahve|mama|corba|canta)y[iu]$R)(?:gazete|lamba|krem|cay|kahve|elbise|haber|uyku|plag|sefa|aras|spor|tarife|okul|vardiya|otobus|bulten|pazar|nobet|surub|grub|" +
+                "gunes|bekci|program|namaz|bez|yuruyus|maske|serinlig|corba|yildiz|tatil|tren|atel|seans|kulub|lise|mod|kusag|surus|sofra|yaris|servis|ucus|simid|kelebeg|" +
+                "rutin|serum|esinti|donerci|ortu|atistirmalig|menu|sut|yayin|harita|ceket|canta|isig|okuma|mesai|ezan|gomleg|moda|hava|kosu)[a-z]*?[iu](?:n[a-z]*)?$R|" +
+                "gorus|hanim|bey[ea]?$R|ile$R|vakti\\s+roman|tarifeli|kahvalti[ls]|gunduz|\\d|#+\\s+beri|okulu$R)"
+        )
         private val PART_NOUN = Regex(
-            "\\s+(?:yeme[kg]|kahvalti|namaz|lamba|kremi|nobet|haber|okulu|sporu|servisi|vardiya|elbise|kadar$R|karsi$R)"
+            "\\s+(?:yemeg|kahvaltis|kahvalti$R|namaz|lambas|kremi|nobet|haber|okulu|sporu|servisi|vardiya|elbise|kadar$R|karsi$R)"
         )
         private val SAAT_DIGITS = Regex("$L(?:($PART_WORDS)\\s+)?saat\\s+(\\d{1,2})\\s?([0-5][05])$SUFFIX")
         private const val SAID =
@@ -985,7 +1063,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
 
         /** Hazır süre düğmeleri: cümledeki eski süreyi değiştirir, üst üste eklemez. */
         fun withDelay(text: String, delay: String): String {
-            val sentence = Rewriter(LocalDateTime.now(), text).rewrite(fold(text))
+            val sentence = Rewriter(LocalDateTime.now(), text).rewrite(Mapped(fold(text)))
             val m = relativeMatch(sentence.s)
             return if (m != null && !m.value.contains("gun")) text.replaceRange(sentence.original(m.range), delay) else (text.trim() + " " + delay).trim()
         }

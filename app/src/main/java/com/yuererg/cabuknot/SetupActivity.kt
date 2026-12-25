@@ -1,9 +1,13 @@
 package com.yuererg.cabuknot
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.Dialog
 import android.app.TimePickerDialog
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -11,14 +15,18 @@ import android.widget.TextView
 import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
 import com.yuererg.cabuknot.alarm.Permission
+import com.yuererg.cabuknot.core.Moment
+import com.yuererg.cabuknot.core.Moments
+import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.data.NoteStore
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.WRAP
+import com.yuererg.cabuknot.ui.pickPlace
 import com.yuererg.cabuknot.ui.show
 
-/** İlk açılışta ve ana ekrandaki ayar düğmesinden: alarm izinleri ve gece sessizliği. */
+/** İlk açılışta ve ana ekrandaki ayar düğmesinden: alarm izinleri, gece sessizliği, Günüm ve şehir. */
 class SetupActivity : Activity() {
     private lateinit var skin: Skin
     private lateinit var list: LinearLayout
@@ -28,22 +36,36 @@ class SetupActivity : Activity() {
     private lateinit var quietTimes: View
     private lateinit var quietFrom: TextView
     private lateinit var quietTo: TextView
+    private lateinit var dayList: LinearLayout
+    private lateinit var skyList: LinearLayout
+    private var dialog: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Permission.prefs(this).edit().putBoolean("kurulum", true).apply()
         skin = Skin(this)
         list = skin.column()
+        dayList = skin.column()
+        skyList = skin.column()
+        val missingAtStart = Permission.missing(this).any { it != Permission.AUTOSTART }
         next = skin.button("", skin.primary, skin.onPrimary) { proceed() }
         val content = skin.column().apply {
             setPadding(skin.dp(20), skin.dp(28), skin.dp(20), skin.dp(12))
-            addView(skin.label(26, 800, value = "Alarm hep zamanında çalsın"), skin.size(MATCH, WRAP))
-            addView(
-                skin.label(16, 500, skin.muted, "Telefonlar pil için uygulamaları uyutur. Aşağıdakilere bir kez izin vermen yeterli."),
-                skin.size(MATCH, WRAP, top = 8, bottom = 16),
-            )
-            addView(list, skin.size(MATCH, WRAP))
-            addView(buildQuiet(), skin.size(MATCH, WRAP, top = 14))
+            val permissions = skin.column().apply {
+                addView(skin.label(if (missingAtStart) 26 else 20, 800, value = if (missingAtStart) "Alarm hep zamanında çalsın" else "Alarm izinleri"), skin.size(MATCH, WRAP))
+                addView(
+                    skin.label(15, 500, skin.muted, "Telefonlar pil için uygulamaları uyutur. Aşağıdakilere bir kez izin vermen yeterli."),
+                    skin.size(MATCH, WRAP, top = 6, bottom = 14),
+                )
+                addView(list, skin.size(MATCH, WRAP))
+            }
+            // İzinler tamamsa ekran ayarlar için açılmıştır; izin listesi en alta iner.
+            if (missingAtStart) addView(permissions, skin.size(MATCH, WRAP, bottom = 20))
+            else addView(skin.label(26, 800, value = "Ayarlar"), skin.size(MATCH, WRAP, bottom = 14))
+            addView(buildQuiet(), skin.size(MATCH, WRAP))
+            addView(card("Günüm", "Saat yazmadığında bu vakitler kullanılır: “akşam süt al”, “uyanınca su iç”.", dayList), skin.size(MATCH, WRAP, top = 14))
+            addView(card("Ezan, iftar, sahur", "Vakitler telefonda hesaplanır, internet gerekmez. Ezan alarmı ilçende en son okunan yere göre 3 dakika payla çalar.", skyList), skin.size(MATCH, WRAP, top = 14))
+            if (!missingAtStart) addView(permissions, skin.size(MATCH, WRAP, top = 24))
         }
         val root = skin.column().apply {
             setBackgroundColor(skin.background)
@@ -72,6 +94,119 @@ class SetupActivity : Activity() {
             addView(row, skin.size(MATCH, WRAP))
             addView(quietTimes, skin.size(MATCH, WRAP, top = 10))
         }
+    }
+
+    private fun card(title: String, detail: String, content: View) = skin.column().apply {
+        background = skin.box(skin.card, 16)
+        setPadding(skin.dp(16), skin.dp(14), skin.dp(8), skin.dp(10))
+        addView(skin.label(16, 700, value = title), skin.size(MATCH, WRAP, right = 8))
+        addView(skin.label(13, 500, skin.muted, detail), skin.size(MATCH, WRAP, top = 2, right = 8, bottom = 6))
+        addView(content, skin.size(MATCH, WRAP))
+    }
+
+    /** Solda ad ve açıklama, sağda değer; bütün satıra dokunulur. */
+    private fun line(name: String, detail: String?, value: String, onClick: () -> Unit) = skin.row().apply {
+        background = skin.ripple(null, 12)
+        minimumHeight = skin.dp(48)
+        setPadding(0, skin.dp(6), skin.dp(8), skin.dp(6))
+        val texts = skin.column(skin.label(15, 600, value = name))
+        if (detail != null) texts.addView(skin.label(12, 500, skin.muted, detail))
+        addView(texts, skin.size(0, WRAP, 1f, right = 12))
+        addView(skin.label(15, 700, skin.primary, value), skin.size(WRAP, WRAP))
+        contentDescription = listOfNotNull(name, value, detail).joinToString(", ")
+        setOnClickListener { onClick() }
+    }
+
+    private fun showDay() {
+        val day = MyDay.current
+        dayList.removeAllViews()
+        for (p in MyDay.PARTS) dayList.addView(
+            line(p.label, null, Quiet.text(day.minute(p.key))) { pick(day.minute(p.key)) { setDay(MyDay.current.copy(parts = MyDay.current.parts + (p.key to it))) } },
+            skin.size(MATCH, WRAP),
+        )
+        for ((i, m) in day.own.withIndex()) dayList.addView(
+            line(m.name, "Şunları da anlar: " + (m.words + Moments.examples(m)).take(4).joinToString(", "), Quiet.text(m.minute)) { editMoment(i) },
+            skin.size(MATCH, WRAP),
+        )
+        dayList.addView(skin.textButton("+ Vakit ekle") { editMoment(null) }, skin.size(WRAP, 48))
+
+        skyList.removeAllViews()
+        val place = MyDay.place
+        skyList.addView(line("Şehir", null, place?.label ?: "Seç") {
+            dialog = pickPlace(this, skin) { setDay(MyDay.current.copy(province = it.province, district = it.district)) }
+        }, skin.size(MATCH, WRAP))
+        skyList.addView(line("Sahura kalkış", "“Sahurda” yazınca imsaktan ne kadar önce çalsın", "${day.sahurLead} dk") {
+            val options = listOf(20, 30, 45, 60, 75, 90)
+            dialog = AlertDialog.Builder(this).setTitle("İmsaktan ne kadar önce?")
+                .setItems(options.map { "$it dakika" }.toTypedArray()) { _, which -> setDay(MyDay.current.copy(sahurLead = options[which])) }
+                .show()
+        }, skin.size(MATCH, WRAP))
+    }
+
+    private fun input(hint: String, value: String) = EditText(this).apply {
+        skin.style(this, 16, 500, skin.text)
+        this.hint = hint
+        setHintTextColor(skin.muted)
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        background = skin.box(skin.background, 14)
+        setPadding(skin.dp(14), skin.dp(12), skin.dp(14), skin.dp(12))
+        setText(value)
+        setSelection(value.length)
+    }
+
+    /** Vakit ekler ya da değiştirir. @param index Yeni vakitte null. */
+    private fun editMoment(index: Int?) {
+        val old = index?.let { MyDay.current.own.getOrNull(it) }
+        var minute = old?.minute ?: (8 * 60 + 30)
+        val name = input("Adı: uyanış, spor, okul çıkışı", old?.name.orEmpty())
+        val words = input("Başka sözler, virgülle (isteğe bağlı)", old?.words.orEmpty().joinToString(", "))
+        lateinit var clock: TextView
+        clock = skin.chip("Saat ${Quiet.text(minute)}") { pick(minute) { minute = it; clock.text = "Saat ${Quiet.text(it)}" } }
+        val problem = skin.label(13, 600, skin.error).apply { show(false) }
+        val content = skin.column().apply {
+            setPadding(skin.dp(24), skin.dp(12), skin.dp(24), 0)
+            addView(name, skin.size(MATCH, WRAP))
+            addView(clock, skin.size(WRAP, 44, top = 12))
+            addView(words, skin.size(MATCH, WRAP, top = 12))
+            addView(problem, skin.size(MATCH, WRAP, top = 8))
+        }
+        val window = AlertDialog.Builder(this).setTitle(if (old == null) "Vakit ekle" else "Vakti değiştir").setView(content)
+            .setPositiveButton("Kaydet", null).setNegativeButton("Vazgeç", null)
+            .apply { if (index != null) setNeutralButton("Sil") { _, _ -> setDay(MyDay.current.copy(own = MyDay.current.own.filterIndexed { i, _ -> i != index })) } }
+            .create()
+        dialog = window
+        window.show()
+        // Düğme burada bağlanır; böylece hatalı girişte pencere kapanmaz.
+        window.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val text = name.text.toString().trim()
+            val same = MyDay.current.own.withIndex().any { (i, m) -> i != index && Moments.plain(m.name) == Moments.plain(text) }
+            val part = MyDay.PARTS.any { Moments.plain(it.label) == Moments.plain(text) }
+            val error = when {
+                Moments.plain(text).length < 2 -> "Bir ad yaz"
+                same || part -> "Bu adda bir vakit zaten var"
+                else -> null
+            }
+            if (error != null) {
+                problem.text = error
+                problem.show(true)
+                return@setOnClickListener
+            }
+            val new = Moment(text, minute, words.text.split(',').map { it.trim() }.filter { it.isNotEmpty() })
+            val own = MyDay.current.own
+            setDay(MyDay.current.copy(own = if (index == null) own + new else own.mapIndexed { i, m -> if (i == index) new else m }))
+            window.dismiss()
+        }
+    }
+
+    private fun setDay(day: MyDay) {
+        if (!NoteStore.setDay(this, day)) Toast.makeText(this, "Kaydedilemedi. Telefonda boş yer kalmamış olabilir.", Toast.LENGTH_LONG).show()
+        Alarms.sync(this)
+        refresh()
+    }
+
+    override fun onDestroy() {
+        dialog?.dismiss()
+        super.onDestroy()
     }
 
     private fun pick(minute: Int, onPick: (Int) -> Unit) =
@@ -111,6 +246,7 @@ class SetupActivity : Activity() {
         list.removeAllViews()
         for (p in Permission.entries.filter { it.exists() }) list.addView(row(p), skin.size(MATCH, WRAP, bottom = 10))
         val missing = Permission.missing(this)
+        showDay()
         val quiet = Quiet.current
         quietSwitch.isChecked = quiet.on
         quietTimes.show(quiet.on)

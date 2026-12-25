@@ -16,8 +16,8 @@ class Rewriter(now: LocalDateTime, private val original: String) {
     private val today: LocalDate = now.toLocalDate()
     private val clock = "%02d.%02d".format(java.util.Locale.ROOT, now.hour, now.minute)
 
-    fun rewrite(folded: String): Mapped {
-        var m = Mapped(folded)
+    fun rewrite(folded: Mapped): Mapped {
+        var m = folded
         for ((pattern, new) in TYPOS) m = m.replace(pattern, new)
         for (pattern in NOT_TIME) m = m.replace(pattern) { hide(it) }
         if (!OTHER_CLOCK.containsMatchIn(m.s)) m = m.replace(THIS_HOUR) { clock + "'de" }
@@ -404,7 +404,8 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             // yanında başka bir gün varsa: pazar kahvaltısı, pazar yürüyüşü
             rx("($DAYS|hafta\\s?sonu|hafta\\s?ici)(?=\\s+(?:kahvalti|yuruyus|keyfi|gezisi)[a-z]*\\s.*(?:$DAYS|yarin|bugun)$R)"),
             rx("(hafta\\s?sonu|hafta\\s?ici)(?=\\s+(?:tarifes|cantas)[a-z]*)"),
-            rx("(?<!\\d\\s)(?<!ceyrek\\s)(?<!dakika\\s)(gece\\s+(?:hanim|bey)[a-z]*|(?:gece|sabah|aksam|ikindi)(?=\\s+(?:krem|bez|lamba|yuruyus|mesai|gomle|kahves|kahveler|cay[iu]|elbise|vardiya|otobus|tren|gazete|haber|bulten|tarife|program|sefas|atel|plag|surub|maske|mod[ui]|kelebeg|gorus|okulu|lises|sporu|ucus|seans|kusag|nobet|bekci|kulub|sofra)[a-z]*))"),
+            rx("(?<!\\d\\s)(?<!ceyrek\\s)(?<!dakika\\s)(gece\\s+(?:hanim|bey)[a-z]*|(?:gece|sabah|aksam|ikindi)(?=\\s+(?:krem|bez|lamba(?!y)|yuruyus|mesai|gomle|kahves|kahveler|cay[iu]|elbise|vardiya|otobus|tren|gazete|haber|bulten|tarife|program|sefas|atel|plag|surub|maske|mod[ui]|kelebeg|gorus|okulu|lises|sporu|ucus|seans|kusag|nobet|bekci|kulub|sofra)[a-z]*))"),
+            rx("(pazara)(?=\\s+(?:in|git|cik|ugra)[a-z]*$R)"),
             rx("(saat)(?=\\s+kules[a-z]*)"),
             rx("(gun)(?=\\s+(?:isig|batim|dogum|sonu)[a-z]*)"),
             rx("(00\\.00)(?=\\s+ekspres)"),
