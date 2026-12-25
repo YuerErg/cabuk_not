@@ -107,7 +107,7 @@ sh("input keyevent 111")
 time.sleep(1)
 expect("iki ilaç alarmı", sum(n.get("text") == "ilaç" for n in nodes()) >= 2)
 shot("03-liste")
-tap("^Fikirler")
+tap(r"^Fikir \d")
 expect("fikir sekmesi", bool(find("balkona sebzelik")))
 tap("^Tümü")
 tap("^Notlarda ara$")
@@ -163,7 +163,7 @@ tap("^Durdur$")
 sh("input keyevent 224; wm dismiss-keyguard; input keyevent 82")
 sh(f"am start -n {MAIN}")
 time.sleep(1)
-tap("^Alarmlar")
+tap(r"^Alarm \d")
 for _ in range(4):
     if find("Her gün, sıradaki yarın %02d:%02d" % (t // 60, t % 60), 2):
         break

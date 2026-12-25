@@ -14,7 +14,9 @@ import com.yuererg.cabuknot.R
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.atClock
 import com.yuererg.cabuknot.core.capitalizeTr
+import com.yuererg.cabuknot.core.dayTitle
 import com.yuererg.cabuknot.core.formatWhen
 
 class NoteAdapter(
@@ -22,40 +24,72 @@ class NoteAdapter(
     private val onToggle: (Note) -> Unit,
     private val onOpen: (Note) -> Unit,
 ) : BaseAdapter() {
-    var notes: List<Note> = emptyList()
-        set(value) {
-            field = value
-            notifyDataSetChanged()
-        }
+    /** Satırlar: not ya da Arşiv'de gün başlığı. */
+    private var rows: List<Any> = emptyList()
+    private var archive = false
 
-    override fun getCount() = notes.size
-    override fun getItem(position: Int) = notes[position]
-    override fun getItemId(position: Int) = notes[position].id
+    /** @param archive Notlar gün başlıklarıyla ayrılır ve üstleri çizilmez. */
+    fun show(notes: List<Note>, archive: Boolean) {
+        this.archive = archive
+        rows = if (!archive) notes else buildList {
+            var last = ""
+            for (note in notes) {
+                val day = dayTitle(note.archivedAt)
+                if (day != last) add(day)
+                last = day
+                add(note)
+            }
+        }
+        notifyDataSetChanged()
+    }
+
+    override fun getCount() = rows.size
+    override fun getItem(position: Int) = rows[position]
+    override fun getItemId(position: Int) = (rows[position] as? Note)?.id ?: (-1L - (rows[position].hashCode().toLong() and 0xFFFFFFFFL))
     override fun hasStableIds() = true
+    override fun getViewTypeCount() = 2
+    override fun getItemViewType(position: Int) = if (rows[position] is Note) NOTE else DAY
+    override fun areAllItemsEnabled() = false
+    override fun isEnabled(position: Int) = rows[position] is Note
+
+    private fun dayView(convertView: View?, title: String): View =
+        (convertView as? TextView ?: skin.label(13, 700, skin.muted).apply {
+            setPadding(skin.dp(20), skin.dp(16), skin.dp(20), skin.dp(4))
+            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        }).apply { text = title }
+
+    companion object {
+        const val NOTE = 0
+        const val DAY = 1
+    }
 
     private class Row(val mark: ImageView, val markArea: View, val text: TextView, val info: TextView, val more: View)
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val note = rows[position] as? Note ?: return dayView(convertView, rows[position] as String)
         val view = convertView ?: create(parent)
         val row = view.tag as Row
-        val note = notes[position]
-        view.translationX = 0f // sola kaydırılıp silinen satırın görünümü yeniden kullanılıyor olabilir
+        val faded = note.done && !archive
+        view.translationX = 0f // kaydırılıp giden satırın görünümü yeniden kullanılıyor olabilir
 
         row.text.text = note.text
-        row.text.setTextColor(if (note.done) skin.muted else skin.text)
+        row.text.setTextColor(if (faded) skin.muted else skin.text)
         row.text.paintFlags = row.text.paintFlags.let {
-            if (note.done) it or Paint.STRIKE_THRU_TEXT_FLAG else it and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+            if (faded) it or Paint.STRIKE_THRU_TEXT_FLAG else it and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         }
-        val (info, color) = describe(skin, note)
+        val (info, color) = if (note.done) archived(note) to skin.muted else describe(skin, note)
         row.info.text = info
         row.info.setTextColor(color)
 
-        if (note.kind == Kind.IDEA) {
+        val inside = skin.dp(if (note.kind == Kind.IDEA && !note.done) 5 else 0)
+        row.mark.setPadding(inside, inside, inside, inside)
+        if (note.kind == Kind.IDEA && !note.done) {
+            // Fikir de işaretlenir; dairenin içindeki ampul "Tümü"nde ayırt edilsin diye durur.
             row.mark.setImageResource(R.drawable.ic_idea)
             row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.amber)
-            row.mark.background = null
-            row.markArea.contentDescription = "Fikir"
-            row.markArea.setOnClickListener { onOpen(note) }
+            row.mark.background = skin.circle(Color.TRANSPARENT, skin.amber)
+            row.markArea.contentDescription = "Fikir, arşivle"
+            row.markArea.setOnClickListener { onToggle(note) }
         } else if (note.repeat != null && !note.done) {
             // Tekrarlı not listede işaretlenmez: yanlış dokunuş bütün alarmları kapatmasın.
             row.mark.setImageResource(R.drawable.ic_repeat)
@@ -67,7 +101,7 @@ class NoteAdapter(
             row.mark.setImageResource(if (note.done) R.drawable.ic_done else 0)
             row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.onPrimary)
             row.mark.background = if (note.done) skin.circle(skin.primary) else skin.circle(Color.TRANSPARENT, skin.outline)
-            row.markArea.contentDescription = if (note.done) "Bitti, geri al" else "Bitti olarak işaretle"
+            row.markArea.contentDescription = if (note.done) "Bitti, listeye geri getir" else "Bitti, arşivle"
             row.markArea.setOnClickListener { onToggle(note) }
         }
         row.more.contentDescription = "Düzenle: ${note.text}"
@@ -99,6 +133,16 @@ class NoteAdapter(
         view.tag = Row(mark, area, text, info, more)
         return view
     }
+}
+
+/** Arşivdeki notun alt satırı. Eski sürümde bitenlerin yalnızca eklendiği an bilinir. */
+fun archived(note: Note): String {
+    val name = when (note.kind) {
+        Kind.ALARM -> if (note.silent) "Bildirim" else "Alarm"
+        Kind.TODO -> "Yapılacak"
+        Kind.IDEA -> "Fikir"
+    }
+    return "$name, ${atClock(note.archivedAt)} ${if (note.doneAt > 0) "bitti" else "eklendi"}"
 }
 
 /** Notun alt satırı: alarmın durumu, alarm yoksa kayıt zamanı. */

@@ -17,7 +17,7 @@ object NoteJson {
         val list = JSONArray()
         for (n in notes) list.put(
             JSONObject().put("id", n.id).put("tur", n.kind.name).put("metin", n.text).put("kayit", n.createdAt)
-                .put("alarm", n.alarmAt).put("ertelenen", n.snoozedTo).put("durum", n.alarm.name).put("bitti", n.done).put("sessiz", n.silent)
+                .put("alarm", n.alarmAt).put("ertelenen", n.snoozedTo).put("durum", n.alarm.name).put("bitti", n.done).put("bitis", n.doneAt).put("sessiz", n.silent)
                 .apply {
                     n.repeat?.let {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
@@ -74,7 +74,7 @@ object NoteJson {
                     snoozedTo = o.optLong("ertelenen"),
                     alarm = AlarmState.valueOf(o.optString("durum", AlarmState.NONE.name)),
                     done = o.optBoolean("bitti"),
-                    repeat = readRepeat(o), silent = o.optBoolean("sessiz"),
+                    repeat = readRepeat(o), silent = o.optBoolean("sessiz"), doneAt = o.optLong("bitis"),
                 )
                 notes[note.id] = note
             } catch (_: JSONException) {

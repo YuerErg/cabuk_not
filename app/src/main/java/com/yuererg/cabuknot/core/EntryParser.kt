@@ -981,7 +981,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             SkyTime.SABAH_SONU to "sabah namazı", SkyTime.OGLE to "öğle ezanı", SkyTime.IKINDI to "ikindi ezanı", SkyTime.AKSAM to "akşam ezanı",
             SkyTime.GUNBATIMI to "gün batımı", SkyTime.YATSI to "yatsı ezanı",
         )
-        private const val NEED_CLOCK = "Alarm için saat de yaz: 9.30 gibi"
+        const val NEED_CLOCK = "Alarm için saat de yaz: 9.30 gibi"
         private const val L = "(?<![\\p{L}\\p{N}.,:/₺\\$€£%])"
         private const val R = "(?![\\p{L}\\p{N}])"
         private const val WORD_NUM = "(?:on\\s+bir|on\\s+iki|on\\s+bes|yirmi\\s+bes|kirk\\s+bes|bir|iki|uc|dort|bes|alti|yedi|" +

@@ -109,6 +109,19 @@ class Skin(private val context: Context) {
         chip.background = ripple(if (selected) box(primaryContainer, 10) else box(Color.TRANSPARENT, 10, outline))
     }
 
+    /** Simgeli sekme. Seçiliyken adı da yazar; simgesi olmayan hep adıyla durur. */
+    fun paintTab(tab: TextView, res: Int, name: String, count: String, selected: Boolean) {
+        paintChip(tab, selected)
+        tab.text = listOf(if (selected || res == 0) name else "", count).filter { it.isNotEmpty() }.joinToString(" ")
+        val picture = if (res == 0) null else context.getDrawable(res)!!.mutate().apply {
+            setTint(if (selected) onPrimaryContainer else muted)
+            setBounds(0, 0, dp(20), dp(20))
+        }
+        tab.setCompoundDrawablesRelative(picture, null, null, null)
+        tab.compoundDrawablePadding = if (tab.text.isEmpty()) 0 else dp(6)
+        tab.contentDescription = listOf(name, count).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
     fun icon(res: Int, tint: Int): ImageView = ImageView(context).apply {
         setImageResource(res)
         imageTintList = ColorStateList.valueOf(tint)

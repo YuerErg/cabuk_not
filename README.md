@@ -48,7 +48,7 @@ Android 8.0 ve üstü gerekir.
 - Olmuş bir işi ya da başkasının sözünü anlatan cümle ("müdür 9.45'te aradı") alarm kurmaz.
 - Dört saatten sık tekrarlar ("2 saatte bir su iç") gece sessizliğinde, yani 23.00-08.00 arasında çalmaz. Saatler sağ üstteki ayar düğmesinden değişir ya da kapatılır; tek bir not için sekmesindeki "Gece de çalsın" açılır.
 - Aralıkta noktadan sonraki iki rakam dakikadır: "2.30 saat" 2 saat 30 dakika, "2.5 saat" de öyle.
-- Kutu boşken yanındaki düğme mikrofondur: telefonun kendi konuşma penceresi açılır, söylenen kutuya gelir. Uygulama mikrofon izni istemez.
+- Kutu boşken yanındaki düğme mikrofondur: telefonun kendi konuşma penceresi açılır, söylenen beklemeden eklenir. Altta altı saniye ne anlaşıldığı ve "Geri al" durur; saat anlaşılamadıysa "Saat seç" de çıkar. Uygulama mikrofon izni istemez.
 - Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
 - Ana ekrana "Sıradaki alarm" widget'ı eklenebilir; üzerindeki mikrofon ve artıyla doğrudan not eklenir.
 
@@ -69,12 +69,20 @@ Sağ üstteki ayar düğmesindedir.
 - Tekrarlı olanlarda saat her gün yeniden hesaplanır.
 - Kesin vakit için Diyanet takvimi esastır.
 
+## Sekmeler ve Arşiv
+
+- Üstte Tümü, alarmlar, yapılacaklar, fikirler ve Arşiv vardır. Seçili sekmenin adı yazar, ötekiler simge ve sayıyla durur.
+- Soldaki yuvarlağa basılan ya da sağa kaydırılan not Arşiv'e gider ve bitirildiği günün altında durur. Kurulu alarmı kapanır.
+- Arşiv'de aynı hareketler notu geri getirir; saati geçmemiş alarm yeniden kurulur.
+- Tekrarlı alarm kaydırarak bitmez; nota dokunup "Tekrarı bitir"e basılır.
+- Tümü'nde arama yapılınca arşivdekiler de çıkar.
+
 ## Notu düzenleme
 
-- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, tekrarın bitiş günü, "Yalnızca bildirim", gece ayarı ve "Fikirlere taşı". "Tamam" yalnızca kapatır; notu tamamlamak soldaki yuvarlaktadır.
+- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, tekrarın bitiş günü, "Yalnızca bildirim", gece ayarı ve "Fikirlere taşı". "Tamam" yalnızca kapatır; notu bitirmek soldaki yuvarlaktadır.
 - Değişiklikler hemen uygulanır. Sekme kapanınca altta altı saniye "Geri al" durur.
 - "Aralıkla" seçilince saat ve dakika tekerlekten ayarlanır; en kısa aralık 5 dakikadır.
-- Notu sola kaydırmak siler; o da geri alınabilir.
+- Notu sola kaydırmak siler, sağa kaydırmak arşivler; ikisi de geri alınabilir.
 
 ## Alarm
 

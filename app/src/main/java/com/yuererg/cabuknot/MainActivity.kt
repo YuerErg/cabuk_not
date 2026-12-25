@@ -39,6 +39,7 @@ import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.Suggest
 import com.yuererg.cabuknot.core.Suggestion
+import com.yuererg.cabuknot.core.Tab
 import com.yuererg.cabuknot.core.fold
 import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatDay
@@ -82,13 +83,16 @@ class MainActivity : Activity() {
     private lateinit var undoBar: View
     private lateinit var undoText: TextView
     private lateinit var undoButton: TextView
+    /** Sesle eklenen notta "Saat seç" gibi ikinci bir seçenek. */
+    private lateinit var undoMore: TextView
     private lateinit var suggestChip: TextView
     private lateinit var suggestRow: View
     private lateinit var ideaChip: TextView
-    private val tabs = mutableListOf<Pair<Kind?, TextView>>()
+    private val tabs = mutableListOf<Pair<Tab, TextView>>()
+    private lateinit var list: SwipeList
 
     private val handler = Handler(Looper.getMainLooper())
-    private var tab: Kind? = null
+    private var tab = Tab.ALL
     /** Cümlede saat bulundu ama kullanıcı alarm istemedi. */
     private var withoutAlarm = false
     private var alarmFound = false
@@ -107,6 +111,7 @@ class MainActivity : Activity() {
     private var keyboard = false
     private var deleted: List<Note> = emptyList()
     private var undoAction: () -> Unit = {}
+    private var moreAction: () -> Unit = {}
     private var noticeAction: () -> Unit = {}
     private var dialog: AlertDialog? = null
     private var resumed = false
@@ -180,7 +185,7 @@ class MainActivity : Activity() {
         }
 
         savedInstanceState?.let { s ->
-            tab = s.getString("sekme")?.let { name -> Kind.entries.firstOrNull { it.name == name } }
+            tab = Tab.entries.firstOrNull { it.name == s.getString("sekme") } ?: Tab.ALL
             input.setText(s.getString("yazi"))
             input.setSelection(input.text.length)
             withoutAlarm = s.getBoolean("alarmsiz")
@@ -325,17 +330,31 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Arşiv sağda sabit durur; dar ekranda öteki sekmeler onun solunda kayar. */
     private fun buildTabs(): View {
-        val row = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), 0) }
-        for (kind in listOf(null, Kind.ALARM, Kind.TODO, Kind.IDEA)) {
+        val row = skin.row().apply { setPadding(skin.dp(20), 0, 0, 0) }
+        val strip = sideways(row)
+        for (which in Tab.entries) {
             val chip = skin.chip("") {
-                tab = kind
+                tab = which
                 refresh()
+                list.setSelection(0)
+                revealTab()
             }
-            tabs += kind to chip
-            row.addView(chip, skin.size(WRAP, 40, right = 8))
+            chip.setPadding(skin.dp(9), 0, skin.dp(9), 0)
+            tabs += which to chip
+            if (which != Tab.ARCHIVE) row.addView(chip, skin.size(WRAP, 40, right = 6))
         }
-        return sideways(row)
+        return skin.row().apply {
+            addView(strip, skin.size(0, WRAP, 1f))
+            addView(tabs.last().second, skin.size(WRAP, 40, right = 20))
+        }
+    }
+
+    /** Seçilen sekmenin adı açılınca kenarda kesik kalmasın. */
+    private fun revealTab() {
+        val chip = tabs.first { it.first == tab }.second
+        chip.post { chip.requestRectangleOnScreen(android.graphics.Rect(0, 0, chip.width, chip.height)) }
     }
 
     private fun sideways(content: View) = HorizontalScrollView(this).apply {
@@ -359,7 +378,12 @@ class MainActivity : Activity() {
     private fun buildList(): View {
         empty = skin.label(16, 500, skin.muted).apply { setPadding(skin.dp(20), skin.dp(24), skin.dp(20), 0) }
         clearDone = skin.textButton("", skin.error) { delete(NoteStore.notes.filter { it.done }) }
-        val list = SwipeList(this, skin) { id -> NoteStore.find(id)?.let { delete(listOf(it)) } }.apply {
+        list = SwipeList(
+            this, skin,
+            onLeft = { id -> NoteStore.find(id)?.let { delete(listOf(it)) } }, onRight = { id -> NoteStore.find(id)?.let(::toggle) },
+            mayRight = { id -> NoteStore.find(id)?.let(Rules::archivable) == true }, archived = { id -> NoteStore.find(id)?.done == true },
+            onRefused = { Toast.makeText(this, "Tekrarlı alarm kaydırarak bitmez. Nota dokunup “Tekrarı bitir”e bas.", Toast.LENGTH_LONG).show() },
+        ).apply {
             divider = null
             clipToPadding = false
             setPadding(0, 0, 0, skin.dp(88))
@@ -379,14 +403,21 @@ class MainActivity : Activity() {
 
     private fun buildUndo(): View {
         undoText = skin.label(14, 500, skin.background)
-        return skin.row().apply {
+        undoText.maxLines = 5
+        undoText.ellipsize = android.text.TextUtils.TruncateAt.END
+        undoText.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        undoButton = skin.textButton("Geri al", skin.background) { undoAction() }
+        undoMore = skin.textButton("", skin.background) { moreAction() }
+        return skin.column().apply {
             background = skin.box(skin.text, 16)
             setPadding(skin.dp(16), 0, skin.dp(4), 0)
             elevation = skin.dp(6).toFloat()
             isClickable = true
-            addView(undoText, skin.size(0, WRAP, 1f))
-            undoButton = skin.textButton("Geri al", skin.background) { undoAction() }
-            addView(undoButton, skin.size(WRAP, 52))
+            addView(skin.row().apply {
+                addView(undoText, skin.size(0, WRAP, 1f, top = 8, bottom = 8))
+                addView(undoButton, skin.size(WRAP, 52))
+            }, skin.size(MATCH, WRAP))
+            addView(undoMore, skin.size(WRAP, 48).apply { gravity = Gravity.END })
             show(false)
         }
     }
@@ -462,7 +493,7 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         sheet.openId?.let { out.putLong("acikNot", it) }
-        out.putString("sekme", tab?.name)
+        out.putString("sekme", tab.name)
         out.putString("yazi", input.text.toString())
         out.putBoolean("alarmsiz", withoutAlarm)
         silentChoice?.let { out.putBoolean("sessiz", it) }
@@ -476,7 +507,7 @@ class MainActivity : Activity() {
         when {
             sheet.isOpen -> sheet.close()
             searchOpen -> closeSearch()
-            tab != null -> { tab = null; refresh() }
+            tab != Tab.ALL -> { tab = Tab.ALL; refresh() }
             else -> super.onBackPressed()
         }
     }
@@ -506,23 +537,12 @@ class MainActivity : Activity() {
 
     private fun add() {
         if (input.text.isBlank()) return
-        val now = System.currentTimeMillis()
-        val firstId = NoteStore.nextId()
         val entries = read()
         val suggestion = suggested
         val raw = input.text.toString()
-        val added = entries.mapIndexed { i, entry ->
-            Note(
-                firstId + i, entry.kind, entry.text, now, entry.alarmAt,
-                alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
-            )
-        }
-        val first = added.first()
-        // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
-        if (tab != null && tab != first.kind) tab = null
-        if (searchOpen) closeSearch()
         input.setText("")
-        store(NoteStore.save(NoteStore.notes + added))
+        val added = insert(entries)
+        val first = added.first()
         val message = if (first.waiting) (if (first.silent) "Yalnızca bildirim: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) } else null
         // Silinen not hâlâ geri alınabiliyorsa o çubuğun yeri alınmaz.
         if (suggestion != null && deleted.isEmpty()) {
@@ -537,6 +557,22 @@ class MainActivity : Activity() {
                 store(NoteStore.change(added.mapTo(HashSet()) { it.id }) { if (suggestion == Suggestion.SILENT) it.copy(silent = true) else Rules.moved(it) })
             }
         } else if (message != null) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun insert(entries: List<Entry>): List<Note> {
+        val now = System.currentTimeMillis()
+        val firstId = NoteStore.nextId()
+        val added = entries.mapIndexed { i, entry ->
+            Note(
+                firstId + i, entry.kind, entry.text, now, entry.alarmAt,
+                alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
+            )
+        }
+        // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
+        if (tab != Tab.ALL && tab.kind != added.first().kind) tab = Tab.ALL
+        if (searchOpen) closeSearch()
+        store(NoteStore.save(NoteStore.notes + added))
+        return added
     }
 
     /** Aynı not için aynı öneri iki kez geçildiyse bir daha çıkmaz. Notun kendisi değil, özeti saklanır. */
@@ -564,6 +600,10 @@ class MainActivity : Activity() {
     private fun toggle(note: Note) {
         val now = System.currentTimeMillis()
         store(NoteStore.change(setOf(note.id)) { Rules.toggled(it, now) })
+        deleted = emptyList()
+        offerUndo(if (note.done) "Listeye geri geldi" else if (note.waiting) "Arşive gitti, alarmı kapandı" else "Arşive gitti") {
+            store(NoteStore.change(setOf(note.id)) { Rules.restored(note, System.currentTimeMillis()) })
+        }
     }
 
     private fun open(note: Note) {
@@ -577,7 +617,7 @@ class MainActivity : Activity() {
         if (before == null) return
         val now = NoteStore.find(before.id) ?: return
         val message = when {
-            now.done && !before.done -> if (before.repeat != null) "Tekrar bitti" else "Not bitti"
+            now.done && !before.done -> if (before.repeat != null) "Tekrar bitti, arşive gitti" else "Arşive gitti"
             now.kind != before.kind -> if (now.kind == Kind.IDEA) "Fikirlere taşındı" else "Yapılacaklara taşındı"
             else -> "Kaydedildi"
         }
@@ -598,14 +638,18 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun offerUndo(message: String, button: String = "Geri al", action: () -> Unit) {
-        undoText.text = message
-        undoButton.text = button
-        undoAction = {
+    private fun offerUndo(message: String, button: String = "Geri al", more: Pair<String, () -> Unit>? = null, action: () -> Unit) {
+        fun closing(then: () -> Unit) = {
             handler.removeCallbacks(hideUndo)
             hideUndo.run()
-            action()
+            then()
         }
+        undoText.text = message
+        undoButton.text = button
+        undoAction = closing(action)
+        undoMore.text = more?.first
+        undoMore.show(more != null)
+        moreAction = closing(more?.second ?: {})
         undoBar.show(true)
         handler.removeCallbacks(hideUndo)
         handler.postDelayed(hideUndo, 6_000)
@@ -631,14 +675,58 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Söylenen kendiliğinden eklenmez; kutuya gelir ve ne anlaşıldığı görünür. */
     @Deprecated("Ek kütüphane kullanmadan sonuç almanın tek yolu")
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(request, result, data)
         if (request != SPEECH || result != RESULT_OK) return
         val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
-        if (said.isNotEmpty()) setInput((input.text.toString().trim() + " " + said).trim())
+        if (said.isNotEmpty()) addSpoken(said)
+    }
+
+    /**
+     * Söylenen beklemeden eklenir; ne anlaşıldığı altta yazar ve oradan geri alınır.
+     * Saati anlaşılmayan not yine de eklenir, "Saat seç" onu saat düğmeleriyle birlikte kutuya getirir.
+     */
+    private fun addSpoken(said: String) {
+        val entries = EntryParser().parseAll(said)
+        val first = entries.first()
+        val suggestion = Suggest.of(said, first)?.takeUnless { passed(it, said) >= 2 }
+        val added = insert(entries)
+        val ids = added.mapTo(HashSet()) { it.id }
+        fun takeBack() = store(NoteStore.save(NoteStore.notes.filter { it.id !in ids }))
+        fun toInput() {
+            // Kutuda yarım bir yazı varsa ezilmez; not kendi sekmesinde düzenlenir.
+            if (input.text.isNotBlank()) return NoteStore.find(added.first().id)?.let(::open) ?: Unit
+            takeBack()
+            setInput(said)
+            if (first.options.isEmpty() && !first.needsPlace) getSystemService(InputMethodManager::class.java).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+        }
+        val unclear = first.kind == Kind.TODO && (first.options.isNotEmpty() || first.wantsAlarm || first.hint == EntryParser.NEED_CLOCK)
+        val more: Pair<String, () -> Unit>? = when {
+            first.needsPlace -> "Şehir seç" to ::toInput
+            unclear -> "Saat seç" to ::toInput
+            suggestion != null -> {
+                pass(suggestion, said, passed(suggestion, said) + 1)
+                val name = when (suggestion) {
+                    Suggestion.SILENT -> "Yalnızca bildirim yap"
+                    Suggestion.IDEA -> "Fikir yap"
+                    Suggestion.TODO -> "Yapılacak yap"
+                }
+                name to {
+                    pass(suggestion, said, 0)
+                    store(NoteStore.change(ids) { if (suggestion == Suggestion.SILENT) it.copy(silent = true) else Rules.moved(it) })
+                }
+            }
+            else -> null
+        }
+        val where = when (first.kind) {
+            Kind.ALARM -> listOfNotNull(describe(entries), first.hint).joinToString("\n")
+            Kind.TODO -> "Yapılacaklara eklendi"
+            Kind.IDEA -> "Fikirlere eklendi"
+        }
+        deleted = emptyList()
+        offerUndo(added.joinToString(", ") { it.text }.let { if (it.length > 80) it.take(79) + "…" else it } + "\n" + where, more = more) { takeBack() }
     }
 
     private fun store(saved: Boolean) {
@@ -654,32 +742,36 @@ class MainActivity : Activity() {
     private fun refresh() {
         val all = NoteStore.notes
         val query = if (searchOpen) search.text.toString() else ""
-        adapter.notes = Rules.visible(all, tab, query)
+        adapter.show(Rules.visible(all, tab, query), tab == Tab.ARCHIVE)
 
-        for ((kind, chip) in tabs) {
-            val name = when (kind) {
-                null -> "Tümü"
-                Kind.ALARM -> "Alarmlar"
-                Kind.TODO -> "Yapılacaklar"
-                Kind.IDEA -> "Fikirler"
+        for ((which, chip) in tabs) {
+            val (name, icon) = when (which) {
+                Tab.ALL -> "Tümü" to 0
+                Tab.ALARM -> "Alarm" to R.drawable.ic_alarm
+                Tab.TODO -> "Yapılacak" to R.drawable.ic_todo
+                Tab.IDEA -> "Fikir" to R.drawable.ic_idea
+                Tab.ARCHIVE -> "Arşiv" to R.drawable.ic_archive
             }
-            chip.text = "$name ${all.count { kind == null || it.kind == kind }}"
-            skin.paintChip(chip, kind == tab)
+            // Arşiv zamanla büyür; sayısı yalnızca içindeyken yazar.
+            val count = if (which == Tab.ARCHIVE && which != tab) "" else Rules.count(all, which).toString()
+            skin.paintTab(chip, icon, name, count, which == tab)
         }
 
         empty.show(adapter.isEmpty)
         empty.text = when {
             query.isNotBlank() -> "“${query.trim()}” bulunamadı."
-            tab == Kind.ALARM -> "Alarm yok. Sonuna saat yazılan not alarm olur: “ilaç 21.30”"
-            tab == Kind.IDEA -> "Fikir yok. “Fikir” diye başlayan not buraya gelir."
-            tab == Kind.TODO -> "Yapılacak bir şey yok."
+            tab == Tab.ALARM -> "Alarm yok. Sonuna saat yazılan not alarm olur: “ilaç 21.30”"
+            tab == Tab.IDEA -> "Fikir yok. “Fikir” diye başlayan not buraya gelir."
+            tab == Tab.TODO -> "Yapılacak bir şey yok."
+            tab == Tab.ARCHIVE -> "Arşiv boş. Bitirdiğin notlar gün gün burada durur."
+            all.isNotEmpty() -> "Açık not kalmadı. Bitenler Arşiv'de."
             else -> "Aklındakini yaz, gerisini uygulama ayırsın:\n\n" +
                 "“mehmeti ara 15.00” alarm kurar\n“1 saat sonra fırın” alarm kurar\n" +
                 "“ekmek al” yapılacaklara gider\n“fikir yeni proje” fikirlere gider"
         }
         val doneCount = all.count { it.done }
-        clearDone.show(doneCount > 0 && tab == null && query.isBlank())
-        clearDone.text = "Bitenleri sil ($doneCount)"
+        clearDone.show(doneCount > 0 && tab == Tab.ARCHIVE && query.isBlank())
+        clearDone.text = "Arşivi boşalt ($doneCount)"
 
         val next = Rules.nextAlarm(all, emptySet())
         nextTitle.text = if (next == null) "Çabuk Not" else "Sıradaki alarm, ${formatDay(next.dueAt)}"

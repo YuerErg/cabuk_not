@@ -2,6 +2,9 @@ package com.yuererg.cabuknot.core
 
 enum class Kind { TODO, ALARM, IDEA }
 
+/** Ana ekranın sekmeleri. Biten notlar yalnızca Arşiv'dedir. */
+enum class Tab(val kind: Kind?) { ALL(null), ALARM(Kind.ALARM), TODO(Kind.TODO), IDEA(Kind.IDEA), ARCHIVE(null) }
+
 /** Alarmın durumu. Alarmı olmayan notlarda her zaman NONE. */
 enum class AlarmState { NONE, WAITING, RANG, MISSED }
 
@@ -20,7 +23,11 @@ data class Note(
     val repeat: Repeat? = null,
     /** Alarm çalmaz; bir kez bildirim sesiyle bildirim gelir. */
     val silent: Boolean = false,
+    /** Bitirildiği an. 1.7 öncesinde bitenlerde bilinmez, 0'dır. */
+    val doneAt: Long = 0,
 ) {
+    /** Arşivde hangi günün altında duracağı. */
+    val archivedAt get() = if (doneAt > 0) doneAt else createdAt
     val waiting get() = alarm == AlarmState.WAITING
     val dueAt get() = if (snoozedTo > 0) snoozedTo else alarmAt
 }
