@@ -42,7 +42,7 @@ internal object Phrases {
             "is cikisi,is cikisinda,isten cikinca,isten cikarken,isten cikar cikmaz,isten sonra,paydosta,paydos edince," +
             "paydos olunca,mesai bitince,mesai bitiminde,mesai sonunda,mesaiden sonra,mesaiden cikinca,ofisten cikinca," +
             "ofisten cikarken,ofis cikisi,isyerinden cikinca,is yerinden cikarken,dukkani kapatinca,dukkani kapatirken," +
-            "kepenk indirince,santiyeden cikinca,nobet cikisi,nobetten cikinca,vardiya cikisi,vardiya bitince,is ckisi," +
+            "kepenk indirince,santiyeden cikinca,vardiya cikisi,vardiya bitince,is ckisi," +
             "mesai bitnce,isten ckinca,is sonrasi,mesai sonrasi",
         "IS_CIKISI:-30:" +
             "isten cikmadan once,mesai bitmeden once,ofisten cikmadan once,paydostan once",

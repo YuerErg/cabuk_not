@@ -37,6 +37,8 @@ import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
+import com.yuererg.cabuknot.core.Suggest
+import com.yuererg.cabuknot.core.Suggestion
 import com.yuererg.cabuknot.core.fold
 import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatDay
@@ -79,6 +81,10 @@ class MainActivity : Activity() {
     private lateinit var clearDone: TextView
     private lateinit var undoBar: View
     private lateinit var undoText: TextView
+    private lateinit var undoButton: TextView
+    private lateinit var suggestChip: TextView
+    private lateinit var suggestRow: View
+    private lateinit var ideaChip: TextView
     private val tabs = mutableListOf<Pair<Kind?, TextView>>()
 
     private val handler = Handler(Looper.getMainLooper())
@@ -89,6 +95,15 @@ class MainActivity : Activity() {
     /** "Sessiz" ya da "Sesli" düğmesine basıldıysa; boşsa cümlede yazan geçerlidir. */
     private var silentChoice: Boolean? = null
     private var silentNow = false
+    /** "Fikir mi?" ya da "Yapılacak yap" düğmesine basıldıysa cümlenin gideceği yer. */
+    private var kindChoice: Kind? = null
+    /** Eklenmek üzere olan cümlenin önerisi ve düğmede görüneni. Öneri, yazmaya ara verilince çıkar. */
+    private var suggested: Suggestion? = null
+    private var offered: Suggestion? = null
+    private val offerSuggestion = Runnable {
+        offered = suggested
+        paintSuggestion()
+    }
     private var keyboard = false
     private var deleted: List<Note> = emptyList()
     private var undoAction: () -> Unit = {}
@@ -170,6 +185,7 @@ class MainActivity : Activity() {
             input.setSelection(input.text.length)
             withoutAlarm = s.getBoolean("alarmsiz")
             if (s.containsKey("sessiz")) silentChoice = s.getBoolean("sessiz")
+            kindChoice = s.getString("tur")?.let { name -> Kind.entries.firstOrNull { it.name == name } }
             s.getString("arama")?.let { q ->
                 searchBar.show(true)
                 search.setText(q)
@@ -243,6 +259,7 @@ class MainActivity : Activity() {
                 if (text.isBlank()) {
                     withoutAlarm = false
                     silentChoice = null
+                    kindChoice = null
                 }
                 refreshPreview()
             })
@@ -282,10 +299,18 @@ class MainActivity : Activity() {
         for ((label, delay) in listOf("+10 dk" to "10 dk sonra", "+30 dk" to "30 dk sonra", "+1 saat" to "1 saat sonra")) {
             chips.addView(skin.chip(label) { setInput(EntryParser.withDelay(input.text.toString(), delay)) }, skin.size(WRAP, 40, right = 8))
         }
-        chips.addView(
-            skin.chip("Fikir") { if (!fold(input.text.toString()).startsWith("fikir ")) setInput("Fikir " + input.text) },
-            skin.size(WRAP, 40, right = 8),
-        )
+        // Öneri çıkmasa da cümle elle öbür listeye gönderilebilir.
+        ideaChip = skin.chip("Fikir") {
+            kindChoice = if (fromInput().kind == Kind.IDEA) Kind.TODO else Kind.IDEA
+            refreshPreview()
+        }
+        chips.addView(ideaChip, skin.size(WRAP, 40, right = 8))
+        suggestChip = skin.chip("") { offered?.let(::accept) }.also { skin.paintChip(it, true) }
+        suggestRow = skin.row().apply {
+            setPadding(skin.dp(20), 0, skin.dp(20), skin.dp(8))
+            addView(suggestChip, skin.size(WRAP, 44))
+            show(false)
+        }
         return skin.column().apply {
             addView(skin.row().apply {
                 minimumHeight = skin.dp(48)
@@ -295,6 +320,7 @@ class MainActivity : Activity() {
                 addView(alarmSwitch, skin.size(WRAP, 48))
             }, skin.size(MATCH, WRAP))
             addView(choicesRow, skin.size(MATCH, WRAP))
+            addView(suggestRow, skin.size(MATCH, WRAP))
             addView(sideways(chips), skin.size(MATCH, WRAP))
         }
     }
@@ -359,7 +385,8 @@ class MainActivity : Activity() {
             elevation = skin.dp(6).toFloat()
             isClickable = true
             addView(undoText, skin.size(0, WRAP, 1f))
-            addView(skin.textButton("Geri al", skin.background) { undoAction() }, skin.size(WRAP, 52))
+            undoButton = skin.textButton("Geri al", skin.background) { undoAction() }
+            addView(undoButton, skin.size(WRAP, 52))
             show(false)
         }
     }
@@ -439,6 +466,7 @@ class MainActivity : Activity() {
         out.putString("yazi", input.text.toString())
         out.putBoolean("alarmsiz", withoutAlarm)
         silentChoice?.let { out.putBoolean("sessiz", it) }
+        kindChoice?.let { out.putString("tur", it.name) }
         if (searchOpen) out.putString("arama", search.text.toString())
     }
 
@@ -463,17 +491,27 @@ class MainActivity : Activity() {
     /** Çoğu cümleden bir, "9.00 ve 21.00 ilaç"tan iki sonuç çıkar. */
     private fun read(): List<Entry> {
         val raw = input.text.toString()
-        val entries = EntryParser().parseAll(raw).map { e -> if (e.kind == Kind.ALARM) e.copy(silent = silentChoice ?: e.silent) else e }
+        val parsed = EntryParser().parseAll(raw)
+        // Seçimini yapmış kullanıcıya bir daha sorulmaz.
+        suggested = if (withoutAlarm || silentChoice != null || kindChoice != null) null
+        else Suggest.of(raw, parsed.first())?.takeUnless { passed(it, raw) >= 2 }
+        val entries = parsed.map { e ->
+            if (e.kind == Kind.ALARM) e.copy(silent = silentChoice ?: e.silent)
+            else kindChoice?.let { Entry(it, e.text) } ?: e
+        }
         alarmFound = entries.first().kind == Kind.ALARM
         silentNow = entries.first().silent
-        return if (withoutAlarm && alarmFound) listOf(Entry(Kind.TODO, raw.trim())) else entries
+        return if (withoutAlarm && alarmFound) listOf(Entry(kindChoice ?: Kind.TODO, raw.trim())) else entries
     }
 
     private fun add() {
         if (input.text.isBlank()) return
         val now = System.currentTimeMillis()
         val firstId = NoteStore.nextId()
-        val added = read().mapIndexed { i, entry ->
+        val entries = read()
+        val suggestion = suggested
+        val raw = input.text.toString()
+        val added = entries.mapIndexed { i, entry ->
             Note(
                 firstId + i, entry.kind, entry.text, now, entry.alarmAt,
                 alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
@@ -485,9 +523,42 @@ class MainActivity : Activity() {
         if (searchOpen) closeSearch()
         input.setText("")
         store(NoteStore.save(NoteStore.notes + added))
-        if (first.waiting) {
-            Toast.makeText(this, (if (first.silent) "Sessiz hatırlatma: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) }, Toast.LENGTH_SHORT).show()
+        val message = if (first.waiting) (if (first.silent) "Sessiz hatırlatma: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) } else null
+        // Silinen not hâlâ geri alınabiliyorsa o çubuğun yeri alınmaz.
+        if (suggestion != null && deleted.isEmpty()) {
+            pass(suggestion, raw, passed(suggestion, raw) + 1)
+            val (where, button) = when (suggestion) {
+                Suggestion.SILENT -> "Alarm kuruldu" to "Sessiz yap"
+                Suggestion.IDEA -> "Yapılacaklara eklendi" to "Fikir yap"
+                Suggestion.TODO -> "Fikirlere eklendi" to "Yapılacak yap"
+            }
+            offerUndo(message ?: where, button) {
+                pass(suggestion, raw, 0)
+                store(NoteStore.change(added.mapTo(HashSet()) { it.id }) { if (suggestion == Suggestion.SILENT) it.copy(silent = true) else Rules.moved(it) })
+            }
+        } else if (message != null) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    /** Aynı not için aynı öneri iki kez geçildiyse bir daha çıkmaz. Notun kendisi değil, özeti saklanır. */
+    private fun passed(what: Suggestion, raw: String) = suggestions().getInt("$what ${fold(raw.trim()).hashCode()}", 0)
+
+    private fun pass(what: Suggestion, raw: String, times: Int) = suggestions().run {
+        val edit = edit()
+        if (all.size > 500) edit.clear()
+        edit.putInt("$what ${fold(raw.trim()).hashCode()}", times).apply()
+    }
+
+    private fun suggestions() = getSharedPreferences("oneri", MODE_PRIVATE)
+
+    private fun fromInput(): Entry = read().first()
+
+    private fun accept(what: Suggestion) {
+        when (what) {
+            Suggestion.SILENT -> silentChoice = true
+            Suggestion.IDEA -> kindChoice = Kind.IDEA
+            Suggestion.TODO -> kindChoice = Kind.TODO
         }
+        refreshPreview()
     }
 
     private fun toggle(note: Note) {
@@ -527,8 +598,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun offerUndo(message: String, action: () -> Unit) {
+    private fun offerUndo(message: String, button: String = "Geri al", action: () -> Unit) {
         undoText.text = message
+        undoButton.text = button
         undoAction = {
             handler.removeCallbacks(hideUndo)
             hideUndo.run()
@@ -639,10 +711,30 @@ class MainActivity : Activity() {
         }
         showChoices(entry)
         alarmSwitch.show(alarmFound)
-        silentSwitch.show(alarmFound && !withoutAlarm)
+        // Yazarken düğme yanıp sönmesin: öneri kalkınca hemen gider, yenisi kısa bir duraklamada gelir.
+        handler.removeCallbacks(offerSuggestion)
+        if (suggested != offered) {
+            if (offered != null) offered = null
+            if (suggested != null) handler.postDelayed(offerSuggestion, 400)
+        }
+        ideaChip.text = if (entry.kind == Kind.IDEA) "Yapılacak yap" else "Fikir"
+        paintSuggestion()
         silentSwitch.text = if (silentNow) "Sesli" else "Sessiz"
         alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
         showParts()
+    }
+
+    /** Önerilen düğme öne çıkar; aynı işi yapan sade düğme o sırada gizlenir. */
+    private fun paintSuggestion() {
+        val now = offered
+        suggestRow.show(now != null && input.text.isNotBlank())
+        if (now != null) suggestChip.text = when (now) {
+            Suggestion.SILENT -> "Sessiz olsun mu?"
+            Suggestion.IDEA -> "Fikir mi?"
+            Suggestion.TODO -> "Yapılacak yap"
+        }
+        silentSwitch.show(alarmFound && !withoutAlarm && now != Suggestion.SILENT)
+        ideaChip.show(input.text.isNotBlank() && !(alarmFound && !withoutAlarm) && now != Suggestion.IDEA && now != Suggestion.TODO)
     }
 
     /** Saat belli değilse önerilen saatler, şehir gerekiyorsa seçme düğmesi. */

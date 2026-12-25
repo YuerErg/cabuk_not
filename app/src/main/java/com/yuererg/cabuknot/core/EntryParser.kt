@@ -23,6 +23,8 @@ data class Entry(
     val needsPlace: Boolean = false,
     /** "sessiz hatırlat": yalnızca bildirim gelir. */
     val silent: Boolean = false,
+    /** Nasıl hatırlatılacağı cümlede yazıyor; artık sorulmaz. */
+    val wantsAlarm: Boolean = false,
 )
 
 /**
@@ -62,10 +64,12 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         val text = Normalizer.normalize(raw, Normalizer.Form.NFC).trim()
         val f = fold(text)
         if (IDEA.containsMatchIn(f) || NOTE.containsMatchIn(f)) return parseAll(raw, nowMs, nested = false)
-        val rest = Silent.without(text) ?: return spanned(text, nowMs)
-        return spanned(rest, nowMs).map { e ->
-            if (e.kind == Kind.ALARM) e.copy(silent = true)
-            else e.copy(kind = Kind.TODO, text = text, hint = e.hint ?: NEED_CLOCK)
+        val asked = Manner.find(text) ?: return spanned(text, nowMs)
+        return spanned(asked.rest, nowMs).map { e ->
+            // Sözün yerine konan "uyandır" notta tek başına kalmasın: "alarmla uyandır işe geç kalmayayım"
+            val note = if ("uyandır" in asked.rest && fold("uyandır") !in f.replace("uyandir", "")) e.text.replaceFirst("uyandır", "").replace(SPACES, " ").trim().ifEmpty { e.text } else e.text
+            if (e.kind == Kind.ALARM) e.copy(silent = asked.silent, text = REMIND_END.replace(note, "").ifEmpty { note }, wantsAlarm = true)
+            else e.copy(kind = Kind.TODO, text = text, hint = e.hint ?: NEED_CLOCK, silent = false, wantsAlarm = true)
         }
     }
 
@@ -76,7 +80,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         val span = Span.find(fold(text), today) ?: return plain()
         val rest = span.without(text)
         fun repeats(s: String) = parseAll(s, nowMs, nested = false).takeIf { all -> all.all { it.kind == Kind.ALARM && it.repeat != null } }
-        val entries = repeats(rest) ?: (if (span.daily) repeats("her gün $rest") else null) ?: return plain()
+        val entries = repeats(rest) ?: (if (span.daily) fromThatDay(rest, nowMs) ?: repeats("her gün $rest") else null) ?: return plain()
         return entries.map { e ->
             val first = java.time.Instant.ofEpochMilli(e.alarmAt).atZone(zone).toLocalDate()
             val end = span.end(first)
@@ -85,15 +89,24 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         }
     }
 
+    /** "yarın akşam 8'de on gün boyunca": günü yazılmışsa her gün, o günden başlar. */
+    private fun fromThatDay(rest: String, nowMs: Long): List<Entry>? {
+        if (!DAY_BETWEEN.containsMatchIn(fold(rest))) return null
+        val all = parseAll(rest, nowMs, nested = false)
+        return if (all.all { it.kind == Kind.ALARM && it.repeat == null }) all.map { it.copy(repeat = Repeat(days = Repeat.EVERY_DAY)) } else null
+    }
+
     private fun parseAll(raw: String, nowMs: Long, nested: Boolean): List<Entry> {
         val text = Normalizer.normalize(raw, Normalizer.Form.NFC).trim()
         val spoken = spoken(fold(text))
         val f = spoken.s
         IDEA.find(f)?.let { m -> return listOf(Entry(Kind.IDEA, text.substring(spoken.original(m.range).last + 1).trim().ifEmpty { text })) }
         NOTE.find(f)?.let { m -> return listOf(Entry(Kind.TODO, text.substring(spoken.original(m.range).last + 1).trim().ifEmpty { text })) }
+        if (!nested && Ideas.invention(f)) return listOf(Entry(Kind.IDEA, text))
         val now = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(nowMs), zone)
         if (!ANY_CLOCK.containsMatchIn(f)) {
-            val found = moments().find(f)
+            // "maaş yatınca bot al": yatan kullanıcı değil. "öğle uykusundan kalkınca" sabah değil.
+            val found = moments().find(f)?.takeUnless { it !is Found.Sun && (Usual.owned(f.substring(0, it.range.last + 1)) || NAP.containsMatchIn(f)) }
             if (found != null && Context.describes(f, found.range)) return listOf(Entry(if (soundsLikeIdea(f)) Kind.IDEA else Kind.TODO, text))
             // "8 saatte bir tok karnına", "sabah aç karnına": vakit zaten belliyse söz nota kalır.
             val settled = found != null && (INTERVAL.containsMatchIn(Rewriter(now, text).rewrite(spoken).s) || ((found is Found.Ask || f.substring(found.range).endsWith("karnina")) && plainRead(text, spoken, now).kind == Kind.ALARM))
@@ -138,10 +151,10 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         // "bulaşık yıkarken müzik aç": saati bilinmeyen anda susulmaz, sorulur; seçilince Günüm'e eklenebilir.
         if (entry.kind == Kind.TODO && (entry.hint == null || entry.hint == NEED_CLOCK) && !ANY_CLOCK.containsMatchIn(f) && !soundsLikeIdea(f)) Context.event(f)?.let { event ->
             val said = text.substring(spoken.original(event))
-            val soon = listOf(30L, 60L, 120L).map { now.plusMinutes(it) }.map { (it.hour * 60 + (it.minute + 4) / 5 * 5) % 1440 }
+            val soon = Usual.times(f.substring(event)) ?: listOf(30L, 60L, 120L).map { now.plusMinutes(it) }.map { (it.hour * 60 + (it.minute + 4) / 5 * 5) % 1440 }
             return listOf(Entry(Kind.TODO, text, hint = "“$said” saat kaçta? Seç ya da yaz", options = soon, momentName = said))
         }
-        return listOf(if ((entry.kind == Kind.TODO || entry.hint?.startsWith("Saat yazmadın") == true) && soundsLikeIdea(f)) Entry(Kind.IDEA, text) else entry)
+        return listOf(if ((entry.kind == Kind.TODO || (entry.hint?.startsWith("Saat yazmadın") == true && !Ideas.planned(f))) && soundsLikeIdea(f)) Entry(Kind.IDEA, text) else entry)
     }
 
     /**
@@ -232,6 +245,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         }
         .replace(HOUR_FOR) { m -> "saat " + m.groupValues[1] }
         .replace(ONCE_A_YEAR) { "her yil" }
+        .replace(NOT_THAT_DAY) { "" }
         .replace(MOMENT_UNTIL) { m ->
             // "iftara kadar sofrayı kur": iftardan önce.
             val said = m.groupValues[1]
@@ -877,6 +891,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     }
 
     companion object {
+        private val REMIND_END = Regex("\\s+hat[ıi]rlat\\s*$", RegexOption.IGNORE_CASE)
         private val START_DAY = Regex("(\\d{2})\\.(\\d{2})\\.(\\d{4})${Rewriter.START}\\s*")
         /** Ne kadar sık olduğu belli, saati belli değil. */
         private val HOW_OFTEN = Regex(
@@ -924,6 +939,8 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val LEFT_TO = Regex("(?<=[a-z]\\s)kalaya$R")
         private val HOUR_FOR = Regex("$L(?:saat\\s+)?(\\d{1,2}(?:[.:]\\d{2})?)(?:\\s?'?(?:y?[ae])|\\s+icin)$SET_ALARM")
         private val FOR_ALARM = Regex("$L((?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma|gun)\\s+)?[a-z]+)(\\s+(?:icin|(?:saati|vakti|zamani)(?:ne|\\s+icin)?))?$SET_ALARM")
+        /** "bu cuma değil haftaya cuma": söylenip geri alınan gün. */
+        private val NOT_THAT_DAY = Regex("$L(?:(?:bu|haftaya)\\s+)?(?:bugun|yarin|$DAYS)(?:\\s+(?:sabah|aksam|gece|ogle|oglen))?\\s+degil\\s+(?=(?:(?:bu|haftaya|gelecek|onumuzdeki)\\s+)?(?:bugun|yarin|obur|haftaya|$DAYS))")
         private val ONCE_A_YEAR = Regex("${L}yilda\\s+(?:bir|1)(?:\\s+(?:kez|kere|defa))?(?=\\s+\\d{1,2}\\s+[a-z]{4,})")
         private val MOMENT_UNTIL = Regex("$L(?<![dt][ae]n\\s)((?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma)\\s+)?[a-z]+)\\s+kadar$R(?!.*$L(?:uyu|calis|bekle|dinlen|otur|kal|yat|dur|sur|acik|kapali|devam|oruc))")
         /** "beni 8'e kaldır" */
@@ -932,7 +949,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val CASE_TO = setOf("a", "e", "ya", "ye", "na", "ne")
 
         private val SPACES = Regex("\\s+")
-        private val IDEA = Regex("^fikir(?!\\s+(?:alisveris|ayrilig|ayrilik|birlig|al$R|almak|sor$R|danis|sahib))(?:\\s*[\\-:!]\\s*|\\s+|$)")
+        private val IDEA = Regex("^fikir(?!\\s+(?:alisveris|ayrilig|ayrilik|birlig|belirt|al$R|almak|sor$R|danis|sahib))(?:\\s*[\\-:!]\\s*|\\s+|$)")
         /** "olur", "artar", "kazanırız", "biter", "kaybetmeyiz", "şaşırmam" */
         private const val RESULT = "[a-z]*(?:[aeiu]r|[aeiu]r[iu]m|[aeiu]r[iu]z|[aeiu]rlar|[aeiu]rler|maz|mez|mam|mem|m[ae]y[iu]z)"
         private const val WISH = "(?!(?:sarimsak|imsak|yuksek|tirsak|aksam|dirsek)$R)(?:[a-z]{2,}(?:sak|sek|sam|sem)|[a-z]*olsa(?:lar)?)$R"
@@ -956,7 +973,8 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         /** "en geç 17.00'de", "en geç yarın 17.00'ye kadar" */
         private val LATEST = Regex("${L}en\\s+gec\\s+(?:\\S+\\s+){0,3}$")
         private val RANGE_FROM = Regex("(?:\\d|$L(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|bucuk))'?\\s?[dt][ae]n\\s+(?:\\S+\\s+){0,3}?kadar$R")
-        private val LASTS = Regex("$L(?:uyu|uyan|calis|bekle|dinlen|otur|kal|yat|dur|sur|acik|kapali|devam|oruc|ac\\s+kal|tut|nobet|izle|izin|mesai|ders|kurs)[a-z]*")
+        private val NAP = Regex("$L(?:ogle|ikindi|ogleden\\s+sonra)\\s+uyku[a-z]*\\s+(?:uyan|kalk)")
+        private val LASTS = Regex("$L(?:uyu|calis(?!tir)|bekle|dinlen|otur|kal(?!dir|em)|yat(?!ir)|dur(?!dur)|sur(?!ucu)|acik|kapali|devam|oruc|ac\\s+kal|tut|nobet|izle|izin|mesai|ders|kurs)[a-z]*")
         private val SOON = Regex("$L(?:(?:cok\\s+)?az\\s+sonra|birazdan|biraz\\s+sonra|az[i]?cik\\s+sonra|birkac\\s+dakika(?:ya|\\s+sonra)|(?:kisa|az)\\s+bir\\s+(?:sure|zaman)\\s+sonra)$R")
 
         private val ALARM_COMMAND = Regex("$L(?:icin\\s+|diye\\s+)?(?:bir?\\s+)?(?:alarm|alrm|alram|hatirlatici)\\s+(?:kur|kurar\\s+misin|kursana|koy|ekle|ayarla)$R[.!?]*")
@@ -1034,7 +1052,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val ANY_CLOCK = Regex("\\d{1,2}[.:]\\d{2}|\\d'?\\s?(?:de|da|te|ta|ye|ya|e|a)$R|saat\\s+\\d|\\d\\s+bucuk(?!\\s+saat)")
         /** Gün bölümüyle kurulan adlar: "gece lambası", "akşam haberleri", "sabah programı" */
         private val PART_THING = Regex(
-            "\\s+(?:(?!(?:lamba|kahve|mama|corba|canta)y[iu]$R)(?:gazete|lamba|krem|cay|kahve|elbise|haber|uyku|plag|sefa|aras|spor|tarife|okul|vardiya|otobus|bulten|pazar|nobet|surub|grub|" +
+            "\\s+(?:(?!(?:lamba|kahve|mama|corba|canta)y[iu]$R)(?:alarm|gazete|lamba|krem|cay|kahve|elbise|haber|uyku|plag|sefa|aras|spor|tarife|okul|vardiya|otobus|bulten|pazar|nobet|surub|grub|" +
                 "gunes|bekci|program|namaz|bez|yuruyus|maske|serinlig|corba|yildiz|tatil|tren|atel|seans|kulub|lise|mod|kusag|surus|sofra|yaris|servis|ucus|simid|kelebeg|" +
                 "rutin|serum|esinti|donerci|ortu|atistirmalig|menu|sut|yayin|harita|ceket|canta|isig|okuma|mesai|ezan|gomleg|moda|hava|kosu)[a-z]*?[iu](?:n[a-z]*)?$R|" +
                 "gorus|hanim|bey[ea]?$R|ile$R|vakti\\s+roman|tarifeli|kahvalti[ls]|gunduz|\\d|#+\\s+beri|okulu$R)"

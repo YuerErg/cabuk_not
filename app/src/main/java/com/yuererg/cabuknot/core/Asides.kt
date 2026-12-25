@@ -6,39 +6,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 
-/** "sessiz hatırlat", "bildirimle hatırlat": alarm çalmasın, yalnızca bildirim gelsin. */
-internal object Silent {
-    /** @return Sözün çıkarıldığı cümle; öyle bir söz yoksa null. */
-    fun without(text: String): String? {
-        val f = fold(text)
-        val m = ASKED.find(f)
-        if (m != null) return tidy(text.replaceRange(m.range, "hatırlat"))
-        return ALONE.find(f)?.let { tidy(text.removeRange(it.range)) }
-    }
-
-    private fun tidy(s: String) = s.replace(Regex("\\s+"), " ").trim(' ', ',', ';', '-')
-
-    private const val L = "(?<![a-z0-9])"
-    private const val R = "(?![a-z0-9])"
-    private const val REMIND = "hatirlat(?:ma(?:yla)?|ici)?(?:\\s+(?:kur|koy|ekle|ayarla|olsun|yap|gonder))?"
-    private const val SEND = "(?:gonder|at|yolla|ver|gelsin|olsun|goster|cikar|kur|koy|ekle|ayarla)"
-    private val ASKED = Regex(
-        "$L(?:sessiz(?:ce)?(?:\\s+(?:bir|sekilde|modda|olarak))?\\s+$REMIND|" +
-            "hatirlat(?:ma)?\\s+sessiz(?:ce|\\s+olsun)?|" +
-            "(?:ses|zil)\\s+(?:cikarmadan|calmadan)\\s+$REMIND|" +
-            "sessiz(?:\\s+bir)?\\s+(?:alarm|bildirim|uyari)(?:\\s+(?:$SEND|olarak|ile))?(?:\\s+$REMIND)?|" +
-            "(?:(?:sadece|yalnizca|sirf|tek)\\s+)?bildirim(?:le|\\s+ile|\\s+olarak|\\s+seklinde)(?!\\s+ilgili)(?:\\s+(?:$REMIND|haber\\s+ver|uyar|gelsin))?|" +
-            "(?:sadece|yalnizca|sirf)\\s+bildirim(?:\\s+$SEND)?(?:\\s+yeter(?:li)?)?|" +
-            "bana\\s+bildirim\\s+$SEND|bildirim\\s+(?:gelsin|yeter(?:li)?)|" +
-            "alarm\\s+calmasin(?:\\s+(?:sadece\\s+|yalnizca\\s+)?bildirim(?:\\s+gelsin)?)?)$R"
-    )
-    /** Tek başına "sessiz": yalnızca başta zamandan önce ya da en sonda. "telefon sessiz" ayrı bir iştir. */
-    private val ALONE = Regex(
-        "^sessiz(?=\\s+(?:\\d|saat\\s|yarin|bugun|her\\s|sabah|ogle|aksam|gece\\s))|" +
-            "(?<!telefon)(?<!telefonu)(?<!telefonlar)(?<!ortam)(?<!cok)(?<!oda)(?<!mod)(?<!modu)[\\s,]+sessiz(?:\\s+(?:olsun|kalsin))?\\s*[.!]*$"
-    )
-}
-
 /** "10 gün boyunca", "5 ocağa kadar her gün": tekrarın ne zaman biteceği. */
 internal class Span private constructor(private val range: IntRange, private val last: LocalDate?, private val count: Int, private val unit: String) {
     fun without(text: String) = text.removeRange(range).replace(Regex("\\s+"), " ").trim(' ', ',', ';', '-')

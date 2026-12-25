@@ -51,7 +51,9 @@ internal object Context {
             val tail = WORD.findAll(verb.value).count()
             val keep = if (words.size - tail > 3) tail + 1 else words.size
             if (keep <= 0) return null
-            return words[words.size - keep].range.first..m.range.last
+            val said = words[words.size - keep].range.first..m.range.last
+            // "maaş yatınca bot al": ne zaman olacağını kullanıcı da bilmiyor.
+            return if (Usual.outside(f.substring(said)) || Usual.outside(f.substring(0, m.range.last + 1))) null else said
         }
         return null
     }

@@ -8,8 +8,27 @@ internal object Ideas {
     fun like(f: String): Boolean {
         if (NEVER.containsMatchIn(f)) return false
         if (SURE.any { it.containsMatchIn(f) }) return true
-        return !TASK_END.containsMatchIn(f) && LIKELY.any { it.containsMatchIn(f) }
+        return !task(f) && (LIKELY.any { it.containsMatchIn(f) } || MARKED.any { it.containsMatchIn(f) } || TOLD.any { it.containsMatchIn(f) } || thing(f))
     }
+
+    /** Kuruluşu fikre benziyor ama kesin değil; "Yapılacak yap" önerilir. */
+    fun unsure(f: String) = SURE.none { it.containsMatchIn(f) } && MARKED.none { it.containsMatchIn(f) } && TOLD.none { it.containsMatchIn(f) } && !thing(f)
+
+    /** Sonunda buyruk, söz verme ya da eksik bildirme var: yapılacak bir iş. */
+    fun task(f: String) = TASK_END.containsMatchIn(f) || PROMISE.containsMatchIn(f) || ORDER.containsMatchIn(f)
+
+    /**
+     * İçinde saat geçse de bir ürünü anlatan söz: "her akşam 20.00de ekranı siyah beyaza çeviren uyku eklentisi".
+     * Belli bir güne yazılmış ise ("yarın", "cuma 15.00") plan sayılır.
+     */
+    fun invention(f: String): Boolean {
+        if (ONE_DAY.containsMatchIn(f) || task(f) || PLANS.containsMatchIn(f)) return false
+        val does = DOES.findAll(f).lastOrNull()
+        // Ürünü niteleyen söz sona yakın olur; "yemekten sonra verelim 28 tabletlik kutu" bir ürün anlatmaz.
+        return (does != null && WORDS.findAll(f.substring(does.range.last + 1)).count() <= 6 && PRODUCT.containsMatchIn(f)) || NAMED.containsMatchIn(f)
+    }
+
+    private fun thing(f: String) = WORDS.findAll(f).count() >= 4 && DOES.containsMatchIn(f) && PRODUCT.containsMatchIn(f)
 
     private const val L = "(?<![a-z0-9])"
     private const val R = "(?![a-z0-9])"
@@ -21,8 +40,6 @@ internal object Ideas {
         Regex("^(?:[a-z]+\\s+){0,2}(?:fikri|fikir|konusu|konsepti|sozu|yazisi)\\s*:"),
         Regex("^(?:icat|bulus|hayalim|hayal|oneri|proje|senaryo|aklima\\s+geldi|aklimda|soyle\\s+bir\\s+sey(?:\\s+dusundum)?)\\s*:"),
         Regex("$L(?:iyi|guzel|fena|harika|super|mantikli|dahiyane|muhtesem|hos|parlak)\\s+(?:bir\\s+)?fikir(?:\\s+(?:degil|olur|olabilir|bence|aslinda|gibi|sanki))*$END"),
-        // "iyi fikir balkona masa koymak"
-        Regex("^(?:cok\\s+)?(?:iyi|guzel|fena|harika|super|mantikli|dahiyane|muhtesem|hos|parlak)\\s+(?:bir\\s+)?fikir(?!\\s+(?:al|bul|ver|sor|iste|sun)[a-z]*$R)[\\s,:-]+\\S+"),
         Regex("$L(?:fikri|tasarimi|projesi)\\s+(?:cok\\s+)?(?:guzel|iyi|harika|mantikli|hos|super)(?:\\s+(?:aslinda|bence|olur))*$END"),
         Regex("$L(?:soyle\\s+)?bir\\s+(?:fikrim\\s+var|fikir\\s+geldi)$R|^(?:guzel\\s+|iyi\\s+)?fikrim\\s+var$R|aklima\\s+(?:soyle\\s+)?(?:bir\\s+)?(?:fikir|sey)\\s+geldi$R"),
         // "neden kimse ... yapmıyor", "niye hala ... yok"
@@ -49,7 +66,7 @@ internal object Ideas {
         Regex("^(?:\\S+\\s+){2,}[a-z]+(?:[iu]l|[iu]n|[ae]n)[ae]bilir(?:\\s+(?:bence|aslinda|belki))?$END"),
         Regex("^(?:\\S+\\s+){3,}(?:yapip|satip|cizip|dikip)\\s+satilabilir$END"),
         // "... olmalı": başkası için dilek
-        Regex("^(?:\\S+\\s+){3,}olmali$END"),
+        Regex("^(?:[^\\s0-9]+\\s+){3,}olmali$END"),
         // "... kurulsa", "... birleştirilse"
         Regex("^(?:\\S+\\s+){3,}[a-z]{2,}(?:[iu]ls[ae]|[iu]ns[ae]|olsa|acilsa)$END"),
         // "... projesi", "... kutu oyunu", "... abonelik modeli": eylemsiz, uzun bir ad
@@ -58,6 +75,47 @@ internal object Ideas {
         // "mutfağa baharat rafı fikri"
         Regex("^(?:\\S+\\s+){2,}fikri$END"),
     )
+
+    private const val PRAISE = "(?:iyi|guzel|fena|harika|super|mantikli|dahiyane|muhtesem|hos|parlak|sahane|muthis|ilginc|cilgin|garip|akillica|akilli|orijinal|orjinal|yaratici|pratik|tatli|acayip|efsane|degisik|yepyeni|yeni|basit|kafa\\s+acici|enteresan)"
+    /** Söylenen şeyin fikir olduğunu anlatan söz: başta ya da sonda, eksiz. */
+    private val MARKED = listOf(
+        Regex("$L$PRAISE\\s+(?:bir\\s+|bi\\s+)?(?:fikir|flkir|icat|bulus|konsept|oneri|proje|tasarim|plan)(?:\\s+(?:geldi|cikti|bence|aslinda|degil|olabilir|olurdu))*(?:$END|\\s+(?!\\S*(?:d[iu]g[iu][nm]|en|an)$R)(?!(?:al|bul|ver|sor|iste|sun)[a-z]*$R)\\S+\\s+\\S+)"),
+        Regex("^(?:\\S+\\s+){0,3}(?:fikri|fikrim|flkir|fikir)(?:\\s+var)?\\s+(?!(?:al|bul|ver|sor|iste|sun|dusun)[a-z]*$R)(?:\\S+\\s+)+\\S+"), Regex("$L(?:bir|bi|deli\\s+bir)\\s+fikrim\\s+var$END|$L(?:fikri|hayali|icadi|bulusu|taslagi|konsepti|girisimi?|modeli|projesi|tasarimi)$END"),
+        Regex("$L(?:aklima|kafama)\\s+(?:gel(?:di|id)|dustu|takildi|takilan|esti|yatti)$R|$L(?:aklimda|kafamda)\\s+(?:\\S+\\s+){0,4}var$R|^(?:\\S+\\s+){1,3}var\\s+(?:aklimda|kafamda)$R"),
+        Regex("^(?:\\S+\\s+){0,2}(?:dusundum\\s+(?:de|tasindim)|kafa\\s+yor(?:dum|unca)|ilham(?:\\s+perisi)?\\s+geldi|simsek\\s+cakti|beyin\\s+firtinasi)$R|^kafamda\\s+simsek"),
+        Regex("$L(?:kulaga\\s+(?:cok\\s+)?hos\\s+geliyor|hayal\\s+kuruyorum)$R"),
+        // "proje olarak ...", "yeni konsept ...", "hayalim var ..."; "proje toplantısı" bir addır
+        Regex("^(?:\\S+\\s+){0,3}(?:oneri(?:si|m)?|bulus|icat|konsept(?:i)?|tasari|tasarim(?:i)?|girisim(?:i)?|startup|prototip|senaryo(?:su)?|taslak|taslagi|hayal(?:im|i)?|proje(?:si|m)?|plan(?:i|im)?|vizyon|tema(?:si)?|modeli?)" +
+            "(?:\\s+(?:olarak|gibi|soyle|var|halinde|sayilir|yapsak|fikri|denemesi))?\\s+(?!\\S*[a-z](?:s[iu]|[^aeiu][iu]|[iu]n[iu]?|l[ae]r[iu]?)$R)\\S+(?:\\s+\\S+)+"),
+    )
+    /** Fikrin kendisini değil, uyandırdığı duyguyu ya da benzediği şeyi söyleyen kuruluşlar. */
+    private val TOLD = listOf(
+        Regex("^(?:dusunsene|farz\\s+et|varsayalim|diyelim\\s+ki|hayal\\s+et|soyle\\s+bir\\s+dunya|bi(?:r)?\\s+de\\s+su\\s+var|insan\\s+istiyor|kafaya\\s+bak|bak\\s+soyle|ya\\s+butun|yok\\s+mu\\s+soyle|neden\\s+olmasin|niye\\s+hala|denemeye\\s+deger|fena\\s+gitmez|is\\s+gorur|tutar\\s+bu|uyumlu\\s+gider|super\\s+uyar|mesela|yakisir\\s+aslinda)$R(?:\\s+\\S+){2,}"),
+        Regex("^(?:\\S+\\s+){0,4}(?:olurdu|dururdu|giderdi|kapisir|bayilir|delirecek|rahatlatir|kurtarir|durur|nimet)\\s+(?:\\S+\\s+)+\\S+"),
+        Regex("^(?:tutar|satar|denenebilir|mumkun|ise\\s+yarar|olur)\\s+m[iu](?:\\s+(?:acaba|dersin))?\\s+(?:\\S+\\s+)+\\S+"),
+        Regex("$L(?:gibi\\s+(?:ama|calisan|katlanan|takilan)|tarzi|benzeri|misali|usulu|mantiginda)\\s+(?:\\S+\\s+)*\\S+|${L}karisimi\\s+[a-z]+$END"),
+        Regex("^(?:iki\\s+is\\s+bir\\s+arada\\s+|bi\\s+tasla\\s+iki\\s+kus\\s+)?hem\\s+(?:\\S+\\s+)+hem\\s+(?:\\S+\\s+)*\\S+$"),
+        Regex("^bir\\s+(?:video|fotograf|radyo|sergi|cocuk\\s+kitabi|cizgi|tiyatro|belgesel|youtube|bulten|harita|sozluk|kutu\\s+oyunu|mobil|kart\\s+oyunu|bulmaca|yarisma|kulup|dernek|festival|pazaryeri|kafe|lokanta|otel|kutuphane|okul\\s+bahcesi|durak|park|sinema|muze|uygulama|oyun|site|dukkan|film|dizi|podcast|cihaz|robot|restoran)(?:\\s+\\S+){3,}"),
+        Regex("^(?:\\S+\\s+){3,}(?!(?:[a-z]*(?:iksa|uksa|yorsa|irsa|arsa|ersa|ursa|irse|erse|urse|yorse|mazsa|mezse|disa|dise|tise|duysa|acaksa|ecekse)|masa|kasa|kilise|hisse|kese|borsa|elbise|lise|pense|kose|arsa|poligonsa|fise|bahse|kursa|derse|nese|adrese|okursa|olursa|varsa|yoksa|lazimsa)$R)[a-z]{2,}(?:[aeiu]?[^aeiu]|[iu]l)s[ae]$END"),
+        Regex("^(?:\\S+\\s+){4,}olabilir$END"), Regex("^ya\\s+(?:\\S+\\s+){3,}\\S+s[ae]$END"),
+    )
+    private val PLANS = Regex("$L[a-z]+(?:alim|elim)$R|$L(?:ilac|hap|tablet|surup|randevu|toplanti)")
+    private val WORDS = Regex("[a-z0-9']+")
+    private val DOES = Regex("$L(?!(?:insan|zaman|plan|ekran|divan|roman|liman|duman|cuzdan|patlican|sogan|ayran|fincan|merdiven|desen|neden|hemen|eldiven|tavan|ilan|kazan|yorgan|dukkan|sultan|kaptan|lutfen|aynen|bazen|aniden|birden)$R)(?:[a-z]{2,}(?:[aeiu]y|[bcfghjklnprsvyz])[ae]n|(?:ac|as|ic|cal|gid|ed|tut|bit|yat|kat|sat|at|anlat|uzat|kapat|ogret|tuket|ilet|yonet|unut|isit|kurut|dagit|titret|sogut|uret|parlat|temizlet|hatirlat|azalt|yansit|kisalt)[ae]n)$R")
+    /** Tasarlanabilecek şeyler; çarşıdan alınan ya da gidilen yer değil. */
+    private val PRODUCT = Regex(
+        "(?:uygulama|site|eklenti|ekran|sensor|robot|cihaz|otomat|platform|bot|arac|aparat|sistem|servis|abonelik|atolye|topluluk|kulup|dernek|girisim|sosyal\\s+ag|oyun|kart|takvim|harita|saat|calar\\s+saat|cerceve|defter|bardak|minder|minderi|ayna|lamba|perde|semsiye|" +
+            "sapka|bileklik|kilif|kapak|kapag|kutu|raf|dolap|masa|koltuk|sandalye|kasik|bicak|termos|suzgec|saksi|canta|cuzdan|ayakkabi|klavye|kulaklik|fare|modem|yastik|yorgan|paspas|kapi|zil|gozluk|kamera|priz|sarj\\s+aleti|matara|askilik|aski|kumanda|supurge|ocak|firin|" +
+            "makine|motor|panel|pano|tabela|tahta|kalem|cetvel|anahtarlik|kumbara|difuzor|sahne|kabin|minibus|kamyon|otobus|vagon|kiyafet|yelek|eldiven|havlu|terlik|mod|dukkan|lokanta|firma|mekan|kafe|kitapci|belgesel|film|animasyon|podcast|roman|gosterge|halka|cubug|ayrac|toka|" +
+            "kopru|kaldirim|durak|bank|park|bahce|siper|gomlek|aski|kose|tarti|pusula|alarm)(?:[iu]|s[iu]|l[ae]r[iu]?|[iu]m)?(?:\\s+(?:yapsak|yapilabilir|olabilir|olsa|yapsam|tasarlasak))?$END"
+    )
+    private val NAMED = Regex("$L(?:fikri|projesi|konsepti|icadi|bulusu|tasarimi|taslagi|hayali|modeli)$END")
+    private val ONE_DAY = Regex("$L(?:yarin|bugun|haftaya|obur\\s+gun|(?<!her\\s)(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)(?!\\s+(?:sabahlari|aksamlari|geceleri))|bu\\s+(?:sabah|aksam|gece|hafta)|\\d+\\s*(?:dk|dakika|saat)\\s+sonra(?!\\s+[a-z]+(?:yan|yen|an|en))|\\d{1,2}\\s+(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik))$R")
+    /** "kaynakları doğrula", "antifriz eklet": sözlükte olmayan buyruklar */
+    private val ORDER = Regex("$L[a-z]{2,}(?:[iu]|l[ae]r[iu])\\s+(?!(?:halka|kase|sise|kumbara|lale|kale|valf)$R)[a-z]{3,}(?:la|le|lat|let|tir|dir|tur|dur|ttir)$END|$L(?:eklet|dogrula|baktir|yaptir|diktir|kontrol\\s+et)$END")
+    /** Günü belli: öneri gibi söylense de plandır. */
+    fun planned(f: String) = ONE_DAY.containsMatchIn(f)
+    private val PROMISE = Regex("$L[a-z]+(?:[ae]ca[gk][iu][mz]|[ae]ce[gk][iu][mz]|m[ae]d[iu]m|m[iu]s[iu]m|mus[u]m|y[ae]y[iu]m|[^aeiu][ae]y[iu]m|m[iu]y[iu]m)$END|$L(?:lazim|gerek|gerekiyor|unutma(?:yalim)?|sart)$R")
 
     /** Alışveriş, koşul, kendine verilen iş, belli bir gün. */
     private val NEVER = Regex(

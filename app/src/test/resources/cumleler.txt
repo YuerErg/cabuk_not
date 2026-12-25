@@ -271,7 +271,7 @@ kargoyu teslim al on biri beş geçe|ALARM|2026-12-25 11:05|-|kargoyu teslim al|
 19u çeyrek geçe maç başlıyor|ALARM|2026-12-25 19:15|-|maç başlıyor|KESIN
 öğlen 12yi 25 geçe kuryeyi ara|ALARM|2026-12-25 12:25|-|kuryeyi ara|KESIN
 8i yirmi geçe gibi evden çık|ALARM|2026-12-25 20:20|-|evden çık|KESIN
-3ü bi beş geçe beni çaldır|ALARM|2026-12-25 15:05|-|beni çaldır|KESIN
+3ü bi beş geçe beni çaldır|ALARM|2026-12-25 15:05|-|Hatırlatma|KESIN
 11'e çeyrek kala mola ver|ALARM|2026-12-25 10:45|-|mola ver|KESIN
 on bire on kala dosya yükle|ALARM|2026-12-25 10:50|-|dosya yükle|KESIN
 12ye beş kala yemekhaneye in|ALARM|2026-12-25 11:55|-|yemekhaneye in|KESIN
@@ -4281,7 +4281,7 @@ gecelri 23.00 alarm kontrolu|ALARM|2026-12-25 23:00|GUN:1,2,3,4,5,6,7|alarm kont
 yarin öglen 13.15 ustayla konus|ALARM|2026-12-26 13:15|-|ustayla konus|KESIN
 cmaa 11.30 proje sunumunu yap|ALARM|2026-12-25 11:30|-|cmaa proje sunumunu yap|KESIN
 sabahlariı 09.00 cicekleri kontrol et|ALARM|2026-12-26 09:00|GUN:1,2,3,4,5,6,7|cicekleri kontrol et|KESIN
-sbaah 06.45 alarm cal|ALARM|2026-12-26 06:45|-|alarm cal|KESIN
+sbaah 06.45 alarm cal|ALARM|2026-12-26 06:45|-|Hatırlatma|KESIN
 hafta ici yerine hfta ici 07.45 kahvalti hazirla|ALARM|2026-12-28 07:45|GUN:1,2,3,4,5|kahvalti hazirla|KESIN
 4saat sonra tamirciden arabayi al|ALARM|2026-12-25 14:00|-|tamirciden arabayi al|KESIN
 8 dakiak sonra kuryeye in|ALARM|2026-12-25 10:08|-|kuryeye in|KESIN
@@ -4686,7 +4686,7 @@ mesai günleri 08.15te evden çık|ALARM|2026-12-28 08:15|GUN:1,2,3,4,5|evden ç
 her çarşamba 18.30da müzik dersi|ALARM|2026-12-30 18:30|GUN:3|müzik dersi|KESIN
 2 saatte bir su iç|ALARM|2026-12-25 12:00|DK:120|su iç|KESIN
 pazartesiden başlayarak her gün 18.00de su değiştir|ALARM|2026-12-28 18:00|GUN:1,2,3,4,5,6,7|su değiştir|KESIN
-her sabah 07.00de alarm çalsın|ALARM|2026-12-26 07:00|GUN:1,2,3,4,5,6,7|alarm çalsın|KESIN
+her sabah 07.00de alarm çalsın|ALARM|2026-12-26 07:00|GUN:1,2,3,4,5,6,7|Hatırlatma|KESIN
 yarindan itibaren her gun 21.00de yuruyus|ALARM|2026-12-26 21:00|GUN:1,2,3,4,5,6,7|yuruyus|KESIN
 tatil günleri 10.30da uyan|ALARM|2026-12-26 10:30|GUN:6,7|uyan|KESIN
 her ayin on besinde 14.00te maas kontrolu|ALARM|2027-01-15 14:00|AY:15|maas kontrolu|KESIN

@@ -2,6 +2,8 @@ package com.yuererg.cabuknot
 
 import com.yuererg.cabuknot.core.EntryParser
 import com.yuererg.cabuknot.core.Kind
+import com.yuererg.cabuknot.core.Suggest
+import com.yuererg.cabuknot.core.Suggestion
 import com.yuererg.cabuknot.core.fold
 import java.time.Instant
 import java.time.LocalDate
@@ -323,6 +325,31 @@ class EntryParserTest {
                 fold(e.text),
             )
             assertEquals(sentence, listOf(kind, times, repeat, fold(note)), actual)
+        }
+    }
+
+    /** cümle|tür|zaman|tekrar|S ya da -|not|öneri */
+    @Test fun `sessiz istekler ve oneriler`() {
+        val now = LocalDateTime.parse("2026-12-25T10:00").atZone(zone).toInstant().toEpochMilli()
+        val minute = DateTimeFormatter.ofPattern("dd.MM HH.mm")
+        val lines = javaClass.getResourceAsStream("/oneriler.txt")!!.bufferedReader().readLines().filter { it.isNotBlank() }
+        assertTrue(lines.size > 2000)
+        for (line in lines) check {
+            val want = line.split("|")
+            val entries = parser.parseAll(want[0], now)
+            val e = entries.first()
+            val repeat = e.repeat?.run {
+                val days = (0..6).filter { days and (1 shl it) != 0 }.joinToString("") { "${it + 1}" }
+                val name = if (everyMin > 0) "D$everyMin" else if (monthDay > 0) "M$monthDay" else if (yearDay > 0) "YIL" else "H$days"
+                name + if (until > 0) ">" + LocalDate.ofEpochDay(until).format(DateTimeFormatter.ofPattern("dd.MM")) else ""
+            }
+            val actual = listOf(
+                when (e.kind) { Kind.ALARM -> "A"; Kind.TODO -> "Y"; Kind.IDEA -> "F" },
+                if (e.kind != Kind.ALARM) "-" else entries.joinToString(";") { LocalDateTime.ofInstant(Instant.ofEpochMilli(it.alarmAt), zone).format(minute) },
+                repeat ?: "-", if (e.silent) "S" else "-", e.text,
+                when (Suggest.of(want[0], e)) { Suggestion.SILENT -> "SESSIZ"; Suggestion.IDEA -> "FIKIR"; Suggestion.TODO -> "YAPILACAK"; null -> "-" },
+            )
+            assertEquals(want[0], want.drop(1), actual)
         }
     }
 
