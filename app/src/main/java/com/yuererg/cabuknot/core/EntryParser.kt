@@ -249,18 +249,22 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         /** Olmuş, iptal edilmiş ya da başkasının anlattığı bir şey mi? */
         fun told(fixed: Boolean, repeats: Boolean): Boolean {
             if (Rewriter.MOVED_MARK in f) return false
-            if (CANCELLED.containsMatchIn(f)) return true
             val after = f.substring((lastTime?.last ?: -1) + 1)
-            if (GIVEN_UP.containsMatchIn(if (after.isBlank()) f else after)) return true
-            if (SAID_BY.containsMatchIn(after) && !HEALTH.containsMatchIn(f)) return true
-            if (PLAN.containsMatchIn(f)) return false
+            if (QUESTION.containsMatchIn(f) || HOPE.containsMatchIn(f)) return true
+            // "sekreter yarın gel dedi" iş olabilir, "çıkacağını söyledi" haberdir.
+            if (NEWS.containsMatchIn(after)) return true
+            val task = TASK.containsMatchIn(LATE_REGRET.replace(after, ""))
+            if (CANCELLED.containsMatchIn(if (task) after else f)) return true
+            if (!task && GIVEN_UP.containsMatchIn(if (after.isBlank()) f else after)) return true
+            if (!task && SAID_BY.containsMatchIn(after) && !HEALTH.containsMatchIn(f)) return true
+            if (task || PLAN.containsMatchIn(f)) return false
             if (CANNOT.containsMatchIn(after)) return true
             if (HOURS_TOLD.containsMatchIn(f)) return true
             if (fixed) return false
             val rest = FILLER.replace(fold(remaining()), "")
             // "makineyi çalıştırdım 12.15te kapağını arala": saatten önceki fiil geçmişi, sonraki işi anlatır.
             val verbs = if (after.isBlank()) rest else FILLER.replace(after, "")
-            return HOURS.containsMatchIn(f) || TOLD_END.containsMatchIn(rest) || PAST_ME.containsMatchIn(verbs) ||
+            return HOURS.containsMatchIn(f) || TOLD_END.containsMatchIn(rest) || PAST_ME.containsMatchIn(verbs) || PAST_IT.containsMatchIn(verbs) ||
                 (repeats && HAPPENS.containsMatchIn(rest))
         }
 
@@ -504,6 +508,11 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         /** "akşam yemeği 8.30" akşamdır ama "akşam yemeği için 11.30da kasaba uğra" değildir. */
         fun partElsewhere(s: String, hour: Int): String {
             val m = PART.find(s) ?: return ""
+            // "öğleden sonra bakmaz yarın 9.00da ol": araya başka gün girdiyse o bölüm bu saatin değildir.
+            val clockAt = lastTime?.first ?: 0
+            val clockEnd = lastTime?.last ?: 0
+            if (clockEnd in 1 until m.range.first && DAY_BETWEEN.containsMatchIn(f.substring(clockEnd + 1, m.range.first))) return ""
+            if (clockAt > m.range.last && DAY_BETWEEN.containsMatchIn(f.substring(m.range.last + 1, clockAt))) return ""
             return if (PART_NOUN.matchesAt(s, m.range.last + 1) && (hour !in 5..10 || !MEAL.matchesAt(s, m.range.last + 1))) "" else m.groupValues[1]
         }
 
@@ -525,7 +534,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 val hour = hourText.toInt()
                 val minute = m.groupValues[3].toInt()
                 if (hour > 24 || minute > 59 || (hour == 24 && minute > 0)) continue
-                if (UNIT.matchesAt(s, m.range.last + 1) || NOT_TIME_BEFORE.containsMatchIn(s.substring(0, m.range.first))) continue
+                if ((m.groupValues[4].isEmpty() && UNIT.matchesAt(s, m.range.last + 1)) || NOT_TIME_BEFORE.containsMatchIn(s.substring(0, m.range.first))) continue
                 // "14.30-15.30" aralığında ilk saat alınır ama aralık notta kalır.
                 val range = RANGE_END.matchesAt(s, m.range.last + 1) || BETWEEN_NEXT.matchesAt(s, m.range.last + 1)
                 return found(s, m, hour % 24, minute, m.groupValues[1], spoken = false, literal = hourText.length > 1, keep = range)
@@ -812,8 +821,11 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
 
         /** "3 saatte bir ilaç gece de": yalnızca aralıklı tekrarın yanında aranır. */
         private val NIGHT_TOO = Regex(
-            "$L(?:ve\\s+)?(?:gece(?:leri|leyin)?\\s+(?:de|dahil|bile)(?:\\s+(?:cals[iu]n|calacak|devam))?|gece\\s+gunduz|gunduz\\s+gece|gece\\s+boyunca(?:\\s+da)?|gece\\s+atlama(?:dan)?|" +
-                "uyurken\\s+de|24\\s+saat(?:\\s+boyunca)?(?!\\s+(?:sonra|once|icinde)))$R"
+            "$L(?:(?:kesintisiz|butun|tum|gun\\s+boyu)\\s+)?(?:ve\\s+)?(?:" +
+                "gece(?:leri|leyin)?(?:\\s+(?:vakti|saatleri(?:nde)?|uykusunda))?\\s+(?:de|da|dahil|bile)(?:\\s+(?:alarm\\s+)?(?:cals[iu]n|cal|calacak|devam(?:\\s+etsin)?|otsun|uyandir))?|" +
+                "(?:gece\\s+gunduz|gunduz\\s+gece)(?:\\s+(?:demeden|araliksiz))?|gun\\s+boyu\\s+ve\\s+gece|gece\\s+boyunca(?:\\s+da)?|" +
+                "gece(?:yi)?\\s+(?:atlama(?:dan)?|demeden|durma(?:dan|sin)|kesintisiz|ara\\s+vermeden|aksatmadan|susmasin|sessize\\s+almadan|uyandir(?:arak)?)|" +
+                "sabaha\\s+kadar(?:\\s+da)?|uy(?:urken|kuda|ku\\s+saatinde)\\s+(?:de|da)|uyku\\s+saatleri\\s+dahil|24\\s+saat(?:\\s+boyunca)?(?!\\s+(?:sonra|once|icinde)))$R"
         )
 
         private val DAY_SET = Regex("${L}gunset(\\d{1,3})$R")
@@ -838,7 +850,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         /** İptal, vazgeçme, olumsuzluk. */
         private val CANCELLED = Regex(
             "$L(?:gerek\\s+(?:yok|kalmadi)|alarm\\s+kurma|iptal\\s+(?:edildi|edilmis|oldu|olmus|ettik|ettim|ettiler)|(?:toplanti|randevu|ders|kurs|bulusma|mac)[a-z]*\\s+iptal(?=\\s*$)|" +
-                "ertele(?:dik|diler|ndi|nmis|mis|misler)|kaldirdi(?:lar)?|kaldirildi|degilmis|diye\\s+(?:bir|yazmis)|sansliyiz|acaba|keske|" +
+                "ertele(?:dik|diler|ndi|nmis|mis|misler)|kaldirdi(?:lar)?|kaldirildi|vazgec(?:tik|tim|tiler)|rafa\\s+kalkti|durduruldu|aktarildi|haftaya\\s+birakildi|iptal\\s+etmis(?:ler)?|yatmis|[a-z]+s[iu]\\s+yok(?=\\s*$)|dersi\\s+yok(?=\\s*$)|degilmis|diye\\s+(?:bir\\s|yazmis)|sansliyiz|acaba|keske|" +
                 "emin\\s+degilim|kesin\\s+degil|mi\\s+yoksa|m[iu]s[iu]n\\s+diye\\s+sor[a-z]*|ertelenir|iptal\\s+olur|hava\\s+karariyor|(?!bulunmaktadir|gerekmektedir|beklenmektedir)[a-z]+(?:mektedir|maktadir))$R"
         )
         /**
@@ -849,12 +861,23 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             "$L(?:(?!unutma)[a-z]{2,}(?:mayaca[gk]|meyece[gk])[a-z]*|(?!unutmuyor)[a-z]{2,}m[iu]yor(?:um|uz|lar)?|" +
                 "dondurdum|biraktim|kestik|kestim)$R(?:\\s+[a-z]+)?\\s*$"
         )
+        private val DAY_BETWEEN = Regex("$L(?:bugun|yarin|$DAYS)$R")
         private val MEAL = Regex("\\s+(?:yeme[kg]|kahvalti)")
+        private val TASK = Regex("$L(?:[a-z]+(?:ma|me)liy[iu][mz]|(?:$TASK_VERBS)(?:y?[iu]n(?:[iu]z)?)?|[a-z]+(?:alim|elim|sana|sene|(?<!ma)(?<!me)y[ae]y[iu]m|(?<!may)acagim|(?<!mey)ecegim))$R")
+        /** "çöpü çıkar geçen hafta unuttum": pişmanlık, işin önüne geçmez. */
+        private val LATE_REGRET = Regex("$L(?:dun|gecen|bugun\\s+hic)$R.*$")
+        /** Cevap bekleyen soru: "müsait misin", "tren 16.20de mi kalkacak" */
+        private val QUESTION = Regex("(?:(?<!\\sv)(?<!\\sb)[aeiu]r|acak|ecek|[iu]yor|musait|yogun|\\d'?[dt][ae])\\s+m[iu](?!(?<=[aeiu]r\\sm[iu])s[iu]n)(?:y[iu][mz]|d[iu]r|s[iu]n(?:iz)?)?(?:\\s+[a-z]+(?:acak|ecek|[iu]yor|[iuae]r))?\\s*[?]*$")
+        /** "umarım 18.00de trafik açılır" */
+        private val HOPE = Regex("^(?:umarim|insallah)$R.*(?:[aeiu]r|maz|mez|biliriz|[aeiu]r[iu]z)\\s*$|$L(?:keske|acaba)$R")
+        private val NEWS = Regex("$L[a-z]+(?:d[iu]g|t[iu]g|acag|eceg)[iu]n[iu](?:\\s+[a-z]+){0,3}\\s+(?:soyledi|yazdi|bildirdi|anlatti|aktardi|soylemis|yazmis|dedi)(?:ler)?\\s*$")
+        /** "elektrik kesildi", "fatura ödendi", "seferi durduruldu" */
+        private val PAST_IT = Regex("$L(?!(?:kendi|efendi|hindi|simdi|ikindi|kedi|vadi|cadi|kadi)$R)(?:uyudu|erdi|bitti|surdu|cikti|yapti|gecti|dustu)$R|$L(?!(?:kendi|efendi|hindi|simdi|ikindi)$R)[a-z]{2,}(?:ildi|uldu|indi|undu|andi|endi|atildi|landi|lendi|landik|erdi|irdi|uyudu|bitti|surdu|cikti|yapti|gecti|patladi|dustu|basladi|erteledi|vazgectik|kalkti|kapatti)$R(?!\\s+m[iu]$R)")
         private val CANNOT = Regex("$L(?:[a-z]{2,}(?:eme|ama)(?:m|yiz|yacagim|yecegim)|hazir\\s+olmaz)$R")
         private val SAID_BY = Regex("$L(?<!tl\\s)(?<!lira\\s)(?:dedi(?!\\s+ki)|dediler|demis|demisti|demistim)$R")
         private val HEALTH = Regex("$L(?:doktor|eczaci|hemsire|diyetisyen|veteriner|fizyoterapist)")
         /** Gün açıkça yazılmış olsa da bilgi olan: "31 aralıkta bankalar öğleden sonra kapalıymış" */
-        private val HOURS_TOLD = Regex("$L(?:kapaliymis|acikmis|(?:kapali|acik)(?=\\s*$))")
+        private val HOURS_TOLD = Regex("$L(?:kapaliymis|acikmis|(?:kapan|kalk|acil)[iu]yormus|(?:kapali|acik)(?=\\s*$))")
         /** Çalışma saati bilgisi. */
         private val HOURS = Regex(
             "$L(?:mesai\\s+saatleri|kapali(?!\\s+carsi)|acik|kapaniyor(?:mus)?|aciliyor(?:mus)?|hizmet\\s+ver|servis\\s+veriyor|poliklinikte|muayene\\s+ediyor|" +

@@ -1,0 +1,76 @@
+pazartesi|pazartsi,pazartsei,pazrtesi,pzartesi,pazaartesi,pazartesii,pazartedi,pazartwsi,pazartrsi,pazartasi,pazartesy,oazartesi
+salı|sali,sal!,salıı,ssalı,slı,aslı!,dalı!,salo,salu,salk,salkı,salıy
+çarşamba|carsamba,çarsamba,carşamba,çarşmba,çarşaba,çarşamb,çarşambaa,çraşamba,çarşamab,çarşsmba,çarşnba,öarşamba
+perşembe|persembe,perşmbe,perşebe,perşemb,perşembee,preşembe,perşemeb,oerşembe,prşembe,perşrnbe,perşnbe,perşrmbe
+cuma|cmua,cuam,cumaa,ccuma,cma,cua,vuma,xuma,cyma,cıma,cuna,cums
+cumartesi|cumartsi,cumartsei,cumrtesi,cmartesi,cumartedi,cumartrsi,cumartwsi,cumartesii,vumartesi,cımartesi,cumartasi,cumartesy
+pazar|pazra,pzar,pazr,pazarr,paazar,oazar,pszar,paxar,pazat,pazae,pazsr,pzaar
+ocak|oack,ock,ocaak,ocakk,occak,icak,pcak,ovak,oxak,ocsk,ocaj,ocsl
+şubat|subat,şubta,şbat,şubt,şubatt,şubsat,şybat,şıbat,şuvat,şunat,şubay,şubar
+mart|mrat,mrt,mat!,marrt,martt,msrt,maet,mary,marf,amrt,marte,öart
+nisan|niasn,nsan,nisn,nisann,niisan,nosan,nidan,nisab,nissn,nısan,nisa!,nısna
+mayıs|mayis,maysı,mays,myıs,mayıss,mayııs,nayıs,msyıs,matıs,mauıs,mayos,mayıd
+haziran|hazrian,hazran,hazirn,hazirann,haaziran,gaziran,jaziran,hsziran,haxiran,hazoran,hazitan,hazirab
+temmuz|temuz,temmzu,tmmuz,temmz,temmuzz,remmuz,yemmuz,trmmuz,tenmuz,temnuz,temmyz,temmua
+ağustos|agustos,ağustso,ağstos,ağutstos,ağusts,ağustoss,ağusto,sğustos,afustos,ağıstos,ağustis,ağustps
+eylül|eylul,eyllü,eylü,elül,eyül,eylüll,rylül,wylül,etlül,eulül,eylük,eylil
+ekim|eikm,ekm,ekmi,ekimm,eekim,rkim,wkim,elim!,ejim,ekom,ekin!,ekım
+kasım|kasim,kasmı,kasm,ksım,kasımm,kaasım,jasım,lasım,kadım,kasom,kasın!,kasum
+aralık|aralik,araluk,aralk,arlık,aralıık,aralikk,sralık,atalık!,aealık,arslık,aralkı,aralıj
+bugün|bugun,bgün,bugn,bugnü,bugüün,bugünn,vugün,nugün,bıgün,bygün,bufün,buhün
+yarın|yarin,yarn,yrın,yarnı,yarıın,yarınn,tarın,uarın,ysrın,yatın!,yaeın,yaron
+öbür gün|obur gun,öbürgün,oburgun,öbür gun,obür gün,öbur gün,öbür gn,öbr gün,öbür güün,öbügün,öbür günn,öbir gün
+ertesi gün|ertesigün,ertesi gun,ertesigun,ertsi gün,ertsei gün,ertesi gn,ertedi gün,erteai gün,ertesi günn,ertesi güün,erteşi gün,rrtesi gün
+haftaya|hafatya,hafaya,haftya,haftay,haftayaa,hhaftaya,gaftaya,jaftaya,hsftaya,hagftaya,haftata,haftaua
+dün|dun,dn,dnu,düün,dünn,fün,din!,dön!,düb,duün,dünm,fdün
+gelecek hafta|gelecekhafta,glecek hafta,gelcek hafta,geleck hafta,gelecek hfta,gelecek hafat,gelecek haftaa,gelecekhfta,felecek hafta,gelecek gafta,gelece hafta,gelecke hafta
+bu akşam|buaksam,bu aksam,buakşam,bu akşm,bu akşa,bu akşma,bu akşamm,bu akşsm,bu akşqm,bu alşam,vu akşam,bu akşsn
+yarın sabah|yarin sabah,yarınsabah,yarinsabah,yarn sabah,yarın sbah,yarın sabh,yarın sabha,yarın sabahh,yarın ssbah,yarin sbah,tarın sabah,yarın dabah
+yarın akşam|yarin aksam,yarınakşam,yarinaksam,yarn akşam,yarın akşm,yarın aksam,yarin akşam,yarın akşma,yarın akşamm,tarın akşam,yarın akşsm,yarın alşam
+bu gece|bugece,bu gce,bu geec,bu gecee,bu ggee,bu fece,bu geöe,bu geve,bu gexe,vu gece,bı gece,bu gecce
+sabah|sbah,sabh,sabha,sabaa,sabahh,ssabah,dabah,aabah,ssbah,sanah,savah,sabag
+öğlen|oglen,öğln,öglen,öğeln,ölen!,öğlenn,öğleen,öğken,öğlrn,öğlem,öğleb,oğlen
+öğle|ogle,öğel,öle!,ögle,oğle,öğlee,öğke,öğlw,öğlr,öple,öğşe,öğl
+öğleden sonra|ogleden sonra,öğledensonra,ogledensonra,öğldn sonra,öğlen sonra,öğleden snra,öğleden sora,öğleden sonrs,öğleden sonea,öğledn sonra,öğlden sonra,öğleden sonaa
+ikindi|ikndi,ikidni,ikind,ikindii,iikindi,okindi,ilindi,ijindi,ikondi,ikimdi,ikibdi,ikindı
+akşam|aksam,akşm,akşma,akşamm,aakşam,skşam,alşam,ajşam,akşsm,akşan,akşqm,aksma
+akşamüstü|aksamustu,akşam üstü,aksam ustu,akşamüstu,akşamustü,akşmüstü,akşamstü,akşamüdtü,akşamüsrü,akşamüst,akşamüstuu,akşamüsty
+gece|gce,geec,gecee,ggece,fece,hece!,grce,gwce,geve,gexe,geöe,gecce
+gece yarısı|gece yarisi,geceyarısı,geceyarisi,gce yarısı,gece yarsı,gece yrısı,gece yarıs,gece yarısıı,gece tarısı,gece uarısı,gece ysrısı,gece yarosı
+gündüz|gunduz,gndüz,gündz,gündzü,gündüzz,güündüz,hündüz,fündüz,gindüz,gübdüz,gümdüz,gündiz
+şafak|safak,şfak,şafk,şafka,şafakk,şaafak,şsfak,şagak,şadak,şafsk,şafal,şafaj
+saat|sat!,saatt,saaat,ssat,daat,saar,saay,sast,saaf,saag,satt,asat
+dakika|dakka,dkka,dakia,dakik!,dakikq,dakikaa,dkaika,sakika,fakika,dakıka,dakoka,dakila
+saniye|sanye,sanie,sanyie,saniy,saniyee,ssaniye,daniye,samiye,saniyr,saniyw,sanite,saniue
+gün|gun,gn,gnu,güün,günn,fün,gin,gön!,güm!,güb,guün,gyn
+hafta|hfta,hafat,haft,haftaa,hhafta,gafta,jafta,hsfta,hagta,hadta,hafra,hafya
+ay|ya!,aay,ayy,sy,qy,zy,au,at!,ah!,ayg,ayt,ayu
+yıl|yil,yl,ylı,yııl,yıll,tıl,uıl,yol!,yık!,yul,yılk,yılp
+buçuk|bucuk,bçuk,buçk,buçku,buçukk,buuçuk,vuçuk,nuçuk,bıçuk,byçuk,buçık,buçul
+çeyrek|ceyrek,çyrek,çeyrk,çeyek,çeyrekk,çeeyrek,öeyrek,çryrek,çetrek,çeurek,çeytek,çeyrel
+yarım|yarim,yarm,yrım,yarmı,yarımm,yaarım,tarım!,uarım,ysrım,yatım!,yaeım,yarom
+geçe|gece!,gçe,geeç,geçee,ggeç,feçe,heçe,grçe,geöe,geve,geçw,geçr
+kala|klaa,kla,kal!,kalla,kaala,jala,lala!,ksla,kaka!,kals,kalq,kalka
+sonra|snra,sora,sonrs,sonea,sonaa,sonrr,sonraa,donra,aonra,sinra,spnra,somra
+önce|once,öce,öne!,önec,öncee,öönce,öbce,ömce,önve,önxe,öncr,öncw
+arayla|aryal,araly,aryla,arayl,arayala,araylla,srayla,atayla,aeayla,aratla,araula,arayka
+her gün|hergün,hergun,her gun,hr gün,her gn,her güün,ger gün,jer gün,hrr gün,het gün,her günn,hergünn
+hafta içi|haftaiçi,haftaici,hafta ici,hfta içi,haft içi,hafta iöi,hafta iç,haftaiç,haftaıçı,haftaıci,hafat içi,haftaa içi
+hafta sonu|haftasonu,hafta snu,hafta sou,hfta sonu,haft sonu,hafta donu,hafta sonuu,haftasonuu,haftasnu,hafat sonu,hafta sonı,hafta somu
+saatte bir|saattebir,saate bir,saatebir,saatte br,satte bir,saatte birr,saattte bir,saatte vir,saatte nir,saatre bir,saatye bir,saatt bir
+dakikada bir|dakikadabir,dakkada bir,dakkadabir,dkda bir,dkdabir,dakikda bir,dakıkada bir,dakikada br,dakikdaa bir,dakikada birr,dakikada vir,dakkiada bir
+günde bir|gundebir,gunde bir,gündebir,günde br,gnde bir,günnde bir,günde birr,günde vir,günde nir,gübde bir,gümde bir,günde birs
+haftada bir|haftadabir,hftada bir,haftda bir,haftada br,haftdaa bir,haftada birr,haftada vir,haftada nir,hafatda bir,haftada bi,haftads bir,haftadq bir
+ayda bir|aydabir,ayda br,aydaa bir,adya bir,ayda birr,ayda vir,ayda nir,ayda bi,aydq bir,ayds bir,ayfa bir,aysa bir
+her sabah|hersabah,her sbah,her sabh,her sabha,hr sabah,her sabahh,ger sabah,jer sabah,het sabah,her dabah,her ssbah,hersbah
+her akşam|herakşam,her aksam,heraksam,hr akşam,her akşm,her akşma,her akşamm,ger akşam,het akşam,her akşsm,her alşam,herakşm
+her hafta|herhafta,hr hafta,her hfta,her hafat,her haft,her haftaa,ger hafta,jer hafta,het hafta,her gafta,her hsfta,herhfta
+her ay|heray,hr ay,her ya,her aay,her ayy,ger ay,jer ay,het ay,her sy,her au,her ayt,her ayg
+gece de|gecede!,gce de,geec de,gece d,gece dee,gece fe,gece se,gece dr,gece dw,gecee de,gec de,gece ed
+gece dahil|gecedahil,gce dahil,geec dahil,gece dahli,gece dahl,gece dhil,gece dahill,gece dahıl,gece fahil,gece dahol,gece dshil,gece dahik
+hatırlat|hatirlat,hatrlat,hatılat,hatıralt,hatırlta,hatırlatt,hhatırlat,gatırlat,jatırlat,hstırlat,hatırkat,hatırlar!
+hatırlatma|hatirlatma,hatrlatma,hatılatma,hatırlatam,hatırlatm,hatırlatmaa,gatırlatma,jatırlatma,hatırlatms,hatırlatmq,hatırkatma,hatıraltma
+alarm|alram,alrm,alam,alarım,alarmm,aalarm,slarm,akarm,alarn,alatm,alaem,alsrm
+alarm kur|alarmkur,alram kur,alrm kur,alam kur,alarım kur,alarm kru,alarm kr,alarm kurr,slarm kur,alarn kur,alarm kyr,alarm jur
+uyar|uayr,uyra,uyr,uyarr,uuyar,ıyar,yyar,utar,uuar,uysr,uyaf,uyae
+kur|kru,kr,kuur,kurr,jur,lur,kır!,kyr,kut!,kue,kuf,kkur
