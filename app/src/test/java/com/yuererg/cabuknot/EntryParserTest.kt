@@ -373,4 +373,11 @@ class EntryParserTest {
         repeat("6 saatte bir ilaç gece de", "6 saatte bir", "2026-12-25 16:00", "ilaç")
         alarm("gece de kapıyı kilitle 23.30", "2026-12-25 23:30", "gece de kapıyı kilitle")
     }
+
+    @Test fun `basinda fikir yazmayan fikirler`() {
+        for (s in listOf("balkona küçük bir masa koysak güzel olur", "uygulamaya karanlık mod eklesek", "salona büyük bir ayna assak nasıl olur",
+            "keşke uygulamada takvim görünümü olsa", "bisiklet alsam işe daha hızlı giderim")) check { assertEquals(s, Kind.IDEA, parser.parse(s).kind) }
+        todo("doktora gitsem iyi olur", "annemi arasak iyi olur", "indirim olursa kulaklık al", "sarımsak soyulur", "masa lambası al", "kısa bir mesaj yaz")
+        alarm("yarın 14.00te sinemaya gitsek güzel olur", "2026-12-26 14:00", "sinemaya gitsek güzel olur")
+    }
 }

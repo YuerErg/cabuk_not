@@ -3880,3 +3880,43 @@ yarin 10.30 etik kurul basvuru formunu tara|ALARM|2026-12-26 10:30|-|etik kurul 
 kaynakca listesini apa 7 formatina cevir|YAPILACAK|-|-|kaynakca listesini apa 7 formatina cevir|KESIN
 anket verilerinin normallik testini spsste tekrarla|YAPILACAK|-|-|anket verilerinin normallik testini spsste tekrarla|KESIN
 konferans ozet kabul sonuclari 14.00te aciklanacakmis|YAPILACAK|-|-|konferans ozet kabul sonuclari 14.00te aciklanacakmis|KESIN
+şey aklıma geldi uygulamaya karanlık mod eklesek gece göz yormaz|FIKIR|-|-|şey aklıma geldi uygulamaya karanlık mod eklesek gece göz yormaz|KESIN
+eee annemin doğum günü için el yapımı seramik fincan seti alabiliriz aslında|FIKIR|-|-|eee annemin doğum günü için el yapımı seramik fincan seti alabiliriz aslında|KESIN
+bi de balkona katlanır küçük bir masa koysak yazın kahve içeriz|FIKIR|-|-|bi de balkona katlanır küçük bir masa koysak yazın kahve içeriz|KESIN
+hani şu yeni hikaye vardı ya baş karakter aslında geçmişten gelmiş olsa çok ilginç olur|FIKIR|-|-|hani şu yeni hikaye vardı ya baş karakter aslında geçmişten gelmiş olsa çok ilginç olur|KESIN
+şey hafta sonu kahvaltıda avokadolu yumurta yerine menemen yapsak daha güzel olur|FIKIR|-|-|şey hafta sonu kahvaltıda avokadolu yumurta yerine menemen yapsak daha güzel olur|KESIN
+yani notları renklere göre ayırabilsek iş notları mavi ev notları yeşil olsa|FIKIR|-|-|yani notları renklere göre ayırabilsek iş notları mavi ev notları yeşil olsa|KESIN
+eee yaz tatilinde otel yerine küçük bir karavan kiralayıp ege koylarını gezsek|FIKIR|-|-|eee yaz tatilinde otel yerine küçük bir karavan kiralayıp ege koylarını gezsek|KESIN
+salonun duvarını açık bej yerine zeytin yeşiline boyasak çok ferah durur|FIKIR|-|-|salonun duvarını açık bej yerine zeytin yeşiline boyasak çok ferah durur|KESIN
+şey youtube kanalı için kısa tamir videoları çeksek baya izlenir gibi|FIKIR|-|-|şey youtube kanalı için kısa tamir videoları çeksek baya izlenir gibi|KESIN
+bi de çalışma masasının altına kablo toplayıcı sepet taksak dağınıklık biter|FIKIR|-|-|bi de çalışma masasının altına kablo toplayıcı sepet taksak dağınıklık biter|KESIN
+hani eski kitapları satmak yerine mahalledeki kütüphaneye bağışlasak daha anlamlı olur|FIKIR|-|-|hani eski kitapları satmak yerine mahalledeki kütüphaneye bağışlasak daha anlamlı olur|KESIN
+eee yılbaşı hediyesi olarak arkadaşlara kendi kavurduğumuz kahveden küçük paketler yapsak|FIKIR|-|-|eee yılbaşı hediyesi olarak arkadaşlara kendi kavurduğumuz kahveden küçük paketler yapsak|KESIN
+uygulamada sesli notları otomatik etiketleyen bir özellik olsa ararken kolay buluruz|FIKIR|-|-|uygulamada sesli notları otomatik etiketleyen bir özellik olsa ararken kolay buluruz|KESIN
+şey mutfak tezgahının altına sensörlü şerit led çeksek akşamları çok şık görünür|FIKIR|-|-|şey mutfak tezgahının altına sensörlü şerit led çeksek akşamları çok şık görünür|KESIN
+yani hafta sonları telefonu iki saatliğine kapatıp sadece kağıt kitap okusak kafa dinlenir|FIKIR|-|-|yani hafta sonları telefonu iki saatliğine kapatıp sadece kağıt kitap okusak kafa dinlenir|KESIN
+bitirme projesinde sesli not analizi yapsak hoca begenir|FIKIR|-|-|bitirme projesinde sesli not analizi yapsak hoca begenir|KESIN
+ilac arabalarina renkli barkod yapistirsak acilde hiz kazaniriz|FIKIR|-|-|ilac arabalarina renkli barkod yapistirsak acilde hiz kazaniriz|KESIN
+bebek cantasina yedek kiyafetleri kilitli posete koyarsak aramak kolay olur|FIKIR|-|-|bebek cantasina yedek kiyafetleri kilitli posete koyarsak aramak kolay olur|KESIN
+eski aile fotograflarini tarih sirasiyla dijital album yapsak torunlara kalir|FIKIR|-|-|eski aile fotograflarini tarih sirasiyla dijital album yapsak torunlara kalir|KESIN
+whatsapp siparis hatti acip mahalleye 30 dk servis yapsak ciro artar|FIKIR|-|-|whatsapp siparis hatti acip mahalleye 30 dk servis yapsak ciro artar|KESIN
+kuryeler arasi trafik ve adres uyari grubu kursak zaman kaybetmeyiz|FIKIR|-|-|kuryeler arasi trafik ve adres uyari grubu kursak zaman kaybetmeyiz|KESIN
+sera sicakligini telefona bildirim atan sensor taksak gece rahat uyuruz|FIKIR|-|-|sera sicakligini telefona bildirim atan sensor taksak gece rahat uyuruz|KESIN
+haftada bir ders sonu 10 dk kelime oyunu yapsak sinifin ilgisi artar|FIKIR|-|-|haftada bir ders sonu 10 dk kelime oyunu yapsak sinifin ilgisi artar|KESIN
+hata loglarini otomatik ozetleyip slacke atan kucuk bot yazsak nobetler kolaylasir|FIKIR|-|-|hata loglarini otomatik ozetleyip slacke atan kucuk bot yazsak nobetler kolaylasir|KESIN
+giris panosuna qr kodla apartman duyuru grubu koysak kagit asmaya gerek kalmaz|FIKIR|-|-|giris panosuna qr kodla apartman duyuru grubu koysak kagit asmaya gerek kalmaz|KESIN
+gunluk ictigim suyu isaretleyen kucuk cetvel yapsam hesabi sasirmam|FIKIR|-|-|gunluk ictigim suyu isaretleyen kucuk cetvel yapsam hesabi sasirmam|KESIN
+yapamadigim sorularin fotografini derslere gore klasorlesem tekrar cok hizlanir|FIKIR|-|-|yapamadigim sorularin fotografini derslere gore klasorlesem tekrar cok hizlanir|KESIN
+sureli dilekceler icin 3 gun kala otomatik uyaran tablo yapsak risk sifirlanir|FIKIR|-|-|sureli dilekceler icin 3 gun kala otomatik uyaran tablo yapsak risk sifirlanir|KESIN
+mukelleflere evrak teslim tarihini her ay basinda otomatik sms atsak gecikme biter|FIKIR|-|-|mukelleflere evrak teslim tarihini her ay basinda otomatik sms atsak gecikme biter|KESIN
+instagrama oncesi sonrasi kisa reels cekip atsak yeni musteri gelir|FIKIR|-|-|instagrama oncesi sonrasi kisa reels cekip atsak yeni musteri gelir|KESIN
+ev gosteriminden once musteriye 1 dk yuruyus mesafesi videosu atsak karar hizlanir|FIKIR|-|-|ev gosteriminden once musteriye 1 dk yuruyus mesafesi videosu atsak karar hizlanir|KESIN
+kabin icine katlanir ufak yemek masasi yaptirsak mola yerlerinde cok rahat olur|FIKIR|-|-|kabin icine katlanir ufak yemek masasi yaptirsak mola yerlerinde cok rahat olur|KESIN
+kucuk kafeler icin hazir menu sablonu paketi yapip satsak pasif gelir olur|FIKIR|-|-|kucuk kafeler icin hazir menu sablonu paketi yapip satsak pasif gelir olur|KESIN
+ogle arasi calisanlara 15 dk da cikan tek tabak menu yapsak masa devri hizlanir|FIKIR|-|-|ogle arasi calisanlara 15 dk da cikan tek tabak menu yapsak masa devri hizlanir|KESIN
+kronik hastalara ilac bitimine 3 gun kala hatirlatma karti versek memnun kalirlar|FIKIR|-|-|kronik hastalara ilac bitimine 3 gun kala hatirlatma karti versek memnun kalirlar|KESIN
+asi kartlarina qr kod basip dijital takip sayfasi acsak kaybolma derdi biter|FIKIR|-|-|asi kartlarina qr kod basip dijital takip sayfasi acsak kaybolma derdi biter|KESIN
+bakima gelen her aracin parca degisimini kisa videoyla atsak guven cok artar|FIKIR|-|-|bakima gelen her aracin parca degisimini kisa videoyla atsak guven cok artar|KESIN
+kat planlarini tabletten isaretleyip eksikleri anlik taserona atsak is hizlanir|FIKIR|-|-|kat planlarini tabletten isaretleyip eksikleri anlik taserona atsak is hizlanir|KESIN
+her paketin icine kucuk tesekkur karti ve sonraki siparis kuponu koysak tekrar satis artar|FIKIR|-|-|her paketin icine kucuk tesekkur karti ve sonraki siparis kuponu koysak tekrar satis artar|KESIN
+derslerde acik veri setleriyle kucuk uygulama haftalari yapsak ogrenciler yontemi daha iyi kavrar|FIKIR|-|-|derslerde acik veri setleriyle kucuk uygulama haftalari yapsak ogrenciler yontemi daha iyi kavrar|KESIN

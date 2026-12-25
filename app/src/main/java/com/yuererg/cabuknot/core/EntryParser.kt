@@ -70,8 +70,15 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 return entries.sortedBy { it.alarmAt }
             }
         }
-        return listOf(read(sentence))
+        val entry = read(sentence)
+        return listOf(if ((entry.kind == Kind.TODO || entry.hint?.startsWith("Saat yazmadın") == true) && soundsLikeIdea(f)) Entry(Kind.IDEA, text) else entry)
     }
+
+    /**
+     * Başında "fikir" yazmasa da öneri gibi kurulan cümle: "balkona küçük bir masa koysak güzel olur".
+     * Saat ya da belli bir gün yazılmışsa uygulanmaz. "doktora gitsem iyi olur" kendine verilen iştir, fikir değildir.
+     */
+    private fun soundsLikeIdea(f: String) = !IDEA_NOT.containsMatchIn(f) && IDEA_LIKE.any { it.containsMatchIn(f) }
 
     /** "sabah akşam 9.30da", "her gün sabah öğlen akşam" */
     private fun severalParts(m: Mapped): List<Mapped>? {
@@ -684,6 +691,24 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
 
         private val SPACES = Regex("\\s+")
         private val IDEA = Regex("^fikir(?!\\s+(?:alisveris|ayrilig|ayrilik|birlig|al$R|almak|sor$R|danis|sahib))(?:\\s*[\\-:!]\\s*|\\s+|$)")
+        /** "olur", "artar", "kazanırız", "biter", "kaybetmeyiz", "şaşırmam" */
+        private const val RESULT = "[a-z]*(?:[aeiu]r|[aeiu]r[iu]m|[aeiu]r[iu]z|[aeiu]rlar|[aeiu]rler|maz|mez|mam|mem|m[ae]y[iu]z)"
+        private const val WISH = "(?!(?:sarimsak|imsak|yuksek|tirsak|aksam|dirsek)$R)(?:[a-z]{2,}(?:sak|sek|sam|sem)|[a-z]*olsa(?:lar)?)$R"
+        private val IDEA_LIKE = listOf(
+            // "... taksak dağınıklık biter", "... olsa çok ilginç olur"
+            Regex("$L$WISH\\s+(?:\\S+\\s+){0,7}?$RESULT(?:\\s+(?:aslinda|bence|gibi|sanki))?\\s*[.!]*$"),
+            // "... yeşil olsa", "... paketler yapsak", "... eklesek mi", "... assak nasıl olur"
+            Regex("$L(?:\\S+\\s+){2,}$WISH(?:\\s+(?:mi|nasil(?:\\s+olur)?|ya|bence|aslinda|keske))?\\s*[?.!]*$"),
+            Regex("$L(?:aklima\\s+(?:bir\\s+)?(?:fikir|sey)\\s+geldi|bir\\s+fikrim\\s+var)$R"),
+            // "el yapımı fincan seti alabiliriz aslında"
+            Regex("[a-z]+(?:abiliriz|ebiliriz)\\s+(?:aslinda|bence|belki)\\s*[.!]*$"),
+        )
+        /** Kendine verilen iş, koşullu iş ya da günü belli plan: "alsam iyi olur", "gelirse haber ver", "yarın gitsek" */
+        private val IDEA_NOT = Regex(
+            "$L[a-z]+(?:sam|sem|sak|sek)\\s+(?:cok\\s+)?(?:iyi|fena)\\s+(?:olur|olacak|olmaz|olmazdi)$R|" +
+                "$L(?:lazim|gerekiyor|unutma|unutmayalim|bugun|yarin|bu\\s+(?:sabah|aksam|gece|hafta)|haftaya|$DAYS)$R|" +
+                "\\d[.:]\\d{2}|\\d'?[dt][ae]$R|$L[a-z]+(?:[aeiu]rsa|[aeiu]rse|mazsa|mezse)$R"
+        )
         private val NOTE = Regex("^not\\s*:\\s*")
         private val YEARLY = Regex("${L}her\\s+(?:yil|sene)$R")
         private val SOON = Regex("$L(?:birazdan|az\\s+sonra)$R")
