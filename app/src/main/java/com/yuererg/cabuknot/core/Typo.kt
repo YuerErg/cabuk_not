@@ -64,7 +64,11 @@ internal object Typo {
         if (t in REAL || t.length < 3) return null
 
         // Yalnızca uzun ve başka kelimeye benzemeyen sözler her yerde düzeltilir.
-        LONG.filter { near(t, it, if (t.length >= 7 && it.length >= 8 && t[0] == it[0]) 2 else 1) }.let { found ->
+        LONG.filter {
+            // Çoğul söz tekrar kurar; "sabahlama" ondan sayılmasın diye orada tek harf yeter.
+            val plural = it.endsWith("ri")
+            near(t, it, if (!plural && t.length >= 7 && it.length >= 8 && t[0] == it[0]) 2 else 1) && (!plural || 'r' in t.drop(4))
+        }.let { found ->
             (found.singleOrNull() ?: found.filter { near(t, it, 1) }.singleOrNull())?.let { return it }
         }
         if (HALF_NEXT.containsMatchIn(next) || near(next, "saat", 1)) for (v in listOf("yarim", "ceyrek")) if (near(t, v, 1)) return v

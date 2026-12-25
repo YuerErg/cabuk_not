@@ -59,7 +59,7 @@ internal object Context {
     private val WORD = Regex("[a-z0-9']+")
     private const val L = "(?<![a-z0-9])"
     private const val R = "(?![a-z0-9])"
-    private val PARTICIPLE = Regex("[a-z]{2,}(?:[aeiu]y|[bcfghjklmnprsvyz])[ae]n|(?:gid|ed|tut|bit|yat|kat|sat|at|anlat|uzat|kapat|ogret|tuket|ilet|yonet|unut|isit|kurut|dagit)[ae]n")
+    private val PARTICIPLE = Regex("[a-z]{2,}(?:[aeiu]y|[bcfghjklnprsvyz])[ae]n|(?:gid|ed|tut|bit|yat|kat|sat|at|anlat|uzat|kapat|ogret|tuket|ilet|yonet|unut|isit|kurut|dagit)[ae]n")
     private val OWN_PARTICIPLE = Regex("^[a-z]{2,}[dt][iu]g[iu](?:m|n|miz|muz|niz|nuz|)$|^[a-z]{2,}[dt][iu]kl[ae]r[iu]$")
     private val FUTURE = Regex("^[a-z]{3,}(?:acak|ecek)$")
     /** "-an" ile bitse de sıfat-fiil olmayanlar. */
@@ -74,7 +74,7 @@ internal object Context {
     private val QUESTION_TASK = Regex("$L(?:m[iu]|nerede|nereden|nasil|ne\\s+kadar|kacta|kac)$R.*$L(?:sor|bak|ogren|arastir|kontrol\\s+et)$R")
     private val PART_MORE = Regex("\\s+(?:yarisi|arasi|molasi|tatili|vakti|saati)(?:n[a-z]+)?$R")
     private val PARTS = setOf("sabah", "oglen", "ogle", "ikindi", "aksam", "gece")
-    private val PERSON = Regex("(?:annesi|babasi|hepsi|kendisi|ikisi|birisi|digeri|kimisi|cogu|oteki|beriki|kendi)(?:n[a-z]*)?")
+    private val PERSON = Regex("(?:donusu|cikisi|ustu|annesi|babasi|hepsi|kendisi|ikisi|birisi|digeri|kimisi|cogu|oteki|beriki|kendi)(?:n[a-z]*)?")
     private val POSSESSIVE_VOWEL = Regex("[a-z]{2,}[aeiu]s[iu](?:(n[a-z]+)|)")
     private val POSSESSIVE_CASE = Regex("[a-z]{3,}[^aeiu][iu]n(?:[ae]|d[ae](?:n|ki)?|[iu]n|l[ae])")
     private val POSSESSIVE = Regex("[a-z]{2,}[^aeiuy][iu]")

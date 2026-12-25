@@ -784,7 +784,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     }
 
     companion object {
-        private val START_DAY = Regex("(\\d{2})\\.(\\d{2})\\.(\\d{4})${Rewriter.START}")
+        private val START_DAY = Regex("(\\d{2})\\.(\\d{2})\\.(\\d{4})${Rewriter.START}\\s*")
         /** Ne kadar sık olduğu belli, saati belli değil. */
         private val HOW_OFTEN = Regex(
             "(?<![a-z0-9])(?:(?:gunde|haftada|ayda|yilda)\\s+(?:\\d{1,2}|bir|iki|uc|dort|bes|alti|birkac|bir\\s+kac)(?:\\s+(?:kez|kere|defa|gun|sefer))|(?:haftada|ayda|yilda)\\s+(?:bir|1)|" +

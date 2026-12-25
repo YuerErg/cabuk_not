@@ -546,11 +546,11 @@ class Rewriter(now: LocalDateTime, private val original: String) {
                 "suruyor|surer|eninde|boyunda|alarmini|alarminin|suyla|cizim|gno)$R)"),
             rx("(\\d{1,2}[./]\\d{1,2}[./]\\d{4})(?=\\s+(?:tarihli|tarihinde|dogumlu|dogum))"),
             // şifre, puan, ölçü, adres: ekle söylenmeyen ("14.55te" olmayan) sayı, adın değeridir
-            rx("(?:sifre|parola|pin|kod|kilidi?|puan|not(?:u|um|umuz)|skor|derece(?:m|miz)|tansiyon|nabiz|ates|seker|kolesterol|hemoglobin|vitamin|deger|sonuc|tahlil|olcu|olcum|genislig|derinlig|yukseklig|uzunlug|" +
-                "eni|boyu|cap|ekran|monitor|oran|numara|vagon|koltuk|sure(?=\\s+\\d)|ayet|madde|surum|versiyon|yazilim|firmware|fiyat|ucret|bedeli|tutar)[a-z]*" +
-                "(?:\\s+(?!saat$R)[a-z]+){0,2}?\\s*:?\\s+(\\d{1,2}[.:][0-5]\\d(?!\\s+saat)(?:\\s+(?:ve|ile|degil)\\s+[\\d.:]+)?)(?=$R(?!\\s?'?(?:[dt][ae]|y?[ae]|gibi)$R))(?!.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
+            rx("(?:sifre|parola|pin|kod|kilidi?|puan|not(?:u|um|umuz)|skor|derece(?:m|miz)|tansiyon|nabiz|ates|seker|kolesterol|hemoglobin|(?:vitamin|tahlil)[a-z]*\\s+(?:deger|sonuc)[a-z]*\\s+[a-z]+|deger|olcu(?!m)|genislig|derinlig|yukseklig|uzunlug|" +
+                "eni|boyu|cap|ekran|monitor|oran|numara|vagon|koltuk|sure(?=\\s+\\d)|ayet|madde|surum|versiyon|firmware|fiyat|ucret|bedeli|tutar)[a-z]*" +
+                "(?:\\s+(?!(?:saat|$TASK_VERBS)$R|(?:toplanti|randevu|sunum|egitim|kontrol|ders|sinav|degisim|guncelleme|bakim|olcum|gorusme)[a-z]*$R|[a-z]+m[ae]s[iu]$R)[a-z]+){0,2}?\\s*:?\\s+(\\d{1,2}[.:][0-5]\\d(?!\\s+saat)(?:\\s+(?:ve|ile|degil)\\s+[\\d.:]+)?)(?=$R(?!\\s?'?(?:[dt][ae]|y?[ae]|gibi)$R))(?!.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
             // "blok b daire 14.05": sonda kalan sayı
-            rx("(?:blok|daire|kat|no|adres[a-z]*|bilet[a-z]*|kilosu|kahve|sut|ekmek|su|hat|suresi)(?:\\s+[a-z]+){0,2}\\s+(\\d{1,2}[.:]\\d{2})(?=\\s*[.!]*$)"),
+            rx("(?:blok|daire|kat|no|adres[a-z]*|bilet[a-z]*|kilosu|hat|suresi)(?:\\s+(?!$TASK_VERBS$R)[a-z]+){0,2}\\s+(\\d{1,2}[.:]\\d{2})(?=\\s*[.!]*$)"),
             rx("(\\d{1,2}[.:]\\d{2})(?=\\s+(?:inc|lts|mmol|plakali|uzerinden|numarali|santim|metre|cm|mm|sokak|cadde|tuttu|oldu(?!\\s+mu)|olmus|cikti|yazdi|kapida)$R)"),
             // geçmişe bağlı saatler: dün 14.00te, geçen salı 11.30da, az önce 09.45te, 09.00dan beri
             rx("(?:dun|gecen|evvelsi|evvelki|az\\s+once|demin)((?:\\s+(?:hafta|ay|yil|sene|gun|gece|saat|$DAYS(?:lari|leri)?|$PARTS))*\\s+$CLK(?:\\s+(?:gibi|sularinda))?)"),
@@ -628,7 +628,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         val SPELLING: List<Pair<Regex, (MatchResult) -> String?>> = listOf(
             Regex("([a-z])\\1{2,}") to { it.groupValues[1] },
             rx("(?:soyle\\s+)?$NOT_INTERVAL(?<!(?:on|yirmi)\\s)(?:bir|bi)\\s+(?=(?:\\d|yarim|ceyrek|on\\s|on\\s?bes|yirmi|iki\\s|uc\\s|bes\\s+dak|bes\\s+dk))") to { "" },
-            rx("soyle\\s+(?=(?:$ONE|\\d|yarim))") to { "" },
+            rx("(?:^|(?<=(?:yarin|bugun|sabah|aksam|oglen)\\s))soyle\\s+(?=(?:$ONE|\\d|yarim))") to { "" },
             rx("(?:tam|duz)\\s+(?=(?:saat\\s+)?(?:\\d|$ONE))") to { "" },
             rx("saat\\s+tam\\s+") to { "saat " },
             rx("bi\\s+(?=(?:saat|dakika|dakka|dk|gun|hafta|ay)(?:e|a|te|de|da|ya)?$R)") to { "bir " },
