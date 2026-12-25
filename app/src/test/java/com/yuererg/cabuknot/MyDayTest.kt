@@ -60,6 +60,31 @@ class MyDayTest {
         assertEquals("2026-12-25T19:30", at("yemekten sonra ilaç"))
     }
 
+    /** Konuşurken: "iftardan 15 dk öncesine alarm kur", "3'ten sonrasına hatırlatıcı koy" */
+    @Test fun `konusma ekleri`() {
+        own("Yemek" to 1140, "Spor" to 1080)
+        MyDay.place = konya
+        val from = mapOf(
+            "iftardan" to at("iftarda alarm kur"), "sahurdan" to at("sahurda alarm kur"), "öğle ezanından" to at("öğle ezanında alarm kur"),
+            "sabah ezanından" to at("sabah ezanında alarm kur"), "yemekten" to "2026-12-25T19:00", "spordan" to "2026-12-25T18:00",
+            "3ten" to "2026-12-25T15:00", "3den" to "2026-12-25T15:00", "3'ten" to "2026-12-25T15:00", "15.00ten" to "2026-12-25T15:00",
+        ).mapValues { LocalDateTime.parse(it.value) }
+        val ways = listOf("önce", "öncesi", "öncesine", "öncesinde", "öncesi için", "önceye").map { it to -1L } +
+            listOf("sonra", "sonrası", "sonrasına", "sonrasında", "sonrası için", "sonraya").map { it to 1L }
+        for ((word, base) in from) for ((amount, minutes) in listOf("" to 30L, "15 dk " to 15L, "15 dakika " to 15L, "yarım saat " to 30L, "hemen " to 15L))
+            for ((way, sign) in ways) for (command in listOf("alarm kur", "hatırlatıcı koy", "bi alarm kursana", "alarm kurar mısın")) {
+                val s = "$word $amount$way $command"
+                assertEquals(s, base.plusMinutes(sign * minutes).toString(), at(s))
+                assertEquals(s, "Hatırlatma", read(s).text)
+            }
+        for (s in listOf("yemeğe", "yemek için", "yemek saatine", "yemek vakti için")) assertEquals(s, "2026-12-25T19:00", at("$s alarm kur"))
+        assertEquals(at("iftarda alarm kur"), at("iftara alarm kur"))
+        assertEquals("2026-12-25T15:00", at("3e alarm kur"))
+        assertEquals("2026-12-25T10:15", at("15 dk sonrasına alarm kur"))
+        assertEquals("ilaç", read("yemekten 15 dk sonrasında ilaç").text)
+        for (s in listOf("yemeğe git", "kapıya alarm kur", "arabaya alarm ekle", "30 yaşından sonrası zor")) assertEquals(s, "-", at(s))
+    }
+
     @Test fun `belli degilse saat sorar`() {
         val e = read("yemekten sonra ilaç")
         assertEquals(listOf(570, 810, 1200), e.options)

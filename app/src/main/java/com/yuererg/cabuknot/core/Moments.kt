@@ -25,6 +25,9 @@ class Moments internal constructor(private val day: MyDay) {
         }
     }
 
+    /** "iftar", "öğle ezanı" ya da Günüm'e eklenmiş bir ad mı? */
+    internal fun knows(name: String) = "$name vakti".let { it in mine || it in BUILT_IN }
+
     internal fun find(f: String): Found? {
         val words = WORD.findAll(f).toList()
         // Süre sonda bittiği sözcüğe göre: "yarım saat" -> [ilk sözcük, dakika]
@@ -122,10 +125,12 @@ class Moments internal constructor(private val day: MyDay) {
         }
 
         private val WORD = Regex("[a-z0-9']+")
-        private val BACK = setOf("once", "evvel", "kala", "var")
+        private val BEFORE = setOf("oncesi", "oncesinde", "oncesine", "onceye")
+        private val AFTER = setOf("sonrasi", "sonrasinda", "sonrasina", "sonraya")
+        private val BACK = setOf("once", "evvel", "kala", "var") + BEFORE
         /** Süreyle birlikte anlam kazananlar: "iftara 10 dk kala" */
         private val TIMED = setOf("kala", "var", "gece")
-        private val RELATION = BACK + setOf("sonra", "gece")
+        private val RELATION = BACK + AFTER + setOf("sonra", "gece")
         private const val COUNT = "\\d{1,3}|yarim|ceyrek|on\\s+bes|yirmi\\s+bes|kirk\\s+bes|bir|iki|uc|dort|bes|on|yirmi|otuz|kirk|elli"
         private val DURATION = Regex(
             "(?<![a-z0-9.,:])(?:($COUNT)(\\s+bucuk)?\\s*(?:saat|sa)(?![a-z0-9]))?(?:(?:(?<=t)\\s+|(?<=a)\\s+)?($COUNT)\\s*(?:dakika|dakka|dk|dak)(?![a-z0-9]))?"
@@ -148,8 +153,8 @@ class Moments internal constructor(private val day: MyDay) {
             for (s in listOf("dan", "den", "tan", "ten", "ndan", "nden")) {
                 put("$n$s once", -30); put("$n$s evvel", -30); put("$n$s sonra", 30)
             }
-            put("$n oncesi", -30); put("$n oncesinde", -30)
-            put("$n sonrasi", 30); put("$n sonrasinda", 30)
+            for (s in BEFORE) put("$n $s", -30)
+            for (s in AFTER) put("$n $s", 30)
             for (s in listOf("a", "e", "ya", "ye", "na", "ne")) { put("$n$s kala", 0); put("$n$s var", 0) }
             for (s in listOf("i", "u", "yi", "yu", "ni", "nu")) put("$n$s gece", 0)
         }
