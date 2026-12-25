@@ -224,6 +224,18 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         rx("(?:haftanin\\s+)?(?:tatil\\s+gunleri(?:nde)?|hafta\\s+sonlarinda)$R") to { "hafta sonlari" },
         rx("(?:mesai|is)\\s+gunlerinde$R") to { "hafta ici" },
         rx("her\\s+hafta\\s?basi(?:nda)?$R") to { "her pazartesi" },
+        // "yarından sonra", "haftaya yarın", "bir dahaki cuma"
+        rx("yarindan\\s+sonra(?:ki\\s+gun)?$R") to { text(today.plusDays(2)) },
+        rx("haftaya\\s+(yarin|bugun)$R|(yarin|bugun)\\s+haftaya$R") to { m -> text(today.plusDays(if ("yarin" in m.value) 8 else 7)) },
+        rx("bir\\s+dahaki\\s+($DAYS)(?:\\s+gunu)?$R") to { m -> text(today.with(TemporalAdjusters.next(DayOfWeek.of(weekday(m.groupValues[1]) + 1)))) },
+        // "mart 14 16.30": ay önce söylenirse ardında saat olmalı
+        rx("($MONTH_NAMES)\\s+(\\d{1,2})(?=\\s+(?:saat\\s+)?\\d{1,2}[.:]\\d{2}(?![.\\d]))") to { "${it.groupValues[2]} ${it.groupValues[1]}" },
+        rx("(\\d{1,2})\\s+(?:(ocag|araligi?)a|(ekim|kasim|nisan|mayis|haziran|temmuz|agustos|eylul|subat|mart)['’]?[ae])(?=\\s+(?:saat\\s+)?\\d{1,2}[.:]\\d{2}(?![.\\d]))") to { m ->
+            m.groupValues[1] + " " + m.groupValues[3].ifEmpty { if (m.groupValues[2][0] == 'o') "ocak" else "aralik" }
+        },
+        rx("hafta\\s?sonunda$R") to { "hafta sonu" },
+        rx("(?:bu\\s+)?haftanin\\s+basinda$R") to { text(week(1, 0)) },
+        rx("($DAYS|yarin)\\s+(sabahtan|aksamina|sabahina)$R(?!\\s+(?:aksam|once|sonra|\\d{1,2}'?\\s?y?[ae]$R))") to { "${it.groupValues[1]} ${if (it.groupValues[2] == "aksamina") "aksam" else "sabah"}" },
         rx("yarin\\s+degil\\s+(?=obur)") to { "" },
         rx("obur(?:ku|su)?\\s+gun(?:e|u|ku)?$R") to { "obur gun" },
         rx("(ertesi\\s+gun|bugun)(?:e)$R") to { it.groupValues[1] },
@@ -547,7 +559,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             rx("(\\d{1,2}[./]\\d{1,2}[./]\\d{4})(?=\\s+(?:tarihli|tarihinde|dogumlu|dogum))"),
             // şifre, puan, ölçü, adres: ekle söylenmeyen ("14.55te" olmayan) sayı, adın değeridir
             rx("(?:sifre|parola|pin|kod|kilidi?|puan|not(?:u|um|umuz)|skor|derece(?:m|miz)|tansiyon|nabiz|ates|seker|kolesterol|hemoglobin|(?:vitamin|tahlil)[a-z]*\\s+(?:deger|sonuc)[a-z]*\\s+[a-z]+|deger|olcu(?!m)|genislig|derinlig|yukseklig|uzunlug|" +
-                "eni|boyu|cap|ekran|monitor|oran|numara|vagon|koltuk|sure(?=\\s+\\d)|ayet|madde|surum|versiyon|firmware|fiyat|ucret|bedeli|tutar)[a-z]*" +
+                "eni|boyu(?!nca)|cap|ekran|monitor|oran|numara|vagon|koltuk|sure(?=\\s+\\d)|ayet|madde|surum|versiyon|firmware|fiyat|ucret|bedeli|tutar)[a-z]*" +
                 "(?:\\s+(?!(?:saat|$TASK_VERBS)$R|(?:toplanti|randevu|sunum|egitim|kontrol|ders|sinav|degisim|guncelleme|bakim|olcum|gorusme)[a-z]*$R|[a-z]+m[ae]s[iu]$R)[a-z]+){0,2}?\\s*:?\\s+(\\d{1,2}[.:][0-5]\\d(?!\\s+saat)(?:\\s+(?:ve|ile|degil)\\s+[\\d.:]+)?)(?=$R(?!\\s?'?(?:[dt][ae]|y?[ae]|gibi)$R))(?!.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
             // "blok b daire 14.05": sonda kalan sayı
             rx("(?:blok|daire|kat|no|adres[a-z]*|bilet[a-z]*|kilosu|hat|suresi)(?:\\s+(?!$TASK_VERBS$R)[a-z]+){0,2}\\s+(\\d{1,2}[.:]\\d{2})(?=\\s*[.!]*$)"),
@@ -647,6 +659,14 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             rx("(\\S+)\\s+gun\\s+arayla$R") to { "${it.groupValues[1]} gunde bir" },
             rx("(\\S+)\\s+(gun|hafta)(?:e|ya)\\s+bir$R") to { "${it.groupValues[1]} ${it.groupValues[2]}${if (it.groupValues[2] == "gun") "de" else "da"} bir" },
             rx("(yarimsar|birer|ikiser|ucer|dorder|beser|altisar|sekizer|onar)(?=\\s+(?:saat|dakika|dk|gun))") to { SHARES.getValue(it.groupValues[1]) },
+            rx("(?<!(?:\\d|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|her)\\s)gunde\\s+(?:bir|1)(?:\\s+(?:kez|kere|defa))?(?=\\s+(?:saat\\s+)?\\d{1,2}[.:]\\d{2})|her\\s+allahin\\s+gunu$R") to { "her gun" },
+            rx("(?:butun|tum)\\s+hafta(?:\\s+boyunca)?(?=\\s+(?:saat\\s+)?\\d{1,2}[.:]\\d{2})") to { "her gun" },
+            rx("hafta\\s?icleri(?:nde)?$R") to { "hafta ici her gun" },
+            rx("her\\s+haftanin\\s+($DAYS)(?:s?[iu])(?:\\s+gunu)?$R") to { "her ${it.groupValues[1]}" },
+            rx("her\\s+(\\d{1,2}|iki|uc|dort|bes|alti|sekiz|yarim|bir\\s+bucuk|iki\\s+bucuk)\\s+(saat|dakika|dk)(?:te|da|de)$R(?!\\s+bir$R)") to { "${it.groupValues[1]} ${if (it.groupValues[2] == "saat") "saatte" else "dakikada"} bir" },
+            rx("(\\d{1,2}|iki|uc|dort|bes|alti|sekiz)\\s+saat\\s+ara\\s+ile$R") to { "${it.groupValues[1]} saatte bir" },
+            rx("(\\d{1,3}|yarim|bir|iki|uc|on|on\\s+bes|yirmi|otuz)\\s+(dakika|dk|saat)(?:lik)?\\s+(?:alarm|sayac|zamanlayici|kronometre)\\s+(?:kur|baslat|ayarla)$R") to { "${it.groupValues[1]} ${it.groupValues[2]} sonra alarm kur" },
+            rx("(\\d{1,2}|bir|iki|uc|yarim)\\s+(saat|dakika)(?:in|nin)\\s+sonunda$R|yarim\\s+saat(?:cik|\\s+falan)\\s+sonra$R") to { m -> if (m.groupValues[1].isEmpty()) "yarim saat sonra" else "${m.groupValues[1]} ${m.groupValues[2]} sonra" },
             rx("gunluk\\s+(?=(?:saat\\s+)?\\d{1,2}[.:]\\d{2})") to { "her gun " },
             rx("(?:ayda(?:\\s+(?:bir|1))?|aylik)\\s+(?=\\d{1,2}'?s?[iu]nd[ae])") to { "her ayin " },
             rx("ayin\\s+(\\d{1,2})'?(?:lari|leri)$R") to { "her ayin ${it.groupValues[1]}'i" },
