@@ -92,7 +92,7 @@ class MainActivity : Activity() {
     /** Cümlede saat bulundu ama kullanıcı alarm istemedi. */
     private var withoutAlarm = false
     private var alarmFound = false
-    /** "Sessiz" ya da "Sesli" düğmesine basıldıysa; boşsa cümlede yazan geçerlidir. */
+    /** "Yalnızca bildirim" düğmesine basıldıysa açık ya da kapalı; boşsa cümlede yazan geçerlidir. */
     private var silentChoice: Boolean? = null
     private var silentNow = false
     /** "Fikir mi?" ya da "Yapılacak yap" düğmesine basıldıysa cümlenin gideceği yer. */
@@ -289,16 +289,17 @@ class MainActivity : Activity() {
             withoutAlarm = !withoutAlarm
             refreshPreview()
         }
-        silentSwitch = skin.textButton("Sessiz") {
-            silentChoice = !silentNow
-            refreshPreview()
-        }
         choices = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), skin.dp(8)) }
         choicesRow = sideways(choices)
         val chips = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), 0) }
         for ((label, delay) in listOf("+10 dk" to "10 dk sonra", "+30 dk" to "30 dk sonra", "+1 saat" to "1 saat sonra")) {
             chips.addView(skin.chip(label) { setInput(EntryParser.withDelay(input.text.toString(), delay)) }, skin.size(WRAP, 40, right = 8))
         }
+        silentSwitch = skin.chip("Yalnızca bildirim") {
+            silentChoice = !silentNow
+            refreshPreview()
+        }
+        chips.addView(silentSwitch, 0, skin.size(WRAP, 40, right = 8))
         // Öneri çıkmasa da cümle elle öbür listeye gönderilebilir.
         ideaChip = skin.chip("Fikir") {
             kindChoice = if (fromInput().kind == Kind.IDEA) Kind.TODO else Kind.IDEA
@@ -316,7 +317,6 @@ class MainActivity : Activity() {
                 minimumHeight = skin.dp(48)
                 setPadding(skin.dp(20), 0, skin.dp(8), 0)
                 addView(preview, skin.size(0, WRAP, 1f))
-                addView(silentSwitch, skin.size(WRAP, 48))
                 addView(alarmSwitch, skin.size(WRAP, 48))
             }, skin.size(MATCH, WRAP))
             addView(choicesRow, skin.size(MATCH, WRAP))
@@ -523,12 +523,12 @@ class MainActivity : Activity() {
         if (searchOpen) closeSearch()
         input.setText("")
         store(NoteStore.save(NoteStore.notes + added))
-        val message = if (first.waiting) (if (first.silent) "Sessiz hatırlatma: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) } else null
+        val message = if (first.waiting) (if (first.silent) "Yalnızca bildirim: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) } else null
         // Silinen not hâlâ geri alınabiliyorsa o çubuğun yeri alınmaz.
         if (suggestion != null && deleted.isEmpty()) {
             pass(suggestion, raw, passed(suggestion, raw) + 1)
             val (where, button) = when (suggestion) {
-                Suggestion.SILENT -> "Alarm kuruldu" to "Sessiz yap"
+                Suggestion.SILENT -> "Alarm kuruldu" to "Yalnızca bildirim"
                 Suggestion.IDEA -> "Yapılacaklara eklendi" to "Fikir yap"
                 Suggestion.TODO -> "Fikirlere eklendi" to "Yapılacak yap"
             }
@@ -719,7 +719,7 @@ class MainActivity : Activity() {
         }
         ideaChip.text = if (entry.kind == Kind.IDEA) "Yapılacak yap" else "Fikir"
         paintSuggestion()
-        silentSwitch.text = if (silentNow) "Sesli" else "Sessiz"
+        skin.paintChip(silentSwitch, silentNow)
         alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
         showParts()
     }
@@ -729,7 +729,7 @@ class MainActivity : Activity() {
         val now = offered
         suggestRow.show(now != null && input.text.isNotBlank())
         if (now != null) suggestChip.text = when (now) {
-            Suggestion.SILENT -> "Sessiz olsun mu?"
+            Suggestion.SILENT -> "Yalnızca bildirim olsun mu?"
             Suggestion.IDEA -> "Fikir mi?"
             Suggestion.TODO -> "Yapılacak yap"
         }
@@ -774,7 +774,7 @@ class MainActivity : Activity() {
 
     /** "Alarm bugün 15:00", "Alarm her gün 09:00, 21:00" */
     private fun describe(entries: List<Entry>): String {
-        val name = if (entries.first().silent) "Sessiz hatırlatma" else "Alarm"
+        val name = if (entries.first().silent) "Yalnızca bildirim" else "Alarm"
         val repeat = entries.first().repeat ?: return "$name " + entries.joinToString(", ") { formatWhen(it.alarmAt) }
         if (repeat.everyMin > 0) return "$name ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
         if (repeat.sky != null) return "$name ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"

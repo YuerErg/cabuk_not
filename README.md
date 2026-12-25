@@ -24,15 +24,25 @@ Android 8.0 ve üstü gerekir.
 | `6 saatte bir ilaç`, `2.30 saatte bir damla`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
 | `pazartesiden cumaya 8.00 servis`, `pazar hariç her gün 9.00 dükkan` | O günlerde tekrarlı alarm |
 | `3 saatte bir bebeği besle gece de` | Gece sessizliğine uymayan tekrar |
+| `10 gün boyunca 9.00 ilaç`, `ocak sonuna kadar her cuma 15.00 rapor` | Son günü belli tekrar |
+| `her yıl 14 mart 10.00 annemin doğum günü` | Yılda bir tekrar |
+| `hafta içi 7.00 hafta sonu 9.00 uyandır` | İki ayrı tekrar |
+| `15.00 rapor sadece bildirim`, `20.00de sessizce hatırlat` | Alarm çalmaz, bir kez bildirim gelir |
+| `17.00ye kadar faturayı öde`, `en geç 17.00 fatura` | Yarım saat önceye, 16.30'a alarm |
+| `düğün cumartesi 19.00da başlıyor, 17.00de hazırlan` | İşin saatine, 17.00'ye alarm; düğün notta yazar |
+| `sınav 28 aralık 14.00te, bir gün önce aynı saatte hatırlat` | 27 Aralık 14.00'e alarm |
 | `9.00 ve 21.00 ilaç`, `sabah akşam 8.30 ilaç` | İki ayrı alarm |
 | `14.00 değil 15.30da doktor`, `toplantıyı 16.00ya çektik` | Yeni saate alarm |
 | `15.00'ten 20 dk önce çık`, `yarın 14.00 dişçi 1 saat önce hatırlat` | O kadar önceye alarm |
 | `ocağın son iş günü 15.00`, `anneler günü 10.00`, `yılbaşından bir gün önce 16.00` | Hesaplanan güne alarm |
 | `ekmek al`, `ekmek 12.50 tl`, `dün 3'te aradım` | Yapılacak |
-| `fikir yeni proje`, `balkona küçük bir masa koysak güzel olur` | Fikir |
+| `fikir yeni proje`, `balkona küçük bir masa koysak güzel olur`, `balkona hamak iyi fikir` | Fikir |
 | `not: 15.00 yazan kâğıt` | Saat olsa da yapılacak |
 
 - Ne anlaşıldığı, eklemeden önce kutunun altında yazar. Alarm istemiyorsan "Alarmsız"a dokun.
+- Emin olunmayan cümlede kutunun altında tek bir öneri çıkar: "Yalnızca bildirim olsun mu?", "Fikir mi?" ya da "Yapılacak yap". Dokunmazsan bir şey değişmez; aynı notta iki kez geçilen öneri bir daha sorulmaz.
+- "Yalnızca bildirim" telefonun kendi bildirim sesiyle bir kez gelir. Telefon sessizdeyken ses çıkarmaz.
+- "Duştan sonra", "duştan 10 dk sonra" gibi kişiye göre değişen anlarda saat sorulur.
 - "Saat 8" gibi söylenen saatlerde sıradaki 8 alınır. 1 ile 6 arası öğleden sonra sayılır; gece için "gece 3" ya da "03.00" yaz. "7'de uyandır" sabahtır.
 - Dinî bayramların günü her yıl değiştiği için tarih olarak yazılmalıdır: "9 mart 10.00".
 - Olmuş bir işi ya da başkasının sözünü anlatan cümle ("müdür 9.45'te aradı") alarm kurmaz.
@@ -52,6 +62,7 @@ Sağ üstteki ayar düğmesindedir.
 
 ## Ezan, iftar, sahur
 
+- Sabah ezanı imsaktan 40 dakika sonra alınır.
 - İl ve ilçe bir kez seçilir. Vakitler telefonda hesaplanır, internet gerekmez; Diyanet'in yayımladığı vakitlerle karşılaştırıldı.
 - Ezan ve iftar ilçede en son girdiği yere göre ve 3 dakika sonra, imsak en erken girdiği yere göre ve 3 dakika önce alınır.
 - "Sahurda" imsaktan 45 dakika öncedir, ayarlardan değişir.
@@ -60,7 +71,7 @@ Sağ üstteki ayar düğmesindedir.
 
 ## Notu düzenleme
 
-- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, gece ayarı ve "Fikirlere taşı". "Tamam" yalnızca kapatır; notu tamamlamak soldaki yuvarlaktadır.
+- Nota ya da yanındaki üç noktaya dokununca alttan bir sekme açılır: yazı, saat, gün, tekrar, tekrarın bitiş günü, "Yalnızca bildirim", gece ayarı ve "Fikirlere taşı". "Tamam" yalnızca kapatır; notu tamamlamak soldaki yuvarlaktadır.
 - Değişiklikler hemen uygulanır. Sekme kapanınca altta altı saniye "Geri al" durur.
 - "Aralıkla" seçilince saat ve dakika tekerlekten ayarlanır; en kısa aralık 5 dakikadır.
 - Notu sola kaydırmak siler; o da geri alınabilir.

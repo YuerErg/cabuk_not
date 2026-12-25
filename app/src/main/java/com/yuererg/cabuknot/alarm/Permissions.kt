@@ -14,7 +14,7 @@ import android.provider.Settings
 
 /** Alarmın zamanında ve ekranda çalması için gereken izinler. */
 enum class Permission(val title: String, val reason: String, val missing: String) {
-    NOTIFICATIONS("Bildirimler", "Alarm çalınca durdurma ekranı açılabilsin.", "Alarm çalar ama durdurma ekranı açılmaz, sessiz hatırlatma görünmez."),
+    NOTIFICATIONS("Bildirimler", "Alarm çalınca durdurma ekranı açılabilsin.", "Alarm çalar ama durdurma ekranı açılmaz, yalnızca bildirimle hatırlatılanlar görünmez."),
     EXACT("Alarm kurma", "Alarm tam dakikasında çalsın.", "Alarm geç çalabilir."),
     FULL_SCREEN("Tam ekran", "Telefon kilitliyken alarm ekranı açılsın.", "Telefon kilitliyken alarm ekranı açılmaz."),
     BATTERY("Pil kısıtlaması olmasın", "Telefon, pil için alarmı geciktirmesin.", "Pil tasarrufu alarmı geciktirebilir."),

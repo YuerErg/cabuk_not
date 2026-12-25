@@ -103,11 +103,11 @@ class NoteAdapter(
 
 /** Notun alt satırı: alarmın durumu, alarm yoksa kayıt zamanı. */
 fun describe(skin: Skin, note: Note): Pair<String, Int> {
-    val name = if (note.silent) "Sessiz hatırlatma" else "Alarm"
+    val name = if (note.silent) "Bildirim" else "Alarm"
     return when {
         note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
         note.waiting && note.repeat != null -> note.repeat.label.capitalizeTr() + (if (note.repeat.night) ", gece de" else "") +
-            (if (note.silent) ", sessiz" else "") + ", sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
+            (if (note.silent) ", yalnızca bildirim" else "") + ", sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
         note.waiting -> "$name ${formatWhen(note.alarmAt)}" to skin.primary
         note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
         note.alarm == AlarmState.RANG -> (if (note.silent) "Hatırlatıldı" else "Çaldı") + ", ${formatWhen(note.alarmAt)}" to skin.muted

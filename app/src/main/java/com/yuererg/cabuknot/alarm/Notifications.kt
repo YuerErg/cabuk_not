@@ -49,7 +49,7 @@ object Notifications {
         }
         val missed = NotificationChannel(MISSED, "Kaçırılan alarmlar", NotificationManager.IMPORTANCE_DEFAULT)
         // Sesi telefonun kendi bildirim sesidir; telefon sessizdeyken çalmaz.
-        val remind = NotificationChannel(REMIND, "Sessiz hatırlatma", NotificationManager.IMPORTANCE_HIGH).apply {
+        val remind = NotificationChannel(REMIND, "Yalnızca bildirim", NotificationManager.IMPORTANCE_HIGH).apply {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         manager(context).createNotificationChannels(listOf(alarm, fallback, missed, remind))
