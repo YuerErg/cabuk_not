@@ -18,7 +18,7 @@ internal object Clauses {
     private const val MONTHS = "(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)"
     private const val PARTS = "(?:sabah|ogleden\\s+sonra|oglen|ogle|ikindi|aksamustu|aksam|gece)"
     private const val WORDS = "(?:on\\s+birde|on\\s+ikide|birde|ikide|ucte|dortte|beste|altida|yedide|sekizde|dokuzda)"
-    private const val CLOCK = "(?:\\d{1,2}[.:]\\d{2}|\\d{1,2}(?:\\s+bucuk|\\s+[0-5]\\d)?'?\\s?[dt][ae]$R|\\d{1,2}(?:\\s+bucuk)?\\s+(?:gibi|civari)|\\d{1,2}'?y?[aeiu]\\s+(?:\\d{1,2}|ceyrek)\\s+(?:gece|kala)|$WORDS$R|saat\\s+\\d|bucukta$R)"
+    private const val CLOCK = "(?:\\d{1,2}[.:]\\d{2}|\\d{1,2}(?:\\s+bucuk|\\s+[0-5]\\d)?'?\\s?[dt][ae](?:ki)?$R|\\d{1,2}(?:\\s+bucuk)?\\s+(?:gibi|civari)|\\d{1,2}'?y?[aeiu]\\s+(?:\\d{1,2}|ceyrek)\\s+(?:gece|kala)|$WORDS$R|saat\\s+\\d|bucukta$R)"
     private val TIMED = Regex("$L$CLOCK")
     private val PARTED = Regex("$L$DAYS\\s+(?:$PARTS[iu]?|gecesi)$R")
     private val DAY = Regex("$L(?:$DAYS(?:lari|leri)?|yarin|bugun|bu\\s+$PARTS|obur\\s+gun|haftaya|her|hafta\\s?(?:ici|sonu)|\\d{1,2}\\s+$MONTHS(?:[dt][ae])?|\\d{1,2}'?s?[iu]nd[ae])$R")

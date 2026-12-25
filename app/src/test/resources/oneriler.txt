@@ -4628,7 +4628,7 @@ carsamba aksami degil persembe aksami 9 da halam aranacak|A|31.12 21.00|-|-|hala
 3 ocakta nikah var 2 ocak akşam 5te takım elbiseyi kuru temizlemeciden al|A|02.01 17.00|-|-|3 ocakta nikah var takım elbiseyi kuru temizlemeciden al|-
 14.00 - 16.00 arası elektrik kesilecekmiş 13.45te bilgisayarı kapat|A|25.12 13.45|-|-|14.00 - 16.00 arası elektrik kesilecekmiş bilgisayarı kapat|-
 kargo 13 ile 18 arasinda gelecekmis saat 1de evde ol|A|25.12 13.00|-|-|kargo 13 ile 18 arasinda gelecekmis saat 1de evde ol|-
-yarın 10daki kahvaltıyı 11e aldık, 10.30da fırından börek alayım|A|26.12 10.30|-|-|10daki kahvaltıyı 11e aldık, fırından börek alayım|-
+yarın 10daki kahvaltıyı 11e aldık, 10.30da fırından börek alayım|A|26.12 10.30|-|-|yarın 10daki kahvaltıyı 11e aldık, fırından börek alayım|-
 gelecek hafta cuma saat 15.00teki sunum için çarşamba sabahı slaytları bitir|A|30.12 09.00|-|-|gelecek hafta cuma saat 15.00teki sunum için slaytları bitir|-
 yarin 8 bucuk gibi cikacagim, cikmadan 10 dakika once copu atmayi hatirlat|A|26.12 08.20|-|-|yarin 8 bucuk gibi cikacagim, copu atmayi hatirlat|-
 akşam değil iş çıkışı kütüphaneye kitabı bırak|A|25.12 18.00|-|-|akşam değil kütüphaneye kitabı bırak|-
@@ -4671,7 +4671,7 @@ yirmi sekiz aralıkta saat on altı kırk beşte muhasebeciyi arayacağım|A|28.
 haftaya bugün saat 10da kan sonucuna bak|A|01.01 10.00|-|-|kan sonucuna bak|-
 haftaya perşembe yerine bu pazar 5te buluşalım dedik, unutturma|A|27.12 17.00|-|-|haftaya perşembe yerine buluşalım dedik, unutturma|-
 yarin aksam yemege 8de bekliyorlar 7de hediye almaya cik|A|26.12 19.00|-|-|yarin aksam yemege 8de bekliyorlar hediye almaya cik|-
-8deki yemek için 7 buçukta evden çıkacaz haber ver|A|25.12 19.30|-|-|yemek için evden çıkacaz haber ver|-
+8deki yemek için 7 buçukta evden çıkacaz haber ver|A|25.12 19.30|-|-|8deki yemek için evden çıkacaz haber ver|-
 otel girişi 14te çıkışı pazar 12de, pazar 11de valizi topla|A|27.12 11.00|-|-|otel girişi 14te çıkışı pazar 12de, valizi topla|SESSIZ
 ders 10.30-12.00 arası, 12.05te hocadan imza al pazartesi|A|28.12 12.05|-|-|ders 10.30-12.00 arası, hocadan imza al|-
 sabahki 6 alarmını boşver yarın 8de kaldır|A|26.12 08.00|-|-|sabahki 6 alarmını boşver kaldır|-
@@ -4727,7 +4727,7 @@ doktor 4 hafta sonra gel dedi, o güne saat 9da randevu hatırlatması koy|A|22.
 yarın gün boyu evdeyim ama 3 ile 4 arası toplantı var 2.55te mikrofonu kontrol et|A|26.12 14.55|-|-|gün boyu evdeyim ama 3 ile 4 arası toplantı var mikrofonu kontrol et|-
 her gün sabah dokuzda değil on buçukta mola hatırlat|A|25.12 10.30|H1234567|-|mola|SESSIZ
 perşembeye kadar her akşam 8de sunuma çalış|A|25.12 20.00|H1234567>31.12|-|sunuma çalış|-
-bugün 5teki servis iptalmiş, 5 buçuktakine yetişeyim diye 5i çeyrek geçe haber ver|A|25.12 17.15|-|-|5teki servis iptalmiş, 5 buçuktakine yetişeyim diye haber ver|-
+bugün 5teki servis iptalmiş, 5 buçuktakine yetişeyim diye 5i çeyrek geçe haber ver|A|25.12 17.15|-|-|bugün 5teki servis iptalmiş, 5 buçuktakine yetişeyim diye haber ver|-
 3 gün sonra pazartesi oluyor, o gün 8.45te ikametgah almaya git|A|28.12 08.45|-|-|pazartesi oluyor, o gün ikametgah almaya git|-
 yarın 8de 8 buçukta ve 9da üç kere kaldır beni|A|26.12 08.00;26.12 08.30;26.12 09.00|-|-|üç kere kaldır beni|-
 sali 2 de degil 4 te, hocanin ofisine ugra|A|29.12 16.00|-|-|hocanin ofisine ugra|-
