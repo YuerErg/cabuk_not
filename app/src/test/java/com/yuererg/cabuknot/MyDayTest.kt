@@ -75,7 +75,8 @@ class MyDayTest {
             for ((way, sign) in ways) for (command in listOf("alarm kur", "hatırlatıcı koy", "bi alarm kursana", "alarm kurar mısın")) {
                 val s = "$word $amount$way $command"
                 assertEquals(s, base.plusMinutes(sign * minutes).toString(), at(s))
-                assertEquals(s, "Hatırlatma", read(s).text)
+                val note = read(s).text
+                assertTrue("$s: $note", if (word[0].isDigit()) note == "Hatırlatma" else note.endsWith(", $minutes dk " + if (sign < 0) "önce" else "sonra"))
             }
         for (s in listOf("yemeğe", "yemek için", "yemek saatine", "yemek vakti için")) assertEquals(s, "2026-12-25T19:00", at("$s alarm kur"))
         assertEquals(at("iftarda alarm kur"), at("iftara alarm kur"))
