@@ -25,6 +25,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         m = numbers(m)
         for (pattern in NAMES) m = m.replace(pattern) { hide(it) }
         for ((pattern, new) in UNITS) m = m.replace(pattern, new)
+        for ((pattern, new) in TALKED) m = m.replace(pattern, new)
         for ((pattern, new) in dates) m = m.replace(pattern, new)
         repeat(2) { for ((pattern, new) in dateShifts) m = m.replace(pattern, new) }
         m = rightDay(m)
@@ -115,7 +116,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             val group = words.subList(i, end + 1)
             val last = group.last()
             val values = group.flatMap { it.values }
-            if (values.size == 1 && !last.half && !single(values[0], last.suffix, if (i == 0) before else "", if (end == words.size - 1) after else "", sentence.original(places[end]))) {
+            if (values.size == 1 && !last.half && !single(values[0], last.suffix, if (i == 0) before else "", if (end == words.size - 1 || words[end].suffix in ABLATIVE) s.substring(places[end].last + 1) else "", sentence.original(places[end]))) {
                 if (words.size == 1) return null
                 out.append(' ').append(s.substring(places[i]))
             } else {
@@ -154,17 +155,23 @@ class Rewriter(now: LocalDateTime, private val original: String) {
      */
     private fun single(value: Int, suffix: String, before: String, after: String, place: IntRange): Boolean {
         val timeBefore = TIME_BEFORE.containsMatchIn(before)
-        if (suffix.isEmpty()) return value != 1 || ONE_UNIT.containsMatchIn(after) || before.endsWith("saat ")
+        if (suffix.isEmpty()) return value != 1 || (LIKE_AFTER.containsMatchIn(after) && (before.isBlank() || DAY_LEAD.containsMatchIn(before))) || ONE_UNIT.containsMatchIn(after) || before.endsWith("saat ")
+        if (suffix in ABLATIVE) {
+            val shift = SHIFT_AFTER.find(after) ?: return timeBefore
+            return shift.groupValues[1].isNotEmpty() || (value != 1 && value != 10 && !shift.value.trim().startsWith("sonra"))
+        }
         if (suffix in OF_MONTH) return MONTH_BEFORE.containsMatchIn(before) || PART_OF.containsMatchIn(before)
         val past = PAST_TO_AFTER.find(after)
         // "ona 10 var": saat değil, kişi
         if (past != null && past.value.endsWith("var") && (value == 1 || value == 10) && !timeBefore) return false
         if (timeBefore || past != null) return true
         if (suffix in LOCATIVE) {
+            if (WAKE_AFTER.containsMatchIn(after)) return true
             if (value == 5) return 'ş' in original.substring(place).lowercase()
             return value != 1 && value != 10
         }
-        return ABOUT_AFTER.containsMatchIn(after) && value != 1 && value != 10
+        if (suffix in TO && UNTIL_AFTER.containsMatchIn(after)) return value != 10 || DAY_LEAD.containsMatchIn(before)
+        return ABOUT_AFTER.containsMatchIn(after) && (before.isBlank() || DAY_LEAD.containsMatchIn(before) || value != 1 && value != 10)
     }
 
     // ---------------- Tarihler ----------------
@@ -197,6 +204,26 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         !(it == "pazar" && name.startsWith("pazart")) }
 
     private val dates: List<Pair<Regex, (MatchResult) -> String?>> = listOf(
+        // "pazartesiden itibaren", "1 şubattan başlayarak": başlangıç günü tek yazıma çevrilir.
+        rx("(haftaya\\s+|gelecek\\s+hafta\\s+)?($DAYS)(?:\\s+gunu)?n?[dt][ae]n\\s+$FROM_NOW") to { m ->
+            val day = weekday(m.groupValues[2])
+            text(if (m.groupValues[1].isNotEmpty()) week(1, day) else today.with(TemporalAdjusters.next(DayOfWeek.of(day + 1)))) + START
+        },
+        rx("(\\d{1,2})\\s+($MONTH_NAMES)'?[td][ae]n\\s+$FROM_NOW") to { m ->
+            runCatching { text(next(MONTHS.indexOf(m.groupValues[2]) + 1, m.groupValues[1].toInt())) + START }.getOrNull()
+        },
+        rx("(yarin|obur\\s+gun|haftaya|gelecek\\s+hafta|yeni\\s+yil|yilbasi|ay\\s?basi)(?:n?[dt][ae]n|d[ae]n)\\s+$FROM_NOW") to { m ->
+            text(when (m.groupValues[1].take(3)) {
+                "yar" -> today.plusDays(1)
+                "obu" -> today.plusDays(2)
+                "yen", "yil" -> next(1, 1)
+                "ay ", "ayb" -> YearMonth.from(today).plusMonths(1).atDay(1)
+                else -> week(1, 0)
+            }) + START
+        },
+        rx("(?:haftanin\\s+)?(?:tatil\\s+gunleri(?:nde)?|hafta\\s+sonlarinda)$R") to { "hafta sonlari" },
+        rx("(?:mesai|is)\\s+gunlerinde$R") to { "hafta ici" },
+        rx("her\\s+hafta\\s?basi(?:nda)?$R") to { "her pazartesi" },
         rx("yarin\\s+degil\\s+(?=obur)") to { "" },
         rx("obur(?:ku|su)?\\s+gun(?:e|u|ku)?$R") to { "obur gun" },
         rx("(ertesi\\s+gun|bugun)(?:e)$R") to { it.groupValues[1] },
@@ -308,6 +335,10 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         /** "16.00ya çektik" ile bulunan yeni saatin işareti; klavyeden yazılamaz. */
         const val MOVED_MARK = "\u0001"
 
+        /** Tekrarın başlangıç gününün işareti: "28.12.2026'dan itibaren". */
+        const val START = "'dan itibaren"
+        const val FROM_NOW = "(?:itibaren|baslayarak|baslayip|beri\\s+degil)(?![\\p{L}\\p{N}])"
+
         private val compiled = HashMap<String, Regex>()
 
         /** Kalıplar bir kez derlenir; cümle her tuşta yeniden okunur. */
@@ -351,6 +382,17 @@ class Rewriter(now: LocalDateTime, private val original: String) {
         const val ONE = "sifir|bir|iki|uc|dor[td]|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan|yuz"
         const val NUMBER_WORD = "(?:$ONE)+(?:bucu(?:k|ga|gu)(?:ta|tan|taki)?)?[a-z]{0,5}"
         val NUMBER_WORDS = rx("$NUMBER_WORD(?:\\s+$NUMBER_WORD)*$R")
+        val ABLATIVE = setOf("den", "dan", "ten", "tan")
+        private const val HOW_LONG = "(?:\\d{1,3}|yarim|ceyrek|(?:$ONE)(?:\\s+(?:$ONE))?)(?:\\s+bucuk)?\\s*(?:saat|sa|dakika|dakka|dk|dak)"
+        /** "üçten yarım saat sonra", "beşten önce" */
+        val SHIFT_AFTER = Regex("^\\s+($HOW_LONG\\s+)?(?:once|evvel|sonra)(?![a-z])")
+        private val TO = setOf("e", "a", "ye", "ya")
+        /** "ikiye kadar bitir"; "ona kadar say" değil. */
+        private const val COUNTING = "(?:say|indir|ogren|cik|dus|carp)[a-z]*$R"
+        val UNTIL_AFTER = Regex("^\\s+kadar(?![a-z])(?!\\s+$COUNTING)")
+        val WAKE_AFTER = Regex("^\\s+(?:kaldir|uyan|kalk)")
+        val LIKE_AFTER = Regex("^\\s+(?:gibi|civari|sularinda)(?![a-z])")
+        val DAY_LEAD = Regex("(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|yarin|bugun|gunu|ogle|oglen|gece)\\s+$")
         val TIME_BEFORE = Regex("(?<!\\p{L})(?:saat|sabah|ogle|oglen|ogleden\\s+sonra|ikindi|aksam|gece|karsi|karsi)\\s+$")
         val PART_OF = Regex("(?:sabahin|gecenin|aksamin|oglenin|oglen(?:in)?)\\s+$")
         val MONTH_BEFORE = Regex("$MONTH_OF\\s+$")
@@ -503,13 +545,45 @@ class Rewriter(now: LocalDateTime, private val original: String) {
             rx("(\\d{1,2}[.:]\\d{2}(?:\\s+(?:ile|ve|-)\\s+\\d{1,2}[.:]\\d{2})?)(?=\\s+(?:kism[a-z]*|dakikasi[a-z]*|saniye[a-z]*|arasindaki|sayili|oraninda|seviyesi[a-z]*|" +
                 "suruyor|surer|eninde|boyunda|alarmini|alarminin|suyla|cizim|gno)$R)"),
             rx("(\\d{1,2}[./]\\d{1,2}[./]\\d{4})(?=\\s+(?:tarihli|tarihinde|dogumlu|dogum))"),
+            // şifre, puan, ölçü, adres: ekle söylenmeyen ("14.55te" olmayan) sayı, adın değeridir
+            rx("(?:sifre|parola|pin|kod|kilidi?|puan|not(?:u|um|umuz)|skor|derece(?:m|miz)|tansiyon|nabiz|ates|seker|kolesterol|hemoglobin|vitamin|deger|sonuc|tahlil|olcu|olcum|genislig|derinlig|yukseklig|uzunlug|" +
+                "eni|boyu|cap|ekran|monitor|oran|numara|vagon|koltuk|sure(?=\\s+\\d)|ayet|madde|surum|versiyon|yazilim|firmware|fiyat|ucret|bedeli|tutar)[a-z]*" +
+                "(?:\\s+(?!saat$R)[a-z]+){0,2}?\\s*:?\\s+(\\d{1,2}[.:][0-5]\\d(?!\\s+saat)(?:\\s+(?:ve|ile|degil)\\s+[\\d.:]+)?)(?=$R(?!\\s?'?(?:[dt][ae]|y?[ae]|gibi)$R))(?!.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
+            // "blok b daire 14.05": sonda kalan sayı
+            rx("(?:blok|daire|kat|no|adres[a-z]*|bilet[a-z]*|kilosu|kahve|sut|ekmek|su|hat|suresi)(?:\\s+[a-z]+){0,2}\\s+(\\d{1,2}[.:]\\d{2})(?=\\s*[.!]*$)"),
+            rx("(\\d{1,2}[.:]\\d{2})(?=\\s+(?:inc|lts|mmol|plakali|uzerinden|numarali|santim|metre|cm|mm|sokak|cadde|tuttu|oldu(?!\\s+mu)|olmus|cikti|yazdi|kapida)$R)"),
             // geçmişe bağlı saatler: dün 14.00te, geçen salı 11.30da, az önce 09.45te, 09.00dan beri
             rx("(?:dun|gecen|evvelsi|evvelki|az\\s+once|demin)((?:\\s+(?:hafta|ay|yil|sene|gun|gece|saat|$DAYS(?:lari|leri)?|$PARTS))*\\s+$CLK(?:\\s+(?:gibi|sularinda))?)"),
             rx("(\\d{1,2}(?:[.:]\\d{2})?'?(?:den|dan|ten|tan))(?=\\s+beri$R)"),
             // "9.00da içtim 15.00te tekrar iç"
             rx("(\\d{1,2}[.:]\\d{2}'?[dt][ae])(?=\\s+[a-z]{2,}[dt][iu][mk]\\s.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
             // "banka 17.00de kapanıyor 16.15te git": sonraki saat asıl olandır
-            rx("(\\d{1,2}[.:]\\d{2}'?[dt][ae])(?=\\s+(?:kapaniyor|bitiyor|basliyor)[a-z]*\\s.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
+            rx("(\\d{1,2}[.:]\\d{2}'?[dt][ae])(?=\\s+(?:kapaniyor|bitiyor|basliyor)[a-z]*\\s(?!.*(?:bitiyor|bitecek|sona\\s+er)).*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
+        )
+
+        /** Saatten sonra gelirse onun saat değil miktar olduğunu gösterenler: "üç buçuk kilo", "4 30 ölçüsünde" */
+        private const val MEASURE = "(?:kilo|kg|gram|gr$R|litre|lt$R|metre|cm$R|mm$R|santim|milim|porsiyon|numara|lira|tl$R|kurus|dolar|euro|adet|tane|paket|kisi|dilim|sayfa|yas|beden|ayar$R|vites|derece|" +
+            "puan|inc|ton$R|bardak|kasik|dakika|saat|saniye|gun$R|gunluk|hafta|ay$R|aylik|yil|motor|yag|celik|skor|kod|olcu|oran|oda|kat$R|daire|katli|kapasite|bin$R|milyon|yuz$R|degil|x$R|" +
+            "gecti|gecm|var$R|hisse|cesit|tur$R|cift|sise|kasa|koli|kutu|parca|takim|duzine)"
+        private const val LEAD = "(?:^|(?<=(?:$DAYS|yarin|bugun|gunu|haftaya|sabah|oglen|ogle|aksam|gece)\\s))"
+        private const val FROM_CLOCK = "(?:saat\\s+)?(\\d{1,2})(?:[.:](\\d{2})|\\s+(bucuk))?"
+        private const val LONG_WAY = "((?:\\d{1,3}|yarim|ceyrek)(?:\\s+bucuk)?\\s*(?:saat|dakika)(?:\\s+\\d{1,2}\\s*dakika)?)"
+        private fun from(m: MatchResult) = "saat " + m.groupValues[1] + (if (m.groupValues[2].isNotEmpty()) "." + m.groupValues[2] else if (m.groupValues[3].isNotEmpty()) ".30" else "") + "'ten "
+
+        /** Konuşurken eksiz ya da dolaylı söylenen saatler. */
+        val TALKED: List<Pair<Regex, (MatchResult) -> String?>> = listOf(
+            // 17.00'den önce, 5'ten 10 dk önce, 17.30'un yarım saat öncesine, 16.00 öncesine
+            rx("$FROM_CLOCK\\s?'?[dt][ae]n\\s+(?:$LONG_WAY\\s+)?(?:once|evvel)(?:s[iu](?:n[ae]|nd[ae])?)?$R(?!\\s+davran)") to { from(it) + it.groupValues[4].ifEmpty { "30 dakika" } + " once" },
+            rx("$FROM_CLOCK\\s?'?[dt][ae]n\\s+$LONG_WAY\\s+sonra(?:s[iu](?:n[ae]|nd[ae])?)?$R") to { from(it) + it.groupValues[4] + " sonra" },
+            rx("$FROM_CLOCK\\s?'?(?:n?[iu]n)?\\s+(?:$LONG_WAY\\s+)?(once|sonra)s[iu](?:n[ae]|nd[ae])?$R") to { from(it) + it.groupValues[4].ifEmpty { "30 dakika" } + " " + it.groupValues[5] },
+            rx("(?:saat\\s+)?(\\d{1,2})[.:](\\d{2})()\\s+(?:olmadan|gelmeden|bulmadan)$R(?:\\s+once$R)?") to { from(it) + "30 dakika once" },
+            rx("saat\\s+(\\d{1,2})()(?:\\s+(bucuk))?\\s+(?:olmadan|gelmeden|bulmadan)$R(?:\\s+once$R)?") to { from(it) + "30 dakika once" },
+            rx("(?:saat\\s+)?(\\d{1,2})'?\\s?(?:y?[ae])(?=\\s+kadar$R(?!\\s+$COUNTING))") to { "saat ${it.groupValues[1]}'e" },
+            // "iki üç arası"
+            rx("(\\d{1,2})\\s+(\\d{1,2})(?=\\s+aras(?:i|inda)$R)") to { m -> if (m.groupValues[2].toInt() != m.groupValues[1].toInt() + 1) null else "${m.groupValues[1]}-${m.groupValues[2]}" },
+            // "yarın beş buçuk berber", "dört otuz eczane", "3 15 bankaya uğra"
+            Regex("$LEAD(\\d{1,2})\\s+bucuk(?=\\s*$|\\s+(?!$MEASURE)[a-z])(?!\\s+[a-z]+(?:[dt][iu][mk]?|m[iu]s)$R)") to { m -> if (m.groupValues[1].toInt() > 23) null else "saat ${m.groupValues[1]} bucuk" },
+            Regex("$LEAD(\\d{1,2})\\s+([0-5][05])(?=\\s*$|\\s+(?!$MEASURE)[a-z])(?!\\s+(?:\\S+\\s+)?(?:$MEASURE))") to { m -> if (m.groupValues[1].toInt() > 23) null else "${m.groupValues[1]}.${m.groupValues[2]}" },
         )
 
         private const val DAY_LIST = "(?:$DAYS|hafta\\s?sonu)(?:(?:\\s*,\\s*|\\s+ve\\s+|\\s+)(?:$DAYS))*"

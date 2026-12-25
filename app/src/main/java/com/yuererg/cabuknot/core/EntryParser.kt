@@ -56,7 +56,9 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     fun parse(raw: String, nowMs: Long = System.currentTimeMillis()): Entry = parseAll(raw, nowMs).first()
 
     /** "her gün 9.00 ve 21.00 ilaç" iki ayrı alarmdır; çoğu cümleden tek sonuç çıkar. */
-    fun parseAll(raw: String, nowMs: Long = System.currentTimeMillis()): List<Entry> {
+    fun parseAll(raw: String, nowMs: Long = System.currentTimeMillis()): List<Entry> = parseAll(raw, nowMs, nested = false)
+
+    private fun parseAll(raw: String, nowMs: Long, nested: Boolean): List<Entry> {
         val text = Normalizer.normalize(raw, Normalizer.Form.NFC).trim()
         val spoken = spoken(fold(text))
         val f = spoken.s
@@ -65,6 +67,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         val now = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(nowMs), zone)
         if (!ANY_CLOCK.containsMatchIn(f)) {
             val found = moments().find(f)
+            if (found != null && Context.describes(f, found.range)) return listOf(Entry(if (soundsLikeIdea(f)) Kind.IDEA else Kind.TODO, text))
             // "8 saatte bir tok karnına", "sabah aç karnına": vakit zaten belliyse söz nota kalır.
             val settled = found != null && (INTERVAL.containsMatchIn(Rewriter(now, text).rewrite(spoken).s) || ((found is Found.Ask || f.substring(found.range).endsWith("karnina")) && plainRead(text, spoken, now).kind == Kind.ALARM))
             if (found is Found.Ask && soundsLikeIdea(f)) return listOf(Entry(Kind.IDEA, text))
@@ -72,10 +75,29 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         }
 
         val sentence = Rewriter(now, text).rewrite(spoken)
-        fun read(m: Mapped) = try {
-            Reading(text, m, now).entry()
+        fun read(m: Mapped): Entry = try {
+            // "pazartesiden itibaren her gün 9.00": tekrar o günden başlar.
+            val start = START_DAY.find(m.s)
+            val e = Reading(text, if (start == null) m else m.replace(START_DAY) { "" }, now).entry()
+            if (start == null) e
+            else if (e.kind != Kind.ALARM || e.repeat == null) Reading(text, m, now).entry()
+            else {
+                val (d, mo, y) = start.destructured
+                val first = LocalDate.of(y.toInt(), mo.toInt(), d.toInt()).atStartOfDay()
+                val clock = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.alarmAt), zone).toLocalTime()
+                val at = if (e.repeat.everyMin > 0) first.toLocalDate().atTime(MyDay.current.minute("sabah") / 60, MyDay.current.minute("sabah") % 60)
+                    else e.repeat.next(first.toLocalDate().atTime(clock), first.minusMinutes(1))
+                if (at > now) e.copy(alarmAt = at.atZone(zone).toInstant().toEpochMilli()) else e
+            }
         } catch (_: DateTimeException) {
             Entry(Kind.TODO, text, hint = "Böyle bir tarih yok, alarm kurulmayacak")
+        }
+
+        // Ayrı işler ayrı ayrı okunur; her birinin notunda yalnızca kendi işi kalır.
+        if (!nested) Jobs.split(sentence.s)?.let { parts ->
+            val texts = parts.map { part -> part.keep.joinToString(" ") { text.substring(sentence.original(it)) }.replace(SPACES, " ").trim() }
+            val jobs = texts.map { parseAll(it, nowMs, nested = true) }
+            if (jobs.all { it.size == 1 && it[0].kind == Kind.ALARM } && jobs.map { it[0].alarmAt }.toSet().size == jobs.size) return jobs.map { it[0] }.sortedBy { it.alarmAt }
         }
 
         val several = severalParts(sentence) ?: severalMixed(sentence) ?: severalDelays(sentence) ?: severalDates(sentence) ?: severalTimes(sentence)
@@ -86,6 +108,12 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             }
         }
         val entry = read(sentence)
+        // "bulaşık yıkarken müzik aç": saati bilinmeyen anda susulmaz, sorulur; seçilince Günüm'e eklenebilir.
+        if (entry.kind == Kind.TODO && (entry.hint == null || entry.hint == NEED_CLOCK) && !ANY_CLOCK.containsMatchIn(f) && !soundsLikeIdea(f)) Context.event(f)?.let { event ->
+            val said = text.substring(spoken.original(event))
+            val soon = listOf(30L, 60L, 120L).map { now.plusMinutes(it) }.map { (it.hour * 60 + (it.minute + 4) / 5 * 5) % 1440 }
+            return listOf(Entry(Kind.TODO, text, hint = "“$said” saat kaçta? Seç ya da yaz", options = soon, momentName = said))
+        }
         return listOf(if ((entry.kind == Kind.TODO || entry.hint?.startsWith("Saat yazmadın") == true) && soundsLikeIdea(f)) Entry(Kind.IDEA, text) else entry)
     }
 
@@ -93,7 +121,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
      * Başında "fikir" yazmasa da öneri gibi kurulan cümle: "balkona küçük bir masa koysak güzel olur".
      * Saat ya da belli bir gün yazılmışsa uygulanmaz. "doktora gitsem iyi olur" kendine verilen iştir, fikir değildir.
      */
-    private fun soundsLikeIdea(f: String) = !IDEA_NOT.containsMatchIn(f) && IDEA_LIKE.any { it.containsMatchIn(f) }
+    private fun soundsLikeIdea(f: String) = Ideas.like(f) || (!IDEA_NOT.containsMatchIn(f) && IDEA_LIKE.any { it.containsMatchIn(f) })
 
     private fun plainRead(text: String, spoken: Mapped, now: LocalDateTime) =
         try { Reading(text, Rewriter(now, text).rewrite(spoken), now).entry() } catch (_: DateTimeException) { Entry(Kind.TODO, text) }
@@ -146,7 +174,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
      * Konuşurken söylenen ekleri çözücünün bildiği yalın hale getirir: "iftardan 15 dk öncesine alarm kur",
      * "3'ten sonrasına", "iftara alarm kur", "yemek saati için hatırlatıcı koy".
      */
-    private fun spoken(folded: String): Mapped = Mapped(folded)
+    private fun spoken(folded: String): Mapped = Typo.fix(Mapped(folded))
         .replace(RIGHT_AROUND) { m -> m.groupValues[1] + " 15 dakika " + m.groupValues[2] }
         .replace(FROM_AROUND) { m -> m.groupValues[1] + m.groupValues[2] + " " + m.groupValues[3] }
         .replace(LEFT_TO) { "kala" }
@@ -278,8 +306,9 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             val date = findDate()
             val rest = if (date == null) f else mask(f, date.range)
             val time = findTime(rest) ?: usualTime(rest, date != null)
+            if (time == null && HOW_OFTEN.find(f)?.let { !Context.describes(f, it.range) } == true) return needTime()
             if (time == null) return Entry(
-                Kind.TODO, text, hint = if ((date != null && date.sure) || VAGUE.containsMatchIn(f)) "Alarm için saat de yaz: 9.30 gibi" else null,
+                Kind.TODO, text, hint = if ((date != null && date.sure) || VAGUE.containsMatchIn(f)) NEED_CLOCK else null,
             )
             val hint = when {
                 time.guessed -> "Saat yazmadın, ${clockText(time.time)} seçildi"
@@ -585,6 +614,8 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 if (!dated && !dative && !thisDay && !word.endsWith("leyin") &&
                     (PART_THING.matchesAt(s, m.range.last + 1) || (!adverb && HAPPENS.containsMatchIn(s)))
                 ) continue
+                // "geceleri çalışan eczane bul", "gece terliği al"
+                if (Context.describes(s, m.range) || (!dated && !dative && !adverb && !thisDay && Context.names(s, m.range))) continue
                 val part = part(word)
                 val minute = MyDay.current.minute(if (part == "aksamuzeri") "aksamustu" else if (part.startsWith("ogle") && part != "ogleden sonra") "ogle" else part)
                 val (h, min) = minute / 60 to minute % 60
@@ -753,6 +784,13 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     }
 
     companion object {
+        private val START_DAY = Regex("(\\d{2})\\.(\\d{2})\\.(\\d{4})${Rewriter.START}")
+        /** Ne kadar sık olduğu belli, saati belli değil. */
+        private val HOW_OFTEN = Regex(
+            "(?<![a-z0-9])(?:(?:gunde|haftada|ayda|yilda)\\s+(?:\\d{1,2}|bir|iki|uc|dort|bes|alti|birkac|bir\\s+kac)(?:\\s+(?:kez|kere|defa|gun|sefer))|(?:haftada|ayda|yilda)\\s+(?:bir|1)|" +
+                "arada\\s+(?:bir|sirada)|ara\\s+sira|zaman\\s+zaman|sik\\s+sik|duzenli\\s+olarak)(?![a-z0-9])"
+        )
+        private const val NEED_CLOCK = "Alarm için saat de yaz: 9.30 gibi"
         private const val L = "(?<![\\p{L}\\p{N}.,:/₺\\$€£%])"
         private const val R = "(?![\\p{L}\\p{N}])"
         private const val WORD_NUM = "(?:on\\s+bir|on\\s+iki|on\\s+bes|yirmi\\s+bes|kirk\\s+bes|bir|iki|uc|dort|bes|alti|yedi|" +
@@ -1040,7 +1078,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 "vardi|yatti|satildi|tuttu|kapali|acik|oluyor)$"
         )
         private val RANGE_ANY = Regex("\\d\\s*[\\-–]\\s*\\d")
-        private val WAKE = Regex("$L(?:uyandir|uyan|kalk)")
+        private val WAKE = Regex("$L(?:uyandir|uyan|kalk)|$L(?:beni|bizi|cocu[a-z]*|kizi[a-z]*|oglu[a-z]*)$R.*${L}kaldir|(?:\\d|bucuk)'?[dt][ae]\\s+kaldir|${L}kaldir(?:iver)?\\s+(?:beni|bizi)")
         private val FRACTION = Regex("\\s+(?:\\d|biri?$R)")
 
         private fun number(s: String): Double = when (val t = s.replace(SPACES, " ")) {

@@ -1838,7 +1838,7 @@ yarın sabah 8e alarm kur|ALARM|2026-12-26 08:00|-|Hatırlatma|KESIN
 her gün 09.00 alarm kur|ALARM|2026-12-26 09:00|GUN:1,2,3,4,5,6,7|Hatırlatma|KESIN
 14.30a kadar raporu bitir|ALARM|2026-12-25 14:30|-|14.30a kadar raporu bitir|KESIN
 19.00dan sonra çöpü çıkar|ALARM|2026-12-25 19:00|-|19.00dan sonra çöpü çıkar|KESIN
-yarın 11.00den önce kargoyu ver|ALARM|2026-12-26 11:00|-|11.00den önce kargoyu ver|KESIN
+yarın 11.00den önce kargoyu ver|ALARM|2026-12-26 10:30|-|kargoyu ver|KESIN
 pazartesi 16.00ya kadar imzaları topla|ALARM|2026-12-28 16:00|-|16.00ya kadar imzaları topla|KESIN
 cuma 10.30da avukatı ara|ALARM|2026-12-25 10:30|-|avukatı ara|KESIN
 cuma 09.30da muhasebeyi ara|ALARM|2027-01-01 09:30|-|muhasebeyi ara|KESIN
