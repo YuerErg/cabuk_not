@@ -77,6 +77,12 @@ class NoteSheet(
     private lateinit var onceChip: TextView
     private lateinit var daysChip: TextView
     private lateinit var everyChip: TextView
+    private lateinit var yearChip: TextView
+    private lateinit var endRow: View
+    private lateinit var endChip: TextView
+    private lateinit var endlessChip: View
+    private lateinit var silentRow: View
+    private lateinit var silentSwitch: Switch
     private lateinit var dayRow: View
     private lateinit var dayChips: List<TextView>
     private lateinit var wheels: View
@@ -166,6 +172,15 @@ class NoteSheet(
         onceChip = skin.chip("Tekrar yok") { note()?.let { setAlarm(it.alarmAt, null) } }
         daysChip = skin.chip("Günler") { chooseDays() }
         everyChip = skin.chip("Aralıkla") { chooseEvery() }
+        yearChip = skin.chip("Her yıl") { chooseYear() }
+        endChip = skin.chip("Bitiş günü seç") { pickEnd() }
+        endlessChip = skin.chip("Bitişi kaldır") { edit { it.copy(repeat = it.repeat?.copy(until = 0)) } }
+        endRow = sideways(endChip, endlessChip)
+        val (silent, silentToggle) = skin.switchRow(
+            "Yalnızca bildirim", skin.label(13, 500, skin.muted, "Alarm çalmaz, bir kez bildirim gelir"),
+        ) { on -> edit { it.copy(silent = on) } }
+        silentRow = silent
+        silentSwitch = silentToggle
         dayChips = Repeat.DAY_NAMES.mapIndexed { i, name ->
             skin.chip(SHORT_DAYS[i]) { toggleDay(i) }.apply {
                 setPadding(0, 0, 0, 0)
@@ -196,10 +211,12 @@ class NoteSheet(
         return skin.column().apply {
             addView(status, skin.size(MATCH, WRAP, bottom = 10))
             addView(sideways(clockChip, dayChip, removeChip), skin.size(MATCH, WRAP))
+            addView(silentRow, skin.size(MATCH, WRAP, top = 8))
             addView(skin.label(14, 700, skin.muted, "Tekrar"), skin.size(MATCH, WRAP, top = 18, bottom = 8))
-            addView(sideways(onceChip, daysChip, everyChip), skin.size(MATCH, WRAP))
+            addView(sideways(onceChip, daysChip, everyChip, yearChip), skin.size(MATCH, WRAP))
             addView(dayRow, skin.size(MATCH, WRAP, top = 10))
             addView(wheels, skin.size(MATCH, WRAP, top = 4))
+            addView(endRow, skin.size(MATCH, WRAP, top = 10))
             addView(nightRow, skin.size(MATCH, WRAP, top = 8))
             addView(endRepeat, skin.size(WRAP, 48, top = 6))
         }
@@ -316,12 +333,18 @@ class NoteSheet(
         else { status.text = "Alarm yok"; status.setTextColor(skin.muted) }
         clockChip.text = if (has) "Saat ${formatClock(note.alarmAt)}" else "Saat seç"
         dayChip.text = if (has) "Gün: ${formatDay(note.alarmAt)}" else "Gün seç"
-        dayChip.show(rule == null) // tekrarlıda gün, tekrardan gelir
+        dayChip.show(rule == null || rule.yearDay > 0) // öteki tekrarlarda gün, tekrardan gelir
+        silentRow.show(has)
+        silentSwitch.isChecked = note.silent
+        endRow.show(rule != null)
+        endChip.text = if (rule != null && rule.until > 0) "Son gün ${rule.untilText}" else "Bitiş günü seç"
+        endlessChip.show(rule != null && rule.until > 0)
         removeChip.show(has)
         endRepeat.show(rule != null && !note.done)
         skin.paintChip(onceChip, rule == null)
-        skin.paintChip(daysChip, rule != null && rule.everyMin == 0)
-        daysChip.text = if (rule != null && rule.monthDay > 0) rule.label.capitalizeTr() else "Günler"
+        skin.paintChip(daysChip, rule != null && rule.everyMin == 0 && rule.yearDay == 0)
+        skin.paintChip(yearChip, rule != null && rule.yearDay > 0)
+        daysChip.text = if (rule != null && rule.monthDay > 0) rule.copy(until = 0).label.capitalizeTr() else "Günler"
         skin.paintChip(everyChip, rule != null && rule.everyMin > 0)
         dayRow.show(rule != null && rule.days > 0)
         dayChips.forEachIndexed { i, chip -> skin.paintChip(chip, rule != null && rule.days and (1 shl i) != 0) }
@@ -354,8 +377,17 @@ class NoteSheet(
         change(id) { new }
     }
 
-    private fun setAlarm(at: Long, repeat: Repeat?) =
-        edit { Rules.edited(it, it.text, at, repeat, System.currentTimeMillis()) }
+    private fun setAlarm(at: Long, repeat: Repeat?) {
+        val now = System.currentTimeMillis()
+        if (at > 0 && repeat != null && repeat.nextOrEnd(at, now) == null) {
+            refresh()
+            return tell("Son gün ${repeat.untilText}, ondan önce çalacağı gün yok. Önce bitişi değiştir.")
+        }
+        edit { Rules.edited(it, it.text, at, repeat, now) }
+    }
+
+    /** Tekrarın türü değişince seçilmiş bitiş günü kaybolmaz. */
+    private fun Repeat.withEnd() = copy(until = note()?.repeat?.until ?: 0)
 
     private fun applyText() {
         textWaits = false
@@ -408,14 +440,15 @@ class NoteSheet(
         }
     }
 
-    private fun pickDay() {
+    private fun pickDay(yearly: Boolean = (note()?.repeat?.yearDay ?: 0) > 0) {
         val today = LocalDate.now(zone)
         val start = maxOf(time(note())?.toLocalDate() ?: today, today)
         dialog = DatePickerDialog(activity, { _, y, m, d ->
             val day = LocalDate.of(y, m + 1, d)
             fun set(clock: LocalTime) {
                 val at = day.atTime(clock)
-                if (at <= LocalDateTime.now(zone)) tell("Bugün ${formatClock(ms(at))} geçti. Önce saati değiştir.") else setAlarm(ms(at), null)
+                if (at <= LocalDateTime.now(zone)) tell("Bugün ${formatClock(ms(at))} geçti. Önce saati değiştir.")
+                else setAlarm(ms(at), if (yearly) Repeat(yearDay = Repeat.yearDay(day)).withEnd() else null)
             }
             // Saat zaten seçiliyse yalnızca gün değişir; değilse saat de sorulur.
             time(note())?.let { set(it.toLocalTime()) } ?: askClock(::set)
@@ -428,8 +461,29 @@ class NoteSheet(
     private fun chooseDays() {
         val note = note() ?: return
         if ((note.repeat?.days ?: 0) > 0 || (note.repeat?.monthDay ?: 0) > 0) return
-        val rule = Repeat(days = Repeat.EVERY_DAY)
+        val rule = Repeat(days = Repeat.EVERY_DAY).withEnd()
         if (note.alarmAt > 0) setAlarm(note.alarmAt, rule) else askClock { setAlarm(ms(coming(it)), rule) }
+    }
+
+    private fun chooseYear() {
+        val note = note() ?: return
+        if ((note.repeat?.yearDay ?: 0) > 0) return
+        val day = time(note)?.toLocalDate() ?: return pickDay(yearly = true)
+        setAlarm(note.alarmAt, Repeat(yearDay = Repeat.yearDay(day)).withEnd())
+    }
+
+    private fun pickEnd() {
+        val note = note() ?: return
+        val rule = note.repeat ?: return
+        // Sıradaki çalmadan önce biten tekrar olmaz.
+        val first = maxOf(time(note)?.toLocalDate() ?: LocalDate.now(zone), LocalDate.now(zone))
+        val start = if (rule.until > 0) maxOf(LocalDate.ofEpochDay(rule.until), first) else first
+        dialog = DatePickerDialog(activity, { _, y, m, d ->
+            edit { it.copy(repeat = it.repeat?.copy(until = LocalDate.of(y, m + 1, d).toEpochDay())) }
+        }, start.year, start.monthValue - 1, start.dayOfMonth).apply {
+            datePicker.minDate = ms(first.atStartOfDay())
+            show()
+        }
     }
 
     private fun toggleDay(i: Int) {
@@ -454,7 +508,7 @@ class NoteSheet(
         val now = System.currentTimeMillis()
         val first = if (firstRing > now) firstRing else (now / 60_000 + every) * 60_000
         val night = note()?.repeat?.night == true
-        setAlarm(first, Repeat(everyMin = every, night = night && every < 240))
+        setAlarm(first, Repeat(everyMin = every, night = night && every < 240).withEnd())
     }
 
     /** Aşağı çekilince kapanan kutu. */

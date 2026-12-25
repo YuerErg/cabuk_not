@@ -236,4 +236,43 @@ class RulesTest {
         assertEquals(null, Rules.nextAlarm(listOf(idea), emptySet()))
         assertEquals(Kind.TODO, Rules.moved(idea).kind)
     }
+
+    @Test fun `bitisi olan tekrar son gunden sonra biter`() {
+        val zone = ZoneId.systemDefault()
+        fun at(s: String) = LocalDateTime.parse(s).atZone(zone).toInstant().toEpochMilli()
+        val rule = Repeat(days = Repeat.EVERY_DAY, until = java.time.LocalDate.parse("2027-01-03").toEpochDay())
+        val note = Note(1, Kind.ALARM, "ilaç", 0, at("2027-01-02T09:00"), alarm = AlarmState.WAITING, repeat = rule)
+        val last = Rules.stopped(note, at("2027-01-02T09:01"))
+        assertEquals(at("2027-01-03T09:00"), last.alarmAt)
+        assertEquals(rule, last.repeat)
+        // Son çalma uzun ertelenebilir, sonra not sıradan bir nota döner.
+        assertEquals(at("2027-01-04T09:00"), Rules.snoozed(last, at("2027-01-04T09:00"), at("2027-01-03T09:01")).dueAt)
+        for (ended in listOf(Rules.stopped(last, at("2027-01-03T09:01")), Rules.finished(last, at("2027-01-03T09:01")), Rules.missed(last, at("2027-01-05T09:00")))) {
+            assertNull(ended.repeat)
+            assertTrue(!ended.waiting)
+        }
+        assertEquals(listOf(note), NoteJson.read(NoteJson.write(listOf(note))).notes)
+        // Bitişi geçmiş bir kural uygulanmaz.
+        assertEquals(note, Rules.edited(note, note.text, note.alarmAt, rule, at("2027-01-09T09:00")).copy(repeat = note.repeat))
+    }
+
+    @Test fun `yillik tekrar`() {
+        val rule = Repeat(yearDay = 229)
+        val anchor = LocalDateTime.parse("2028-02-29T10:00")
+        assertEquals(LocalDateTime.parse("2029-02-28T10:00"), rule.next(anchor, anchor))
+        assertEquals(LocalDateTime.parse("2032-02-29T10:00"), rule.next(anchor, LocalDateTime.parse("2031-03-01T00:00")))
+        val note = Note(1, Kind.ALARM, "doğum günü", 0, now + min, alarm = AlarmState.WAITING, repeat = Repeat(yearDay = 314), silent = true)
+        assertEquals(listOf(note), NoteJson.read(NoteJson.write(listOf(note))).notes)
+    }
+
+    @Test fun `sessiz hatirlatma alarm gibi calmaz`() {
+        val silent = alarm(1, now - min).copy(silent = true)
+        assertTrue(Rules.toRing(listOf(silent), now).isEmpty())
+        assertEquals(1, Rules.toNotify(listOf(silent), now).size)
+        // Telefon kapalıyken geçen sessiz hatırlatma kaybolmaz, açılınca gösterilir.
+        val late = silent.copy(alarmAt = now - 100 * min)
+        assertTrue(Rules.overdue(listOf(late), now, emptySet()).isEmpty())
+        assertEquals(1, Rules.toNotify(listOf(late), now).size)
+        assertTrue(Rules.toNotify(listOf(Rules.stopped(silent, now)), now).isEmpty())
+    }
 }

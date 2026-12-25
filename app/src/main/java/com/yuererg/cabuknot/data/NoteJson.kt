@@ -17,10 +17,11 @@ object NoteJson {
         val list = JSONArray()
         for (n in notes) list.put(
             JSONObject().put("id", n.id).put("tur", n.kind.name).put("metin", n.text).put("kayit", n.createdAt)
-                .put("alarm", n.alarmAt).put("ertelenen", n.snoozedTo).put("durum", n.alarm.name).put("bitti", n.done)
+                .put("alarm", n.alarmAt).put("ertelenen", n.snoozedTo).put("durum", n.alarm.name).put("bitti", n.done).put("sessiz", n.silent)
                 .apply {
                     n.repeat?.let {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
+                            .put("tekrarYilGunu", it.yearDay).put("tekrarSonGun", it.until)
                         if (it.sky != null) put("gok", it.sky.name).put("kayma", it.shift)
                     }
                 }
@@ -73,7 +74,7 @@ object NoteJson {
                     snoozedTo = o.optLong("ertelenen"),
                     alarm = AlarmState.valueOf(o.optString("durum", AlarmState.NONE.name)),
                     done = o.optBoolean("bitti"),
-                    repeat = readRepeat(o),
+                    repeat = readRepeat(o), silent = o.optBoolean("sessiz"),
                 )
                 notes[note.id] = note
             } catch (_: JSONException) {
@@ -98,8 +99,10 @@ object NoteJson {
     private fun readRepeat(o: JSONObject): Repeat? {
         val repeat = Repeat(o.optInt("tekrarGunler") and Repeat.EVERY_DAY, o.optInt("tekrarAyGunu"), o.optInt("tekrarDakika"), o.optBoolean("gecede"),
             SkyTime.entries.firstOrNull { it.name == o.optString("gok") }, o.optInt("kayma"),
+            o.optInt("tekrarYilGunu").takeIf { it / 100 in 1..12 && it % 100 in 1..java.time.Month.of(it / 100).maxLength() } ?: 0,
+            o.optLong("tekrarSonGun").coerceAtLeast(0),
         )
-        return repeat.takeIf { it.days > 0 || it.monthDay in 1..31 || it.everyMin > 0 }
+        return repeat.takeIf { it.days > 0 || it.monthDay in 1..31 || it.everyMin > 0 || it.yearDay > 0 }
     }
 
     class Result(val notes: List<Note>, val broken: Int, val quiet: Quiet, val day: MyDay)

@@ -7,6 +7,8 @@ import java.time.ZoneId
 /** Notlar ve alarmlar üzerindeki bütün kararlar. Android'e bağlı değildir, birim testleriyle denetlenir. */
 object Rules {
     const val SNOOZE_MS = 5 * 60_000L
+    /** Sessiz hatırlatmanın bildirimindeki erteleme. */
+    const val REMIND_LATER_MS = 30 * 60_000L
     private const val EVENING = 20
     private const val MORNING = 9
 
@@ -17,30 +19,36 @@ object Rules {
     const val RING_LIMIT_MS = 10 * 60_000L
 
     fun toRing(notes: List<Note>, now: Long): List<Note> =
-        notes.filter { it.waiting && it.dueAt <= now && now - it.dueAt <= LATE_LIMIT_MS }
+        notes.filter { it.waiting && !it.silent && it.dueAt <= now && now - it.dueAt <= LATE_LIMIT_MS }
+
+    /** Saati gelen sessiz hatırlatmalar. Bildirim geç de olsa işe yarar, bu yüzden kaçırılmış sayılmazlar. */
+    fun toNotify(notes: List<Note>, now: Long): List<Note> = notes.filter { it.waiting && it.silent && it.dueAt <= now }
 
     /** @param ringing Şu an çalanlar; on dakikadan uzun çalsalar bile burada kaçırılmış sayılmazlar. */
     fun overdue(notes: List<Note>, now: Long, ringing: Set<Long>): List<Note> =
-        notes.filter { it.waiting && it.id !in ringing && now - it.dueAt > LATE_LIMIT_MS }
+        notes.filter { it.waiting && !it.silent && it.id !in ringing && now - it.dueAt > LATE_LIMIT_MS }
 
     fun nextAlarm(notes: List<Note>, ringing: Set<Long>): Note? =
         notes.filter { it.waiting && it.id !in ringing }.minByOrNull { it.dueAt }
 
     /** Alarm susturuldu; not açık kalır. Tekrarlıysa sıradaki güne kurulur. */
-    fun stopped(note: Note, now: Long) = again(note, now) ?: note.copy(alarm = AlarmState.RANG, snoozedTo = 0)
+    fun stopped(note: Note, now: Long) = again(note, now) ?: ended(note).copy(alarm = AlarmState.RANG, snoozedTo = 0)
 
     /** Alarm ekranında "Bitti". Tekrarlı notta yalnızca bu seferi biter. */
     fun finished(note: Note, now: Long) = again(note, now) ?: stopped(note, now).copy(done = true)
 
-    fun missed(note: Note, now: Long) = again(note, now) ?: note.copy(alarm = AlarmState.MISSED, snoozedTo = 0)
+    fun missed(note: Note, now: Long) = again(note, now) ?: ended(note).copy(alarm = AlarmState.MISSED, snoozedTo = 0)
 
-    private fun again(note: Note, now: Long): Note? = note.repeat?.let {
-        note.copy(alarmAt = it.next(note.alarmAt, now), alarm = AlarmState.WAITING, snoozedTo = 0)
+    private fun again(note: Note, now: Long): Note? = note.repeat?.nextOrEnd(note.alarmAt, now)?.let {
+        note.copy(alarmAt = it, alarm = AlarmState.WAITING, snoozedTo = 0)
     }
+
+    /** Son günü geçen tekrar sıradan bir nota döner; işaretlenip bitirilebilir. */
+    private fun ended(note: Note) = if (note.repeat == null) note else note.copy(repeat = null)
 
     /** Uzun erteleme tekrarlı alarmın sıradaki gününü atlatmaz. */
     fun snoozed(note: Note, until: Long, now: Long): Note {
-        val next = note.repeat?.next(note.alarmAt, now) ?: Long.MAX_VALUE
+        val next = note.repeat?.nextOrEnd(note.alarmAt, now) ?: Long.MAX_VALUE
         return if (next <= until) stopped(note, now) else note.copy(alarm = AlarmState.WAITING, snoozedTo = until)
     }
 
@@ -69,10 +77,10 @@ object Rules {
         val changed = note.copy(text = text)
         return when {
             note.kind == Kind.IDEA -> changed
-            alarmAt <= 0 -> changed.copy(kind = Kind.TODO, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null)
+            alarmAt <= 0 -> changed.copy(kind = Kind.TODO, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, silent = false)
             alarmAt == note.alarmAt && repeat == note.repeat -> changed
             repeat != null -> changed.copy(
-                kind = Kind.ALARM, alarmAt = repeat.next(alarmAt, now), snoozedTo = 0, done = false,
+                kind = Kind.ALARM, alarmAt = repeat.nextOrEnd(alarmAt, now) ?: return note, snoozedTo = 0, done = false,
                 alarm = AlarmState.WAITING, repeat = repeat,
             )
             else -> changed.copy(
@@ -97,7 +105,9 @@ object Rules {
             if (before <= from || !old.covers(before.toLocalTime())) break
             at = before
         }
-        return note.copy(alarmAt = repeat.afterQuiet(at).atZone(zone).toInstant().toEpochMilli())
+        val next = repeat.afterQuiet(at)
+        if (repeat.over(next)) return ended(note).copy(alarm = AlarmState.RANG)
+        return note.copy(alarmAt = next.atZone(zone).toInstant().toEpochMilli())
     }
 
     fun nightChanged(note: Note, night: Boolean, now: Long): Note {
@@ -107,12 +117,12 @@ object Rules {
 
     /** Şehir ya da sahur süresi değişti: güneşe bağlı tekrarların sıradaki saati yeniden hesaplanır. */
     fun replaced(note: Note, now: Long): Note =
-        if (note.repeat?.sky == null || !note.waiting || note.snoozedTo > 0) note else note.copy(alarmAt = note.repeat.next(now, now))
+        if (note.repeat?.sky == null || !note.waiting || note.snoozedTo > 0) note else stopped(note, now)
 
     /** Fikir ile yapılacak arasında taşıma. Fikrin alarmı olmaz. */
     fun moved(note: Note): Note =
         if (note.kind == Kind.IDEA) note.copy(kind = Kind.TODO)
-        else note.copy(kind = Kind.IDEA, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false)
+        else note.copy(kind = Kind.IDEA, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false, silent = false)
 
     /** "Geri al": eski haline dönen notun saati bu arada geçtiyse alarm yeniden çalmaz. */
     fun restored(old: Note, now: Long): Note = if (old.waiting && old.dueAt <= now) stopped(old, now) else old

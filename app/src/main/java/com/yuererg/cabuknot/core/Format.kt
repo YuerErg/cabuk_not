@@ -25,6 +25,10 @@ fun formatDay(ms: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = Z
     }
 }
 
+/** "12 Mayıs", "12 Mayıs 2028" */
+fun dayText(day: java.time.LocalDate, withYear: Boolean): String =
+    DateTimeFormatter.ofPattern(if (withYear) "d MMMM yyyy" else "d MMMM", TR).format(day)
+
 fun formatWhen(ms: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
     "${formatDay(ms, now, zone)} ${formatClock(ms, zone)}"
 

@@ -102,13 +102,16 @@ class NoteAdapter(
 }
 
 /** Notun alt satırı: alarmın durumu, alarm yoksa kayıt zamanı. */
-fun describe(skin: Skin, note: Note): Pair<String, Int> = when {
-    note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
-    note.waiting && note.repeat != null ->
-        "${note.repeat.label.capitalizeTr()}${if (note.repeat.night) ", gece de" else ""}, sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
-    note.waiting -> "Alarm ${formatWhen(note.alarmAt)}" to skin.primary
-    note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
-    note.alarm == AlarmState.RANG -> "Çaldı, ${formatWhen(note.alarmAt)}" to skin.muted
-    note.alarmAt > 0 -> "Alarm kapalı, ${formatWhen(note.alarmAt)}" to skin.muted
-    else -> formatWhen(note.createdAt) to skin.muted
+fun describe(skin: Skin, note: Note): Pair<String, Int> {
+    val name = if (note.silent) "Sessiz hatırlatma" else "Alarm"
+    return when {
+        note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
+        note.waiting && note.repeat != null -> note.repeat.label.capitalizeTr() + (if (note.repeat.night) ", gece de" else "") +
+            (if (note.silent) ", sessiz" else "") + ", sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
+        note.waiting -> "$name ${formatWhen(note.alarmAt)}" to skin.primary
+        note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
+        note.alarm == AlarmState.RANG -> (if (note.silent) "Hatırlatıldı" else "Çaldı") + ", ${formatWhen(note.alarmAt)}" to skin.muted
+        note.alarmAt > 0 -> "$name kapalı, ${formatWhen(note.alarmAt)}" to skin.muted
+        else -> formatWhen(note.createdAt) to skin.muted
+    }
 }

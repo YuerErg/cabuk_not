@@ -67,6 +67,7 @@ class MainActivity : Activity() {
     private lateinit var helper: View
     private lateinit var preview: TextView
     private lateinit var alarmSwitch: TextView
+    private lateinit var silentSwitch: TextView
     private lateinit var choices: android.widget.LinearLayout
     private lateinit var choicesRow: View
     private var choicesFor: Entry? = null
@@ -84,6 +85,9 @@ class MainActivity : Activity() {
     /** Cümlede saat bulundu ama kullanıcı alarm istemedi. */
     private var withoutAlarm = false
     private var alarmFound = false
+    /** "Sessiz" ya da "Sesli" düğmesine basıldıysa; boşsa cümlede yazan geçerlidir. */
+    private var silentChoice: Boolean? = null
+    private var silentNow = false
     private var keyboard = false
     private var deleted: List<Note> = emptyList()
     private var undoAction: () -> Unit = {}
@@ -164,6 +168,7 @@ class MainActivity : Activity() {
             input.setText(s.getString("yazi"))
             input.setSelection(input.text.length)
             withoutAlarm = s.getBoolean("alarmsiz")
+            if (s.containsKey("sessiz")) silentChoice = s.getBoolean("sessiz")
             s.getString("arama")?.let { q ->
                 searchBar.show(true)
                 search.setText(q)
@@ -234,7 +239,10 @@ class MainActivity : Activity() {
             setHorizontallyScrolling(false)
             maxLines = 4
             addTextChangedListener(onChange {
-                if (text.isBlank()) withoutAlarm = false
+                if (text.isBlank()) {
+                    withoutAlarm = false
+                    silentChoice = null
+                }
                 refreshPreview()
             })
             setOnEditorActionListener { _, action, event ->
@@ -261,6 +269,10 @@ class MainActivity : Activity() {
             withoutAlarm = !withoutAlarm
             refreshPreview()
         }
+        silentSwitch = skin.textButton("Sessiz") {
+            silentChoice = !silentNow
+            refreshPreview()
+        }
         choices = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), skin.dp(8)) }
         choicesRow = sideways(choices)
         val chips = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), 0) }
@@ -276,6 +288,7 @@ class MainActivity : Activity() {
                 minimumHeight = skin.dp(48)
                 setPadding(skin.dp(20), 0, skin.dp(8), 0)
                 addView(preview, skin.size(0, WRAP, 1f))
+                addView(silentSwitch, skin.size(WRAP, 48))
                 addView(alarmSwitch, skin.size(WRAP, 48))
             }, skin.size(MATCH, WRAP))
             addView(choicesRow, skin.size(MATCH, WRAP))
@@ -422,6 +435,7 @@ class MainActivity : Activity() {
         out.putString("sekme", tab?.name)
         out.putString("yazi", input.text.toString())
         out.putBoolean("alarmsiz", withoutAlarm)
+        silentChoice?.let { out.putBoolean("sessiz", it) }
         if (searchOpen) out.putString("arama", search.text.toString())
     }
 
@@ -446,8 +460,9 @@ class MainActivity : Activity() {
     /** Çoğu cümleden bir, "9.00 ve 21.00 ilaç"tan iki sonuç çıkar. */
     private fun read(): List<Entry> {
         val raw = input.text.toString()
-        val entries = EntryParser().parseAll(raw)
+        val entries = EntryParser().parseAll(raw).map { e -> if (e.kind == Kind.ALARM) e.copy(silent = silentChoice ?: e.silent) else e }
         alarmFound = entries.first().kind == Kind.ALARM
+        silentNow = entries.first().silent
         return if (withoutAlarm && alarmFound) listOf(Entry(Kind.TODO, raw.trim())) else entries
     }
 
@@ -458,7 +473,7 @@ class MainActivity : Activity() {
         val added = read().mapIndexed { i, entry ->
             Note(
                 firstId + i, entry.kind, entry.text, now, entry.alarmAt,
-                alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat,
+                alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
             )
         }
         val first = added.first()
@@ -468,7 +483,7 @@ class MainActivity : Activity() {
         input.setText("")
         store(NoteStore.save(NoteStore.notes + added))
         if (first.waiting) {
-            Toast.makeText(this, "Alarm: " + added.joinToString(", ") { formatWhen(it.alarmAt) }, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, (if (first.silent) "Sessiz hatırlatma: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) }, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -621,6 +636,8 @@ class MainActivity : Activity() {
         }
         showChoices(entry)
         alarmSwitch.show(alarmFound)
+        silentSwitch.show(alarmFound && !withoutAlarm)
+        silentSwitch.text = if (silentNow) "Sesli" else "Sessiz"
         alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
         showParts()
     }
@@ -662,10 +679,11 @@ class MainActivity : Activity() {
 
     /** "Alarm bugün 15:00", "Alarm her gün 09:00, 21:00" */
     private fun describe(entries: List<Entry>): String {
-        val repeat = entries.first().repeat ?: return "Alarm " + entries.joinToString(", ") { formatWhen(it.alarmAt) }
-        if (repeat.everyMin > 0) return "Alarm ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
-        if (repeat.sky != null) return "Alarm ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
-        return "Alarm ${repeat.label} " + entries.map { formatClock(it.alarmAt) }.sorted().joinToString(", ")
+        val name = if (entries.first().silent) "Sessiz hatırlatma" else "Alarm"
+        val repeat = entries.first().repeat ?: return "$name " + entries.joinToString(", ") { formatWhen(it.alarmAt) }
+        if (repeat.everyMin > 0) return "$name ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
+        if (repeat.sky != null) return "$name ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
+        return "$name ${repeat.label} " + entries.map { formatClock(it.alarmAt) }.sorted().joinToString(", ")
     }
 
     private fun setInput(value: String) {

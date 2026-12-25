@@ -4,6 +4,7 @@ import com.yuererg.cabuknot.core.EntryParser
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.fold
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -136,11 +137,11 @@ class EntryParserTest {
         }
         assertNull(parse("pazar alışverişi").hint)
         assertNotNull(parse("her gün ilaç").hint)
-        assertNotNull(parse("her yıl 12 mayıs 10.00 doğum günü").hint)
+        assertNotNull(parse("her yıl 10.00 kombi bakımı").hint)
     }
 
     @Test fun `anlami saate bagli cumle bozulmaz`() {
-        alarm("15.00'e kadar bitir", "2026-12-25 15:00", "15.00'e kadar bitir")
+        alarm("15.00'e kadar bitir", "2026-12-25 14:30", "15.00'e kadar bitir")
         alarm("15.00'ten sonra ara", "2026-12-25 15:00", "15.00'ten sonra ara")
         alarm("ders 14.30-15.30", "2026-12-25 14:30", "ders 14.30-15.30")
     }
@@ -316,9 +317,9 @@ class EntryParserTest {
                     LocalDateTime.ofInstant(Instant.ofEpochMilli(it.alarmAt), zone).format(minute)
                 },
                 e.repeat?.run {
-                    if (everyMin > 0) "DK:$everyMin" else if (monthDay > 0) "AY:$monthDay"
+                    if (everyMin > 0) "DK:$everyMin" else if (monthDay > 0) "AY:$monthDay" else if (yearDay > 0) "YIL:$yearDay"
                     else "GUN:" + (0..6).filter { days and (1 shl it) != 0 }.joinToString(",") { "${it + 1}" }
-                } ?: "-",
+                }?.plus(if (e.repeat!!.until > 0) ">" + LocalDate.ofEpochDay(e.repeat!!.until) else "") ?: "-",
                 fold(e.text),
             )
             assertEquals(sentence, listOf(kind, times, repeat, fold(note)), actual)
@@ -348,6 +349,53 @@ class EntryParserTest {
         repeat("1 saat 15 dakikada bir su iç", "1 saat 15 dakikada bir", "2026-12-25 11:15", "su iç")
         alarm("2.30 saat sonra ara", "2026-12-25 12:30", "ara")
         alarm("2.30da ilaç", "2026-12-25 14:30", "ilaç")
+    }
+
+    @Test fun `son saatten once calar`() {
+        alarm("17.00ye kadar faturayı öde", "2026-12-25 16:30", "17.00ye kadar faturayı öde")
+        alarm("en geç 17.00de faturayı öde", "2026-12-25 16:30", "en geç 17.00de faturayı öde")
+        alarm("en geç yarın 17.00de faturayı öde", "2026-12-26 16:30", "en geç 17.00de faturayı öde")
+        alarm("gece 00.15e kadar ödevi yükle", "2026-12-25 23:45", "gece 00.15e kadar ödevi yükle")
+        // Yarım saat kalmadıysa on dakika önce, o da geçtiyse tam saatinde.
+        alarm("10.20ye kadar ara", "2026-12-25 10:10", "10.20ye kadar ara")
+        alarm("10.05e kadar ara", "2026-12-25 10:05", "10.05e kadar ara")
+        // Süren iş o saatte biter, aralığın sonu son saat değildir.
+        alarm("17.00ye kadar çalış", "2026-12-25 17:00", "17.00ye kadar çalış")
+        alarm("halı saha 21.00den 22.00ye kadar", "2026-12-25 21:00", "halı saha 21.00den kadar")
+        repeat("her hafta içi 18.00e kadar rapor ver", "hafta içi", "2026-12-25 17:30", "18.00e kadar rapor ver")
+    }
+
+    @Test fun `yillik ve bitisi belli tekrar`() {
+        repeat("her yıl 14 mart 10.00 doğum günü", "her yıl 14 Mart", "2027-03-14 10:00", "doğum günü")
+        repeat("her 14 martta 10.00 doğum günü", "her yıl 14 Mart", "2027-03-14 10:00", "doğum günü")
+        repeat("yılda bir 5 ocak 9.00 sigorta", "her yıl 5 Ocak", "2027-01-05 09:00", "sigorta")
+        repeat("her yıl 25 aralık 9.00 kutlama", "her yıl 25 Aralık", "2027-12-25 09:00", "kutlama")
+        fun last(s: String) = parse(s).repeat?.until?.let { LocalDate.ofEpochDay(it).toString() }
+        for ((s, day) in listOf(
+            "10 gün boyunca 9.00 antibiyotik" to "2027-01-04", "1 hafta her gün 9.00 antibiyotik" to "2027-01-01",
+            "5 ocağa kadar her gün 9.00 ilaç" to "2027-01-05", "2 ay boyunca her pazartesi 10.00 toplantı" to "2027-02-27",
+            "on beş gün boyunca 9.00 ilaç" to "2027-01-09", "yarından itibaren 3 gün boyunca 9.00 ilaç" to "2026-12-28",
+            "mart sonuna kadar her cuma 17.00 rapor" to "2027-03-31", "3 gün boyunca 8 saatte bir ilaç" to "2026-12-27",
+        )) check { assertEquals(s, day, last(s)) }
+        check { assertNull(parse("5 ocağa kadar 9.00 ilaç iç").repeat) }
+        check { assertNull(parse("10 gün sonra 9.00 dişçi").repeat) }
+        check { assertEquals(0L, parse("her 10 günde bir 9.00 filtre").repeat!!.until) }
+        todo("3 gün boyunca kamp yap")
+    }
+
+    @Test fun `sessiz hatirlatma`() {
+        for (s in listOf(
+            "15.00te ilaç iç sessiz hatırlat", "sessiz hatırlatma 15.00 ilaç iç", "15.00te ilaç iç bildirimle hatırlat", "Sessiz 15.00 ilaç iç",
+            "bildirimle hatırlatma 15.00 ilaç iç", "15.00te sessizce hatırlat ilaç iç", "15.00te sadece bildirim gönder ilaç iç",
+            "15.00te ilaç iç bildirim olarak hatırlat", "15.00 ilaç iç sessiz", "15.00te ilaç iç alarm çalmasın", "15.00te ilaç iç bildirim gelsin",
+        )) {
+            alarm(s, "2026-12-25 15:00", "ilaç iç")
+            check { assertTrue(s, parse(s).silent) }
+        }
+        for (s in listOf("15.00 telefonu sessize al", "15.00 telefon sessiz", "15.00te sessiz oda ayırt", "bildirimle ilgili toplantı 15.00",
+            "15.00 müşteriye bildirim gönder", "23.00te ses çıkarmadan kapıyı kapat")) check { assertTrue(s, parse(s).kind == Kind.ALARM && !parse(s).silent) }
+        check { assertTrue(parse("her gün 9.00 vitamin iç sessiz").run { silent && repeat != null }) }
+        check { assertTrue(parse("süt al sessiz hatırlat").run { kind == Kind.TODO && hint != null && !silent }) }
     }
 
     /** Vazgeçme süzgeci gerçek işleri engellemesin. */

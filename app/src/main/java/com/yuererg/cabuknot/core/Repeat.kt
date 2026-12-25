@@ -1,22 +1,26 @@
 package com.yuererg.cabuknot.core
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
- * Alarmın tekrarı; üç alandan yalnızca biri doludur.
+ * Alarmın tekrarı; gün, ay günü, yıl günü ve aralıktan yalnızca biri doludur.
  * @param days Haftanın günleri, pazartesi 1. bit.
  * @param monthDay Ayın günü. Ay kısaysa son gün çalar.
  * @param everyMin Kaç dakikada bir.
  * @param night Sık tekrar gece sessizliğinde de çalsın.
  * @param sky Doluysa saat sabit değildir, her gün güneşe göre yeniden hesaplanır; [shift] dakika farkıdır.
+ * @param yearDay Yılda bir: ay * 100 + gün. 29 Şubat, artık olmayan yılda 28 Şubat'ta çalar.
+ * @param until Çalacağı son gün (epoch günü); 0 ise bitmez.
  */
 data class Repeat(
     val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0, val night: Boolean = false,
     val sky: SkyTime? = null, val shift: Int = 0,
+    val yearDay: Int = 0, val until: Long = 0,
 ) {
 
     /** Gece sessizliği yalnızca bunlara uygulanır ("2 saatte bir su iç"); 4 saat ve üstü (ilaç) hep çalar. */
@@ -25,7 +29,14 @@ data class Repeat(
     /** Bu tekrarın uyacağı sessizlik. */
     fun quiet(setting: Quiet = Quiet.current) = if (frequent && !night) setting else Quiet.OFF
 
-    /** [after] anından sonraki ilk çalma. Saat, ve aralıklı tekrarda başlangıç, [anchor]'dan gelir. */
+    /** [at] son günden sonra mı kalıyor? */
+    fun over(at: LocalDateTime) = until > 0 && at.toLocalDate().toEpochDay() > until
+
+    /** Sıradaki çalma; tekrar bittiyse null. */
+    fun nextOrEnd(anchor: Long, after: Long, zone: ZoneId = ZoneId.systemDefault()): Long? =
+        next(anchor, after, zone).takeUnless { over(LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zone)) }
+
+    /** [after] anından sonraki ilk çalma. Bitiş gününe bakmaz. Saat, ve aralıklı tekrarda başlangıç, [anchor]'dan gelir. */
     fun next(anchor: LocalDateTime, after: LocalDateTime): LocalDateTime {
         if (everyMin > 0) {
             var at = if (anchor > after) anchor else {
@@ -40,6 +51,7 @@ data class Repeat(
                 .map { Sky.at(sky, it, place).plusMinutes(shift.toLong()) }.first { it > after }
         }
         val time = anchor.toLocalTime()
+        if (yearDay > 0) return (0..1).map { inYear(after.year + it).atTime(time) }.first { it > after }
         if (monthDay > 0) {
             val month = YearMonth.from(after)
             return (0L..1L).map { month.plusMonths(it) }
@@ -49,8 +61,11 @@ data class Repeat(
             .first { it > after && days and (1 shl (it.dayOfWeek.value - 1)) != 0 }
     }
 
-    private fun onDay(day: java.time.LocalDate) =
-        if (monthDay > 0) day.dayOfMonth == minOf(monthDay, day.lengthOfMonth()) else days and (1 shl (day.dayOfWeek.value - 1)) != 0
+    private fun inYear(year: Int): LocalDate =
+        YearMonth.of(year, yearDay / 100).let { it.atDay(minOf(yearDay % 100, it.lengthOfMonth())) }
+
+    private fun onDay(day: LocalDate) =
+        if (yearDay > 0) day == inYear(day.year) else if (monthDay > 0) day.dayOfMonth == minOf(monthDay, day.lengthOfMonth()) else days and (1 shl (day.dayOfWeek.value - 1)) != 0
 
     /** Sessiz saate düşen çalma, aralık bozulmadan sessizlikten sonraki ilk sıraya kalır. */
     fun afterQuiet(first: LocalDateTime): LocalDateTime {
@@ -72,7 +87,12 @@ data class Repeat(
         return next(local(anchor), local(after)).atZone(zone).toInstant().toEpochMilli()
     }
 
-    val label: String
+    /** "her gün", "her gün, son gün 3 Ocak" */
+    val label: String get() = plain + if (until > 0) ", son gün $untilText" else ""
+
+    val untilText: String get() = LocalDate.ofEpochDay(until).let { dayText(it, withYear = it.year != LocalDate.now().year) }
+
+    private val plain: String
         get() = if (sky == null) rule else rule + ", " + when {
             shift < 0 -> "${sky.from} ${-shift} dk önce"
             shift > 0 -> "${sky.from} $shift dk sonra"
@@ -88,6 +108,7 @@ data class Repeat(
             everyMin > 0 && everyMin % 60 == 0 -> "${everyMin / 60} saatte bir"
             everyMin > 60 -> "${everyMin / 60} saat ${everyMin % 60} dakikada bir"
             everyMin > 0 -> "$everyMin dakikada bir"
+            yearDay > 0 -> "her yıl " + dayText(LocalDate.of(2028, yearDay / 100, yearDay % 100), withYear = false)
             monthDay == 31 -> "her ayın son günü"
             monthDay > 0 -> "her ayın $monthDay. günü"
             days == EVERY_DAY -> "her gün"
@@ -97,6 +118,8 @@ data class Repeat(
         }
 
     companion object {
+        fun yearDay(day: LocalDate) = day.monthValue * 100 + day.dayOfMonth
+
         const val EVERY_DAY = 127
         const val WORKDAYS = 31
         const val WEEKEND = 96

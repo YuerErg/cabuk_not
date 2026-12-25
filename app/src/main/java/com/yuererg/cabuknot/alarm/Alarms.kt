@@ -18,6 +18,14 @@ object Alarms {
     /** Notlar her değiştiğinde ve telefon/uygulama her başladığında çağrılır. */
     fun sync(context: Context) {
         val now = System.currentTimeMillis()
+        val silent = Rules.toNotify(NoteStore.notes, now)
+        if (silent.isNotEmpty()) {
+            val shown = Notifications.canRemind(context)
+            if (shown) Notifications.remind(context, silent)
+            // Bildirimler kapalıysa kullanıcı görmemiştir; notta "kaçırıldı" yazar.
+            NoteStore.change(silent.mapTo(HashSet()) { it.id }) { if (shown) Rules.stopped(it, now) else Rules.missed(it, now) }
+        }
+        Notifications.dropOldReminders(context)
         val late = Rules.overdue(NoteStore.notes, now, Ringing.ids)
         if (late.isNotEmpty()) {
             NoteStore.change(late.mapTo(HashSet()) { it.id }) { Rules.missed(it, now) }
