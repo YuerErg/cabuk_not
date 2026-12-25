@@ -53,6 +53,8 @@ internal object Ideas {
         // "... projesi", "... kutu oyunu", "... abonelik modeli": eylemsiz, uzun bir ad
         Regex("^(?:\\S+\\s+){3,}(?:projesi|platformu|servisi|modeli|agi|sistemi|serisi|oyunu|baskisi|odasi|takvimi|denemesi|maratonu|senligi|rehberi|uygulamasi|eklentisi|kulubu|atolyesi|muzesi|belgeseli|haritasi)$END"),
         Regex("^(?:hayalim|hayalimiz)$R"),
+        // "mutfağa baharat rafı fikri"
+        Regex("^(?:\\S+\\s+){2,}fikri$END"),
     )
 
     /** Alışveriş, koşul, kendine verilen iş, belli bir gün. */

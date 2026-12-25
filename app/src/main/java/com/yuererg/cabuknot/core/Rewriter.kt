@@ -563,7 +563,7 @@ class Rewriter(now: LocalDateTime, private val original: String) {
                 "(?:\\s+(?!(?:saat|$TASK_VERBS)$R|(?:toplanti|randevu|sunum|egitim|kontrol|ders|sinav|degisim|guncelleme|bakim|olcum|gorusme)[a-z]*$R|[a-z]+m[ae]s[iu]$R)[a-z]+){0,2}?\\s*:?\\s+(\\d{1,2}[.:][0-5]\\d(?!\\s+saat)(?:\\s+(?:ve|ile|degil)\\s+[\\d.:]+)?)(?=$R(?!\\s?'?(?:[dt][ae]|y?[ae]|gibi)$R))(?!.*\\d{1,2}[.:]\\d{2}'?[dt][ae]$R)"),
             // "blok b daire 14.05": sonda kalan sayı
             rx("(?:blok|daire|kat|no|adres[a-z]*|bilet[a-z]*|kilosu|hat|suresi)(?:\\s+(?!$TASK_VERBS$R)[a-z]+){0,2}\\s+(\\d{1,2}[.:]\\d{2})(?=\\s*[.!]*$)"),
-            rx("(\\d{1,2}[.:]\\d{2})(?=\\s+(?:inc|lts|mmol|plakali|uzerinden|numarali|santim|metre|cm|mm|sokak|cadde|tuttu|oldu(?!\\s+mu)|olmus|cikti|yazdi|kapida)$R)"),
+            rx("(\\d{1,2}[.:]\\d{2})(?=\\s+(?:inc|lts|mmol|plakali|uzerinden|numarali|santim|metre|cm|mm|(?:sokak|cadde)(?=\\s*$|\\s+(?:no|numara|kat|daire)$R)|tuttu|oldu(?!\\s+mu)|olmus|cikti|yazdi|kapida)$R)"),
             // geçmişe bağlı saatler: dün 14.00te, geçen salı 11.30da, az önce 09.45te, 09.00dan beri
             rx("(?:dun|gecen|evvelsi|evvelki|az\\s+once|demin)((?:\\s+(?:hafta|ay|yil|sene|gun|gece|saat|$DAYS(?:lari|leri)?|$PARTS))*\\s+$CLK(?:\\s+(?:gibi|sularinda))?)"),
             rx("(\\d{1,2}(?:[.:]\\d{2})?'?(?:den|dan|ten|tan))(?=\\s+beri$R)"),
