@@ -123,6 +123,30 @@ class MyDayTest {
         }
     }
 
+    @Test fun `sabah ezani imsaktan kirk dakika sonra`() {
+        MyDay.place = konya
+        val azan = Sky.at(SkyTime.IMSAK, LocalDate.parse("2026-12-26"), konya).plusMinutes(43) // imsakta 3 dakikalık pay var
+        for (s in listOf("sabah ezanında kalk", "sabah namazında kalk", "sabah namazına kaldır", "yarın sabah namazına uyandır")) {
+            assertTrue(s, Math.abs(ChronoUnit.MINUTES.between(azan, LocalDateTime.parse(at(s)))) <= 1)
+        }
+        assertEquals(at("sabah ezanında kalk"), LocalDateTime.parse(at("sabah ezanından önce kalk")).plusMinutes(30).toString())
+        assertEquals(Sky.at(SkyTime.IMSAK, LocalDate.parse("2026-12-26"), konya).toString(), at("imsakta su iç"))
+        // Yazın da güneş doğmadan önce kalır.
+        for (day in 1..365L) LocalDate.parse("2026-12-31").plusDays(day).let {
+            assertTrue("$it", Sky.at(SkyTime.SABAH, it, konya) < Sky.at(SkyTime.SABAH_SONU, it, konya))
+        }
+    }
+
+    @Test fun `yalnizca vakit yazilinca not onun adini alir`() {
+        own("Yemek" to 1140)
+        MyDay.place = konya
+        for ((s, name) in listOf(
+            "sahurda" to "Sahur", "iftarda" to "İftar", "iftara alarm kur" to "İftar", "her gün iftarda" to "İftar", "yemekte" to "Yemek",
+            "cuma namazında" to "Cuma namazı", "akşam ezanında" to "Akşam ezanı", "öğle ezanından 15 dakika öncesine alarm kur" to "Öğle ezanı, 15 dk önce",
+            "yemekten sonra" to "Yemek, 30 dk sonra", "sahurda su iç" to "su iç",
+        )) assertEquals(s, name, read(s).text)
+    }
+
     @Test fun `ezan ve iftar`() {
         assertTrue(read("iftarda ara").needsPlace)
         MyDay.place = konya

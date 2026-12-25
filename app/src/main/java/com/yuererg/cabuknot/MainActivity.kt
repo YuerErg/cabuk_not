@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.InsetDrawable
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
@@ -253,12 +254,14 @@ class MainActivity : Activity() {
         }
         // Kutu boşken mikrofon, yazı varken artı.
         addButton = skin.iconButton(R.drawable.ic_add, "Ekle", skin.onPrimary) { if (speaking) listen() else add() }.apply {
-            background = skin.ripple(skin.box(skin.primary, 12))
+            // Dokunma alanı 56 dp, görünen yeşil 44 dp: üstte, altta ve sağda 6 dp boşluk kalır, köşesi (12) kutununkine (18) paraleldir.
+            background = skin.ripple(InsetDrawable(skin.box(skin.primary, 12), skin.dp(6)))
+            setPadding(skin.dp(16), skin.dp(16), skin.dp(16), skin.dp(16))
         }
         return skin.row().apply {
-            background = skin.box(skin.card, 16, skin.outline)
+            background = skin.box(skin.card, 18, skin.outline)
             addView(input, skin.size(0, WRAP, 1f))
-            addView(addButton, skin.size(48, 48, left = 4, right = 4))
+            addView(addButton, skin.size(56, 56).apply { gravity = Gravity.BOTTOM })
         }
     }
 

@@ -14,7 +14,7 @@ import kotlin.math.tan
 
 /** Vakti güneşe bağlı olanlar; adlar kayıt dosyasına yazılır, değiştirilmez. */
 enum class SkyTime(val at: String, val from: String) {
-    SAHUR("sahurda", "sahurdan"), IMSAK("imsakta", "imsaktan"), GUNES("gün doğumunda", "gün doğumundan"),
+    SAHUR("sahurda", "sahurdan"), IMSAK("imsakta", "imsaktan"), SABAH("sabah ezanında", "sabah ezanından"), GUNES("gün doğumunda", "gün doğumundan"),
     SABAH_SONU("sabah namazı çıkarken", "sabah namazının çıkışından"), OGLE("öğle ezanında", "öğle ezanından"),
     IKINDI("ikindi ezanında", "ikindi ezanından"), AKSAM("akşam ezanında", "akşam ezanından"),
     GUNBATIMI("gün batımında", "gün batımından"), YATSI("yatsı ezanında", "yatsı ezanından"),
@@ -33,6 +33,8 @@ class Place(val province: String, val district: String?, val points: List<Pair<D
  */
 object Sky {
     private const val MARGIN = 3
+    /** Diyanet sabah ezanının okunduğu saati yayımlamaz; imsaktan bu kadar dakika sonra sayılır. */
+    private const val SABAH_AFTER = 40
     private const val TURKEY = 3.0
 
     fun at(time: SkyTime, day: LocalDate, place: Place, sahurLead: Int = MyDay.current.sahurLead): LocalDateTime {
@@ -41,6 +43,7 @@ object Sky {
         fun middle(minutes: (Double, Double) -> Double) = floor(place.points.map { minutes(it.first, it.second) }.average() + 0.5)
         val minute = when (time) {
             SkyTime.IMSAK -> earliest { la, lo -> cross(day, la, lo, -18.0, -1) }
+            SkyTime.SABAH -> middle { la, lo -> cross(day, la, lo, -18.0, -1) } + SABAH_AFTER
             SkyTime.SAHUR -> earliest { la, lo -> cross(day, la, lo, -18.0, -1) } - sahurLead
             SkyTime.SABAH_SONU -> earliest { la, lo -> cross(day, la, lo, HORIZON, -1) - 7 }
             SkyTime.GUNES -> middle { la, lo -> cross(day, la, lo, HORIZON, -1) }

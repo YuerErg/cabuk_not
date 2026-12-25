@@ -21,8 +21,10 @@ internal object Ideas {
         Regex("^(?:[a-z]+\\s+){0,2}(?:fikri|fikir|konusu|konsepti|sozu|yazisi)\\s*:"),
         Regex("^(?:icat|bulus|hayalim|hayal|oneri|proje|senaryo|aklima\\s+geldi|aklimda|soyle\\s+bir\\s+sey(?:\\s+dusundum)?)\\s*:"),
         Regex("$L(?:iyi|guzel|fena|harika|super|mantikli|dahiyane|muhtesem|hos|parlak)\\s+(?:bir\\s+)?fikir(?:\\s+(?:degil|olur|olabilir|bence|aslinda|gibi|sanki))*$END"),
+        // "iyi fikir balkona masa koymak"
+        Regex("^(?:cok\\s+)?(?:iyi|guzel|fena|harika|super|mantikli|dahiyane|muhtesem|hos|parlak)\\s+(?:bir\\s+)?fikir(?!\\s+(?:al|bul|ver|sor|iste|sun)[a-z]*$R)[\\s,:-]+\\S+"),
         Regex("$L(?:fikri|tasarimi|projesi)\\s+(?:cok\\s+)?(?:guzel|iyi|harika|mantikli|hos|super)(?:\\s+(?:aslinda|bence|olur))*$END"),
-        Regex("$L(?:soyle\\s+)?bir\\s+(?:fikrim\\s+var|fikir\\s+geldi)$R|^fikrim\\s+var$R|aklima\\s+(?:soyle\\s+)?(?:bir\\s+)?(?:fikir|sey)\\s+geldi$R"),
+        Regex("$L(?:soyle\\s+)?bir\\s+(?:fikrim\\s+var|fikir\\s+geldi)$R|^(?:guzel\\s+|iyi\\s+)?fikrim\\s+var$R|aklima\\s+(?:soyle\\s+)?(?:bir\\s+)?(?:fikir|sey)\\s+geldi$R"),
         // "neden kimse ... yapmıyor", "niye hala ... yok"
         Regex("^(?:neden|niye|nicin)\\s+(?:hala\\s+|hic\\s+)?kimse$R.*m[iu]yor(?:\\s+(?:ki|anlamiyorum|acaba))*$END"),
         Regex("^(?:neden|niye|nicin)\\s+(?:hala|hic)\\s+.*$L(?:yok|yapilmiyor|yapilmamis)(?:\\s+(?:ki|acaba))*$END"),

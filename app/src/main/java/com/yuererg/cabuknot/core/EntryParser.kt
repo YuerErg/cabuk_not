@@ -165,10 +165,12 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             return try { Reading(text, sentence, now).entry() } catch (_: DateTimeException) { Entry(Kind.TODO, text) }
         }
         val said = text.substring(spoken.original(found.range))
+        // "sahurda" ya da "iftara alarm kur": söylenen tek şey vakitse not onun adını alır.
+        fun Entry.named() = if (this.kind == Kind.ALARM && this.text == NO_NAME) copy(text = momentTitle(found, said)) else this
         return listOf(when (found) {
             is Found.Clock -> read(found.minute).let {
                 val clock = clockText(LocalTime.of(found.minute / 60, found.minute % 60))
-                if (it.kind == Kind.ALARM) it.copy(hint = "“$said” için $clock seçildi") else it
+                if (it.kind == Kind.ALARM) it.copy(hint = "“$said” için $clock seçildi").named() else it
             }
             is Found.Ask -> read(found.options.first()).let {
                 // İş gibi durmuyorsa saat sormanın da anlamı yok.
@@ -187,14 +189,33 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 else if (place == null) Entry(Kind.TODO, text, hint = "Ezan vakti için bir kez şehrini seç", needsPlace = true)
                 else if (e.repeat != null && e.repeat.everyMin == 0) {
                     val repeat = e.repeat.copy(sky = found.time, shift = found.shift)
-                    e.copy(alarmAt = repeat.next(now, now).atZone(zone).toInstant().toEpochMilli(), repeat = repeat, hint = null)
+                    e.copy(alarmAt = repeat.next(now, now).atZone(zone).toInstant().toEpochMilli(), repeat = repeat, hint = null).named()
                 } else {
                     val day = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.alarmAt), zone).toLocalDate()
                     val exact = at(day).let { if (it > now) it else at(day.plusDays(1)) }
-                    e.copy(alarmAt = exact.atZone(zone).toInstant().toEpochMilli(), hint = "${place.district ?: place.province} için hesaplandı")
+                    e.copy(alarmAt = exact.atZone(zone).toInstant().toEpochMilli(), hint = "${place.district ?: place.province} için hesaplandı").named()
                 }
             }
         })
+    }
+
+    private fun momentTitle(found: Found, said: String): String {
+        val f = fold(said)
+        val (name, shift) = when (found) {
+            is Found.Clock -> found.name.replaceFirst("ogleden sonra", "öğleden sonra") to found.shift
+            is Found.Sun -> when {
+                "iftar" in f -> "iftar"
+                "terav" in f -> "teravih"
+                found.friday -> "cuma namazı"
+                "namaz" in f -> mapOf(
+                    SkyTime.SABAH to "sabah", SkyTime.SABAH_SONU to "sabah", SkyTime.OGLE to "öğle", SkyTime.IKINDI to "ikindi",
+                    SkyTime.AKSAM to "akşam", SkyTime.YATSI to "yatsı",
+                )[found.time].orEmpty() + " namazı"
+                else -> SKY_TITLES.getValue(found.time)
+            } to found.shift
+            is Found.Ask -> said to 0
+        }
+        return (if (shift == 0) name else "$name, " + (if (shift < 0) "${-shift} dk önce" else "$shift dk sonra")).trim().capitalizeTr()
     }
 
     /**
@@ -220,6 +241,11 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                     val thick = name.last { it in "aeiou" }.let { it == 'a' || it == 'o' || it == 'u' }
                     name + (if (name.last() in "fstkchp") "t" else "d") + (if (thick) "an" else "en") + " once"
                 }
+        }
+        .replace(WAKE_AT) { m -> "sabah saat ${m.groupValues[1]}'de" }
+        .replace(WAKE_FOR) { m ->
+            // "sabah namazına kaldır", "sahura uyandır"
+            listOf(2, 1).filter { m.value.takeLast(it) in CASE_TO }.map { m.value.dropLast(it) }.firstOrNull { it.length > 3 && moments().knows(it) }?.let { "$it vakti" }
         }
         .replace(FOR_ALARM) { m ->
             // "iftara", "yemeğe", "öğle ezanı için": ancak bilinen bir vaktin adıysa.
@@ -593,7 +619,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
                 pattern.find(fold(left))?.let { left = left.removeRange(it.range).replace(SPACES, " ").trim() }
             }
             left = left.trim(' ', ',', ';', '-', '–', ':', '|', '.')
-            return if (left.isEmpty() || fold(left) == "alarm") "Hatırlatma" else left
+            return if (left.isEmpty() || fold(left) == "alarm") NO_NAME else left
         }
 
         /** @param s Tekrar sözü gizlenmiş cümle: "3.5 saatte bir" 3 Mayıs değildir. */
@@ -857,6 +883,12 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             "(?<![a-z0-9])(?:(?:gunde|haftada|ayda|yilda)\\s+(?:\\d{1,2}|bir|iki|uc|dort|bes|alti|birkac|bir\\s+kac)(?:\\s+(?:kez|kere|defa|gun|sefer))|(?:haftada|ayda|yilda)\\s+(?:bir|1)|" +
                 "arada\\s+(?:bir|sirada)|ara\\s+sira|zaman\\s+zaman|sik\\s+sik|duzenli\\s+olarak)(?![a-z0-9])"
         )
+        private const val NO_NAME = "Hatırlatma"
+        private val SKY_TITLES = mapOf(
+            SkyTime.SAHUR to "sahur", SkyTime.IMSAK to "imsak", SkyTime.SABAH to "sabah ezanı", SkyTime.GUNES to "gün doğumu",
+            SkyTime.SABAH_SONU to "sabah namazı", SkyTime.OGLE to "öğle ezanı", SkyTime.IKINDI to "ikindi ezanı", SkyTime.AKSAM to "akşam ezanı",
+            SkyTime.GUNBATIMI to "gün batımı", SkyTime.YATSI to "yatsı ezanı",
+        )
         private const val NEED_CLOCK = "Alarm için saat de yaz: 9.30 gibi"
         private const val L = "(?<![\\p{L}\\p{N}.,:/₺\\$€£%])"
         private const val R = "(?![\\p{L}\\p{N}])"
@@ -894,6 +926,9 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         private val FOR_ALARM = Regex("$L((?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma|gun)\\s+)?[a-z]+)(\\s+(?:icin|(?:saati|vakti|zamani)(?:ne|\\s+icin)?))?$SET_ALARM")
         private val ONCE_A_YEAR = Regex("${L}yilda\\s+(?:bir|1)(?:\\s+(?:kez|kere|defa))?(?=\\s+\\d{1,2}\\s+[a-z]{4,})")
         private val MOMENT_UNTIL = Regex("$L(?<![dt][ae]n\\s)((?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma)\\s+)?[a-z]+)\\s+kadar$R(?!.*$L(?:uyu|calis|bekle|dinlen|otur|kal|yat|dur|sur|acik|kapali|devam|oruc))")
+        /** "beni 8'e kaldır" */
+        private val WAKE_AT = Regex("(?<![a-z0-9.,:]|sabah\\s|saat\\s|aksam\\s|gece\\s)([4-9]|1[01])\\s?'?(?:y?[ae])(?=\\s+(?:beni\\s+|bizi\\s+)?(?:kaldir|uyandir)$R)")
+        private val WAKE_FOR = Regex("$L(?:(?:sabah|ogle|ikindi|aksam|yatsi|cuma)\\s+)?[a-z]+[ae](?=\\s+(?:beni\\s+|bizi\\s+)?(?:kaldir|uyandir|kalk|uyan)$R)")
         private val CASE_TO = setOf("a", "e", "ya", "ye", "na", "ne")
 
         private val SPACES = Regex("\\s+")

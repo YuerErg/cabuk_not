@@ -423,6 +423,8 @@ class EntryParserTest {
     }
 
     @Test fun `basinda fikir yazmayan fikirler`() {
+        for (s in listOf("iyi fikir balkona masa koymak", "güzel fikir mutfağa raf", "çok güzel fikir arabaya raf", "fikrim var uygulamaya takvim")) check { assertEquals(s, Kind.IDEA, parser.parse(s).kind) }
+        todo("iyi fikir ver ahmete", "güzel fikirler kitabını al")
         for (s in listOf("balkona küçük bir masa koysak güzel olur", "uygulamaya karanlık mod eklesek", "salona büyük bir ayna assak nasıl olur",
             "keşke uygulamada takvim görünümü olsa", "bisiklet alsam işe daha hızlı giderim")) check { assertEquals(s, Kind.IDEA, parser.parse(s).kind) }
         todo("doktora gitsem iyi olur", "annemi arasak iyi olur", "indirim olursa kulaklık al", "sarımsak soyulur", "masa lambası al", "kısa bir mesaj yaz")

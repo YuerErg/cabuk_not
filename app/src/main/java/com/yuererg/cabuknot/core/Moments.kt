@@ -2,7 +2,7 @@ package com.yuererg.cabuknot.core
 
 /** Saat yazılmamış bir vakit sözünün ([range]) ne anlama geldiği. */
 internal sealed class Found(val range: IntRange) {
-    class Clock(range: IntRange, val minute: Int, val name: String) : Found(range)
+    class Clock(range: IntRange, val minute: Int, val name: String, val shift: Int) : Found(range)
     class Sun(range: IntRange, val time: SkyTime, val shift: Int, val friday: Boolean) : Found(range)
     /** Hangi saat olduğu belli değil: [options] düğme olarak gösterilir. [shift] seçilen saatten çıkarılınca asıl vakit bulunur. */
     class Ask(range: IntRange, val options: List<Int>, val group: String, val shift: Int) : Found(range)
@@ -58,10 +58,10 @@ class Moments internal constructor(private val day: MyDay) {
     }
 
     private fun meaning(range: IntRange, m: Meaning, shift: Int, key: String): Found {
-        m.own?.let { return Found.Clock(range, wrap(it.minute + shift), it.name) }
+        m.own?.let { return Found.Clock(range, wrap(it.minute + shift), it.name, shift) }
         m.sun?.let { return Found.Sun(range, it, shift, m.friday) }
         val group = m.group!!
-        if (group.startsWith("BOLUM:")) group.substring(6).let { return Found.Clock(range, wrap(day.minute(it) + shift), it) }
+        if (group.startsWith("BOLUM:")) group.substring(6).let { return Found.Clock(range, wrap(day.minute(it) + shift), it, shift) }
         var fits = day.own.filter { groupOf(it.name) == group }
         // "uyanış" ile "kalkış" ayrı eklendiyse "kalkınca" kalkışa bakar.
         if (fits.size > 1) fits.filter { plain(it.name).take(4) == key.take(4) }.let { if (it.size == 1) fits = it }
@@ -70,12 +70,12 @@ class Moments internal constructor(private val day: MyDay) {
             fits = day.own.filter { groupOf(it.name) == "AKSAM_YEMEGI" || (groupOf(it.name) == "OGLE_ARASI" && plain(it.name).contains("yeme")) }
         }
         if (fits.isEmpty() && (group == "AKSAM_YEMEGI")) fits = day.own.filter { groupOf(it.name) == "YEMEK" && it.minute >= 16 * 60 }
-        if (fits.size == 1) return Found.Clock(range, wrap(fits[0].minute + shift), fits[0].name)
+        if (fits.size == 1) return Found.Clock(range, wrap(fits[0].minute + shift), fits[0].name, shift)
         if (fits.size > 1) return Found.Ask(range, fits.map { wrap(it.minute + shift) }.distinct().sorted(), "", shift)
         when (group) {
-            "UYANMA" -> return Found.Clock(range, wrap(day.minute("sabah") + shift), "sabah")
-            "OGLE_ARASI" -> return Found.Clock(range, wrap(day.minute("ogle") + shift), "öğle")
-            "IS_CIKISI" -> return Found.Clock(range, wrap(day.minute("aksamustu") + shift), "iş çıkışı")
+            "UYANMA" -> return Found.Clock(range, wrap(day.minute("sabah") + shift), "uyanış", shift)
+            "OGLE_ARASI" -> return Found.Clock(range, wrap(day.minute("ogle") + shift), "öğle arası", shift)
+            "IS_CIKISI" -> return Found.Clock(range, wrap(day.minute("aksamustu") + shift), "iş çıkışı", shift)
         }
         return Found.Ask(range, USUAL.getValue(group).map { wrap(it + shift) }, group, shift)
     }
@@ -295,7 +295,8 @@ class Moments internal constructor(private val day: MyDay) {
                 for (v in after) map["$name $v sonra"] = Meaning(30, sun = time)
             }
             sun(SkyTime.SAHUR, false, "sahur")
-            sun(SkyTime.IMSAK, false, "imsak", "sabah ezani", "sabah namazi", "sahurun bitisi")
+            sun(SkyTime.IMSAK, false, "imsak", "sahurun bitisi")
+            sun(SkyTime.SABAH, false, "sabah ezani", "sabah namazi")
             sun(SkyTime.GUNES, false, "gun dogumu")
             sun(SkyTime.OGLE, false, "ogle ezani", "ogle namazi")
             sun(SkyTime.OGLE, true, "cuma namazi")
@@ -306,7 +307,7 @@ class Moments internal constructor(private val day: MyDay) {
             val called = listOf("okununca", "okunurken", "okundugunda", "girince")
             val notYet = listOf("okunmadan", "girmeden")
             for ((time, names) in mapOf(
-                SkyTime.IMSAK to listOf("imsak", "imsak vakti", "sabah ezani"), SkyTime.OGLE to listOf("ogle ezani", "ogle vakti"),
+                SkyTime.IMSAK to listOf("imsak", "imsak vakti"), SkyTime.SABAH to listOf("sabah ezani"), SkyTime.OGLE to listOf("ogle ezani", "ogle vakti"),
                 SkyTime.IKINDI to listOf("ikindi ezani", "ikindi vakti"), SkyTime.AKSAM to listOf("aksam ezani", "aksam vakti", "iftar vakti"),
                 SkyTime.YATSI to listOf("yatsi", "yatsi ezani", "yatsi vakti"),
             )) for (n in names) verbs(time, n, called, notYet, listOf("okunduktan", "girdikten"))
