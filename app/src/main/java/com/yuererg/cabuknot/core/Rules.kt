@@ -131,20 +131,16 @@ object Rules {
      * Ekrandaki liste. Biten notlar Arşiv'dedir; "Tümü"nde arama yapılınca onlar da, en sonda çıkar.
      * Alarmlar sekmesinde sıradaki alarm, Arşiv'de son biten en üsttedir.
      */
-    fun visible(notes: List<Note>, tab: Tab, query: String): List<Note> {
+    fun visible(notes: List<Note>, tab: Tab, query: String, archive: Boolean = false): List<Note> {
         val q = fold(query.trim())
         val shown = notes.filter {
-            val here = when (tab) {
-                Tab.ARCHIVE -> it.done
-                Tab.ALL -> !it.done || q.isNotEmpty()
-                else -> !it.done && it.kind == tab.kind
-            }
+            val here = (tab.kind == null || it.kind == tab.kind) && (it.done == archive || tab == Tab.ALL && q.isNotEmpty() && it.done)
             here && (q.isEmpty() || fold(it.text).contains(q))
         }
         val newestFirst = compareByDescending<Note> { it.createdAt }.thenByDescending { it.id }
         return shown.sortedWith(
-            when (tab) {
-                Tab.ARCHIVE -> compareByDescending<Note> { it.archivedAt }.then(newestFirst)
+            if (archive) compareByDescending<Note> { it.archivedAt }.then(newestFirst)
+            else when (tab) {
                 Tab.ALARM -> compareBy<Note> { !it.waiting }.thenBy { if (it.waiting) it.dueAt else -it.alarmAt }.then(newestFirst)
                 else -> compareBy<Note> { it.done }.then(newestFirst)
             }
@@ -152,7 +148,8 @@ object Rules {
     }
 
     /** Sekmedeki sayı. */
-    fun count(notes: List<Note>, tab: Tab): Int = notes.count { if (tab == Tab.ARCHIVE) it.done else !it.done && (tab.kind == null || it.kind == tab.kind) }
+    fun count(notes: List<Note>, tab: Tab, archive: Boolean = false): Int =
+        notes.count { it.done == archive && (tab.kind == null || it.kind == tab.kind) }
 
     /** Kurulu tekrar yanlış bir dokunuşla ya da kaydırmayla bitmesin; notun sekmesinden bitirilir. */
     fun archivable(note: Note): Boolean = note.done || note.repeat == null

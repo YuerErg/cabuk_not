@@ -39,6 +39,8 @@ class SwipeList(
     private var free = true
     /** Biten not sağa kaydırılınca geri gelir; altından çıkan simge de öyledir. */
     private var restoring = false
+    /** Arşiv'de satırlar karttır; altından çıkan renk kartın yerini tutar, ekranın kenarına kadar uzanmaz. */
+    var cards = false
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
@@ -56,7 +58,7 @@ class SwipeList(
         val dx = e.x - downX
         if (abs(dx) < slop || abs(dx) < abs(e.y - downY) * 1.5f) return false
         val position = pointToPosition(downX.toInt(), downY.toInt())
-        if (position == AdapterView.INVALID_POSITION || adapter.getItemViewType(position) != NoteAdapter.NOTE) return false // gün başlığı, alttaki düğme
+        if (position == AdapterView.INVALID_POSITION || adapter.getItemViewType(position) == NoteAdapter.DAY) return false
         val child = getChildAt(position - firstVisiblePosition) ?: return false
         if (child.translationX != 0f) return false
         row = child
@@ -109,27 +111,22 @@ class SwipeList(
     }
 
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
-        val open = -child.translationX
-        if (open > 0f) {
+        val move = child.translationX
+        if (move != 0f) {
+            val side = if (cards) skin.dp(NoteAdapter.CARD_MARGIN) else 0
+            val round = if (cards) skin.dp(NoteAdapter.CARD_RADIUS).toFloat() else 0f
+            val top = child.top.toFloat()
+            val bottom = child.bottom.toFloat()
+            val right = (width - side).toFloat()
             canvas.save()
-            canvas.clipRect(width - open, child.top.toFloat(), width.toFloat(), child.bottom.toFloat())
-            canvas.drawRect(0f, child.top.toFloat(), width.toFloat(), child.bottom.toFloat(), red)
+            if (move < 0f) canvas.clipRect(right + move, top, right, bottom) else canvas.clipRect(side.toFloat(), top, side + move, bottom)
+            canvas.drawRoundRect(side.toFloat(), top, right, bottom, round, round, if (move < 0f) red else green)
             val size = skin.dp(24)
-            val left = width - skin.dp(24) - size
-            val top = (child.top + child.bottom - size) / 2
-            bin.setBounds(left, top, left + size, top + size)
-            bin.draw(canvas)
-            canvas.restore()
-        } else if (open < 0f) {
-            canvas.save()
-            canvas.clipRect(0f, child.top.toFloat(), -open, child.bottom.toFloat())
-            canvas.drawRect(0f, child.top.toFloat(), width.toFloat(), child.bottom.toFloat(), green)
-            val size = skin.dp(24)
-            val top = (child.top + child.bottom - size) / 2
-            (if (restoring) unbox else box).run {
-                setBounds(skin.dp(24), top, skin.dp(24) + size, top + size)
-                if (free) draw(canvas)
-            }
+            val x = if (move < 0f) width - side - skin.dp(24) - size else side + skin.dp(24)
+            val y = (child.top + child.bottom - size) / 2
+            val picture = if (move < 0f) bin else if (restoring) unbox else box
+            picture.setBounds(x, y, x + size, y + size)
+            if (move < 0f || free) picture.draw(canvas)
             canvas.restore()
         }
         return super.drawChild(canvas, child, drawingTime)

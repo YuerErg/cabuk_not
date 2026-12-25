@@ -41,7 +41,11 @@ class Skin(private val context: Context) {
     val primaryContainer = pick(0xFFCBEBD9, 0xFF14432E)
     val onPrimaryContainer = pick(0xFF05311F, 0xFFC6F3DA)
     val amber = pick(0xFF8A5A00, 0xFFF0B94A)
+    val amberContainer = pick(0xFFF8E8C6, 0xFF41321A)
     val error = pick(0xFFB3261E, 0xFFFFB4AB)
+    val onError = pick(0xFFFFFFFF, 0xFF5A0E09)
+    /** Sekme çubuğunda seçili parça. */
+    val picked = pick(0xFFFFFFFF, 0xFF3D4A42)
 
     fun dp(v: Number): Int = Math.round(v.toFloat() * context.resources.displayMetrics.density)
 
@@ -107,19 +111,6 @@ class Skin(private val context: Context) {
         chip.isSelected = selected
         chip.setTextColor(if (selected) onPrimaryContainer else muted)
         chip.background = ripple(if (selected) box(primaryContainer, 10) else box(Color.TRANSPARENT, 10, outline))
-    }
-
-    /** Simgeli sekme. Seçiliyken adı da yazar; simgesi olmayan hep adıyla durur. */
-    fun paintTab(tab: TextView, res: Int, name: String, count: String, selected: Boolean) {
-        paintChip(tab, selected)
-        tab.text = listOf(if (selected || res == 0) name else "", count).filter { it.isNotEmpty() }.joinToString(" ")
-        val picture = if (res == 0) null else context.getDrawable(res)!!.mutate().apply {
-            setTint(if (selected) onPrimaryContainer else muted)
-            setBounds(0, 0, dp(20), dp(20))
-        }
-        tab.setCompoundDrawablesRelative(picture, null, null, null)
-        tab.compoundDrawablePadding = if (tab.text.isEmpty()) 0 else dp(6)
-        tab.contentDescription = listOf(name, count).filter { it.isNotEmpty() }.joinToString(" ")
     }
 
     fun icon(res: Int, tint: Int): ImageView = ImageView(context).apply {

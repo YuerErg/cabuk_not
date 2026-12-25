@@ -3,7 +3,7 @@ package com.yuererg.cabuknot.core
 enum class Kind { TODO, ALARM, IDEA }
 
 /** Ana ekranın sekmeleri. Biten notlar yalnızca Arşiv'dedir. */
-enum class Tab(val kind: Kind?) { ALL(null), ALARM(Kind.ALARM), TODO(Kind.TODO), IDEA(Kind.IDEA), ARCHIVE(null) }
+enum class Tab(val kind: Kind?) { ALL(null), ALARM(Kind.ALARM), TODO(Kind.TODO), IDEA(Kind.IDEA) }
 
 /** Alarmın durumu. Alarmı olmayan notlarda her zaman NONE. */
 enum class AlarmState { NONE, WAITING, RANG, MISSED }

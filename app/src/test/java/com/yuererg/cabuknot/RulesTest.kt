@@ -10,7 +10,6 @@ import com.yuererg.cabuknot.core.Repeat
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.SkyTime
 import com.yuererg.cabuknot.core.Tab
-import com.yuererg.cabuknot.core.atClock
 import com.yuererg.cabuknot.core.dayTitle
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.data.NoteJson
@@ -88,7 +87,7 @@ class RulesTest {
             Note(3, Kind.TODO, "ekmek", 3, done = true), alarm(4, now + 9), alarm(5, now + 5),
             alarm(6, now - 5, AlarmState.RANG),
         )
-        fun ids(tab: Tab, q: String) = Rules.visible(notes, tab, q).map { it.id }
+        fun ids(tab: Tab, q: String, archive: Boolean = false) = Rules.visible(notes, tab, q, archive).map { it.id }
         assertEquals(listOf(1L), ids(Tab.ALL, "istanbul"))
         assertEquals(listOf(2L), ids(Tab.ALL, "ışık"))
         assertEquals(listOf(2L), ids(Tab.ALL, " isik "))
@@ -98,8 +97,9 @@ class RulesTest {
         assertEquals(listOf(5L, 4L, 6L), ids(Tab.ALARM, ""))
         assertEquals(listOf(1L), ids(Tab.TODO, ""))
         assertEquals(emptyList<Long>(), ids(Tab.TODO, "ekmek"))
-        assertEquals(listOf(3L), ids(Tab.ARCHIVE, ""))
-        assertEquals(listOf(5, 3, 1, 1, 1), Tab.entries.map { Rules.count(notes, it) })
+        assertEquals(listOf(3L), ids(Tab.ALL, "", archive = true))
+        assertEquals(listOf(5, 3, 1, 1), Tab.entries.map { Rules.count(notes, it) })
+        assertEquals(listOf(1, 0, 1, 0), Tab.entries.map { Rules.count(notes, it, archive = true) })
     }
 
     @Test fun `arsiv bitirilen ana gore siralanir`() {
@@ -107,7 +107,12 @@ class RulesTest {
         val idea = Note(2, Kind.IDEA, "b", now - 80 * min)
         val old = Note(3, Kind.TODO, "eski sürümde bitmiş", now - 100 * min, done = true)
         val notes = listOf(Rules.toggled(todo, now), Rules.toggled(idea, now - min), old, Rules.finished(alarm(4, now - 5 * min), now - 2 * min))
-        assertEquals(listOf(1L, 2L, 4L, 3L), Rules.visible(notes, Tab.ARCHIVE, "").map { it.id })
+        assertEquals(listOf(1L, 2L, 4L, 3L), Rules.visible(notes, Tab.ALL, "", archive = true).map { it.id })
+        // Arşiv türe göre süzülür, aramada açık notlar karışmaz.
+        val open = Note(9, Kind.IDEA, "b açık", now)
+        fun past(tab: Tab, q: String = "") = Rules.visible(notes + open, tab, q, archive = true).map { it.id }
+        assertEquals(listOf(listOf(1L, 2L, 4L, 3L), listOf(4L), listOf(1L, 3L), listOf(2L)), Tab.entries.map { past(it) })
+        assertEquals(listOf(2L), past(Tab.IDEA, "b"))
         assertEquals(old.createdAt, old.archivedAt)
         // Geri gelen not arşiv zamanını taşımaz.
         assertEquals(todo, Rules.toggled(notes[0], now))
@@ -121,10 +126,10 @@ class RulesTest {
     @Test fun `arsiv yazilari`() {
         val zone = ZoneId.systemDefault()
         fun title(day: String) = dayTitle(ms(day), ms("2026-12-25T10:00"), zone)
-        assertEquals(listOf("Bugün", "Dün", "23 Aralık Çarşamba", "30 Aralık 2025 Salı"),
-            listOf("2026-12-25T00:01", "2026-12-24T23:59", "2026-12-23T12:00", "2025-12-30T09:00").map(::title))
-        assertEquals(listOf("13:10'da", "09:15'te", "20:00'de", "00:00'da", "11:42'de", "08:40'ta", "15:00'te", "10:06'da"),
-            listOf("13:10", "09:15", "20:00", "00:00", "11:42", "08:40", "15:00", "10:06").map { atClock(ms("2026-12-25T$it"), zone) })
+        assertEquals(
+            listOf("Bugün" to "25 Aralık Cuma", "Dün" to "24 Aralık Perşembe", "Çarşamba" to "23 Aralık", "Salı" to "30 Aralık 2025"),
+            listOf("2026-12-25T00:01", "2026-12-24T23:59", "2026-12-23T12:00", "2025-12-30T09:00").map(::title),
+        )
     }
 
     @Test fun `kayit yazilip aynen okunur`() {

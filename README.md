@@ -71,9 +71,10 @@ Sağ üstteki ayar düğmesindedir.
 
 ## Sekmeler ve Arşiv
 
-- Üstte Tümü, alarmlar, yapılacaklar, fikirler ve Arşiv vardır. Seçili sekmenin adı yazar, ötekiler simge ve sayıyla durur.
+- Üstteki çubukta Tümü, alarmlar, yapılacaklar ve fikirler vardır. Seçili sekmenin adı yazar, ötekiler simge ve sayıyla durur. Yanındaki kutu düğmesi Arşiv'i açar.
 - Soldaki yuvarlağa basılan ya da sağa kaydırılan not Arşiv'e gider ve bitirildiği günün altında durur. Kurulu alarmı kapanır.
-- Arşiv'de aynı hareketler notu geri getirir; saati geçmemiş alarm yeniden kurulur.
+- Arşiv ayrı bir ekrandır: notlar gün gün kartlarda durur, aynı çubuk bu kez arşivi süzer. Satırın sağındaki düğme ya da sağa kaydırmak notu geri getirir; saati geçmemiş alarm yeniden kurulur.
+- Çöp kutusu yalnızca görünen türü siler ve önce sorar.
 - Tekrarlı alarm kaydırarak bitmez; nota dokunup "Tekrarı bitir"e basılır.
 - Tümü'nde arama yapılınca arşivdekiler de çıkar.
 

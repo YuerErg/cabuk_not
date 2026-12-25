@@ -45,11 +45,13 @@ import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatDay
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.data.NoteStore
+import com.yuererg.cabuknot.ui.AskSheet
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.NoteAdapter
 import com.yuererg.cabuknot.ui.NoteSheet
 import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.SwipeList
+import com.yuererg.cabuknot.ui.TabBar
 import com.yuererg.cabuknot.ui.WRAP
 import com.yuererg.cabuknot.ui.pickPlace
 import com.yuererg.cabuknot.ui.show
@@ -60,12 +62,15 @@ class MainActivity : Activity() {
     private lateinit var sheet: NoteSheet
 
     private lateinit var summary: View
+    private lateinit var archiveTop: View
+    private lateinit var ask: AskSheet
     private lateinit var nextTitle: TextView
     private lateinit var nextClock: TextView
     private lateinit var nextText: TextView
     private lateinit var searchBar: View
     private lateinit var search: EditText
     private lateinit var input: EditText
+    private lateinit var inputBox: View
     private lateinit var addButton: ImageView
     private var canSpeak = false
     private lateinit var helper: View
@@ -79,7 +84,6 @@ class MainActivity : Activity() {
     private lateinit var noticeTitle: TextView
     private lateinit var noticeText: TextView
     private lateinit var empty: TextView
-    private lateinit var clearDone: TextView
     private lateinit var undoBar: View
     private lateinit var undoText: TextView
     private lateinit var undoButton: TextView
@@ -88,11 +92,16 @@ class MainActivity : Activity() {
     private lateinit var suggestChip: TextView
     private lateinit var suggestRow: View
     private lateinit var ideaChip: TextView
-    private val tabs = mutableListOf<Pair<Tab, TextView>>()
+    private lateinit var tabRow: View
+    private lateinit var tabBar: TabBar
+    private lateinit var archiveButton: View
     private lateinit var list: SwipeList
 
     private val handler = Handler(Looper.getMainLooper())
+    /** Arşiv ayrı bir yerdir; [tab] içindeyken arşivi süzer, çıkınca [homeTab]'a dönülür. */
+    private var archive = false
     private var tab = Tab.ALL
+    private var homeTab = Tab.ALL
     /** Cümlede saat bulundu ama kullanıcı alarm istemedi. */
     private var withoutAlarm = false
     private var alarmFound = false
@@ -146,14 +155,18 @@ class MainActivity : Activity() {
 
         val column = skin.column()
         summary = buildSummary()
+        archiveTop = buildArchiveTop()
+        ask = AskSheet(this, skin)
+        inputBox = buildInput()
         searchBar = buildSearch()
         helper = buildHelper()
         notice = buildNotice()
         column.addView(summary, skin.size(MATCH, WRAP))
+        column.addView(archiveTop, skin.size(MATCH, WRAP))
         column.addView(searchBar, skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
-        column.addView(buildInput(), skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
+        column.addView(inputBox, skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
         column.addView(helper, skin.size(MATCH, WRAP))
-        column.addView(buildTabs(), skin.size(MATCH, WRAP, top = 12, bottom = 4))
+        column.addView(buildTabs(), skin.size(MATCH, WRAP, left = 20, top = 12, right = 20, bottom = 4))
         column.addView(notice, skin.size(MATCH, WRAP, left = 20, top = 8, right = 20, bottom = 4))
         column.addView(buildList(), skin.size(MATCH, 0, 1f))
         undoBar = buildUndo()
@@ -168,15 +181,17 @@ class MainActivity : Activity() {
             setBackgroundColor(skin.background)
             addView(content, FrameLayout.LayoutParams(MATCH, MATCH))
             addView(sheet, FrameLayout.LayoutParams(MATCH, MATCH))
+            addView(ask, FrameLayout.LayoutParams(MATCH, MATCH))
         }
         setContentView(root)
         skin.edgeToEdge(this, root) { edges ->
             sheet.fit(edges)
+            ask.fit(edges)
             // Sekme açıkken klavye sekmenindir; arkadaki liste yerinden oynamaz.
             val typing = edges.keyboard > 0 && !sheet.isOpen
             content.setPadding(edges.left, edges.top, edges.right, if (typing) edges.bottom else edges.bars)
             content.importantForAccessibility =
-                if (sheet.isOpen) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                if (sheet.isOpen || ask.isOpen) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             if (keyboard != typing) {
                 keyboard = typing
                 // Düzen hesaplanırken görünürlük değiştirilmez, hemen sonrasına bırakılır.
@@ -185,7 +200,10 @@ class MainActivity : Activity() {
         }
 
         savedInstanceState?.let { s ->
-            tab = Tab.entries.firstOrNull { it.name == s.getString("sekme") } ?: Tab.ALL
+            fun saved(key: String) = Tab.entries.firstOrNull { it.name == s.getString(key) } ?: Tab.ALL
+            tab = saved("sekme")
+            homeTab = saved("anaSekme")
+            archive = s.getBoolean("arsiv")
             input.setText(s.getString("yazi"))
             input.setSelection(input.text.length)
             withoutAlarm = s.getBoolean("alarmsiz")
@@ -227,6 +245,57 @@ class MainActivity : Activity() {
             addView(skin.iconButton(R.drawable.ic_search, "Notlarda ara") { openSearch() }, skin.size(48, 48))
             addView(skin.iconButton(R.drawable.ic_settings, "Ayarlar") { openSetup() }, skin.size(48, 48))
         }
+    }
+
+    /** Arşiv'in üstü: yazma kutusunun ve sıradaki alarmın yerine geri oku ve başlık. */
+    private fun buildArchiveTop(): View = skin.row().apply {
+        setPadding(skin.dp(8), skin.dp(12), skin.dp(8), 0)
+        addView(skin.iconButton(R.drawable.ic_back, "Notlara dön") { leaveArchive() }, skin.size(48, 48))
+        addView(skin.label(28, 800, value = "Arşiv").apply {
+            if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        }, skin.size(0, WRAP, 1f, left = 4))
+        addView(skin.iconButton(R.drawable.ic_search, "Arşivde ara") { openSearch() }, skin.size(48, 48))
+        addView(skin.iconButton(R.drawable.ic_delete, "Arşivi temizle") { askClear() }, skin.size(48, 48))
+        show(false)
+    }
+
+    private fun enterArchive() {
+        if (archive) return
+        if (searchOpen) closeSearch()
+        hideKeyboard()
+        input.clearFocus()
+        archive = true
+        homeTab = tab
+        tab = Tab.ALL
+        refresh()
+        list.setSelection(0)
+    }
+
+    private fun leaveArchive() {
+        if (!archive) return
+        archive = false
+        tab = homeTab
+        if (searchOpen) closeSearch() else refresh()
+        list.setSelection(0)
+    }
+
+    /** Yalnızca görünen tür silinir; hepsi silinecekse aradaki fikirler hatırlatılır. */
+    private fun askClear() {
+        val going = Rules.visible(NoteStore.notes, tab, "", archive = true)
+        if (going.isEmpty()) return
+        val ideas = going.count { it.kind == Kind.IDEA }
+        val name = when (tab) {
+            Tab.ALL -> "not"
+            Tab.ALARM -> "alarm"
+            Tab.TODO -> "yapılacak"
+            Tab.IDEA -> "fikir"
+        }
+        ask.ask(
+            if (tab == Tab.ALL) "Arşivin tamamı silinsin mi?" else "${going.size} $name silinsin mi?",
+            if (tab != Tab.ALL) "Arşivdeki öteki notlara dokunulmaz."
+            else "${going.size} not silinecek." + if (ideas in 1 until going.size) " Aralarında $ideas fikir var." else "",
+            "Sil (${going.size})",
+        ) { delete(going) }
     }
 
     private fun field(hint: String): EditText = EditText(this).also {
@@ -330,31 +399,21 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Arşiv sağda sabit durur; dar ekranda öteki sekmeler onun solunda kayar. */
+    /** Sekme çubuğu ve yanında Arşiv'i açan düğme. */
     private fun buildTabs(): View {
-        val row = skin.row().apply { setPadding(skin.dp(20), 0, 0, 0) }
-        val strip = sideways(row)
-        for (which in Tab.entries) {
-            val chip = skin.chip("") {
-                tab = which
-                refresh()
-                list.setSelection(0)
-                revealTab()
-            }
-            chip.setPadding(skin.dp(9), 0, skin.dp(9), 0)
-            tabs += which to chip
-            if (which != Tab.ARCHIVE) row.addView(chip, skin.size(WRAP, 40, right = 6))
+        tabBar = TabBar(this, skin) {
+            tab = it
+            refresh()
+            list.setSelection(0)
         }
-        return skin.row().apply {
-            addView(strip, skin.size(0, WRAP, 1f))
-            addView(tabs.last().second, skin.size(WRAP, 40, right = 20))
+        archiveButton = skin.iconButton(R.drawable.ic_archive, "Arşivi aç", skin.muted) { enterArchive() }.apply {
+            background = skin.ripple(skin.box(android.graphics.Color.TRANSPARENT, 16, skin.outline))
+            setPadding(skin.dp(15), skin.dp(15), skin.dp(15), skin.dp(15))
         }
-    }
-
-    /** Seçilen sekmenin adı açılınca kenarda kesik kalmasın. */
-    private fun revealTab() {
-        val chip = tabs.first { it.first == tab }.second
-        chip.post { chip.requestRectangleOnScreen(android.graphics.Rect(0, 0, chip.width, chip.height)) }
+        return skin.row(tabBar.apply { layoutParams = skin.size(0, 52, 1f) }).apply {
+            addView(archiveButton, skin.size(52, 52, left = 8))
+            tabRow = this
+        }
     }
 
     private fun sideways(content: View) = HorizontalScrollView(this).apply {
@@ -377,7 +436,6 @@ class MainActivity : Activity() {
 
     private fun buildList(): View {
         empty = skin.label(16, 500, skin.muted).apply { setPadding(skin.dp(20), skin.dp(24), skin.dp(20), 0) }
-        clearDone = skin.textButton("", skin.error) { delete(NoteStore.notes.filter { it.done }) }
         list = SwipeList(
             this, skin,
             onLeft = { id -> NoteStore.find(id)?.let { delete(listOf(it)) } }, onRight = { id -> NoteStore.find(id)?.let(::toggle) },
@@ -390,9 +448,6 @@ class MainActivity : Activity() {
             // Satırların kendi dokunma dalgası var.
             selector = android.graphics.drawable.ColorDrawable(0)
             itemsCanFocus = true
-            addFooterView(FrameLayout(context).apply {
-                addView(clearDone, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_HORIZONTAL))
-            }, null, false)
             adapter = this@MainActivity.adapter
         }
         return FrameLayout(this).apply {
@@ -449,7 +504,9 @@ class MainActivity : Activity() {
         } ?: return
         val text = shared.toString().replace(Regex("\\s+"), " ").trim().take(2000)
         if (searchOpen) closeSearch()
+        leaveArchive()
         sheet.close()
+        ask.close()
         if (text.isNotEmpty()) setInput(listOf(input.text.toString().trim(), text).filter { it.isNotEmpty() }.joinToString(" "))
         if (intent.action == ACTION_SPEAK) {
             handler.post { listen() }
@@ -494,6 +551,8 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(out)
         sheet.openId?.let { out.putLong("acikNot", it) }
         out.putString("sekme", tab.name)
+        out.putString("anaSekme", homeTab.name)
+        out.putBoolean("arsiv", archive)
         out.putString("yazi", input.text.toString())
         out.putBoolean("alarmsiz", withoutAlarm)
         silentChoice?.let { out.putBoolean("sessiz", it) }
@@ -505,8 +564,10 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
         when {
+            ask.isOpen -> ask.close()
             sheet.isOpen -> sheet.close()
             searchOpen -> closeSearch()
+            archive -> leaveArchive()
             tab != Tab.ALL -> { tab = Tab.ALL; refresh() }
             else -> super.onBackPressed()
         }
@@ -568,6 +629,7 @@ class MainActivity : Activity() {
                 alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
             )
         }
+        leaveArchive()
         // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
         if (tab != Tab.ALL && tab.kind != added.first().kind) tab = Tab.ALL
         if (searchOpen) closeSearch()
@@ -742,36 +804,32 @@ class MainActivity : Activity() {
     private fun refresh() {
         val all = NoteStore.notes
         val query = if (searchOpen) search.text.toString() else ""
-        adapter.show(Rules.visible(all, tab, query), tab == Tab.ARCHIVE)
-
-        for ((which, chip) in tabs) {
-            val (name, icon) = when (which) {
-                Tab.ALL -> "Tümü" to 0
-                Tab.ALARM -> "Alarm" to R.drawable.ic_alarm
-                Tab.TODO -> "Yapılacak" to R.drawable.ic_todo
-                Tab.IDEA -> "Fikir" to R.drawable.ic_idea
-                Tab.ARCHIVE -> "Arşiv" to R.drawable.ic_archive
-            }
-            // Arşiv zamanla büyür; sayısı yalnızca içindeyken yazar.
-            val count = if (which == Tab.ARCHIVE && which != tab) "" else Rules.count(all, which).toString()
-            skin.paintTab(chip, icon, name, count, which == tab)
-        }
+        // Arşivde tek tür varsa süzecek bir şey yoktur.
+        val kinds = if (archive) all.filter { it.done }.distinctBy { it.kind }.size else 0
+        if (archive && kinds < 2) tab = Tab.ALL
+        adapter.show(Rules.visible(all, tab, query, archive), archive)
+        list.cards = archive
+        tabRow.show(!archive || kinds > 1)
+        archiveButton.show(!archive)
+        tabBar.show(tab, if (archive) "Hepsi" else "Tümü") { Rules.count(all, it, archive) }
 
         empty.show(adapter.isEmpty)
         empty.text = when {
             query.isNotBlank() -> "“${query.trim()}” bulunamadı."
+            archive -> when (tab) {
+                Tab.ALL -> "Arşiv boş. Bitirdiğin notlar gün gün burada durur."
+                Tab.ALARM -> "Arşivde alarm yok."
+                Tab.TODO -> "Arşivde yapılacak yok."
+                Tab.IDEA -> "Arşivde fikir yok."
+            }
             tab == Tab.ALARM -> "Alarm yok. Sonuna saat yazılan not alarm olur: “ilaç 21.30”"
             tab == Tab.IDEA -> "Fikir yok. “Fikir” diye başlayan not buraya gelir."
             tab == Tab.TODO -> "Yapılacak bir şey yok."
-            tab == Tab.ARCHIVE -> "Arşiv boş. Bitirdiğin notlar gün gün burada durur."
             all.isNotEmpty() -> "Açık not kalmadı. Bitenler Arşiv'de."
             else -> "Aklındakini yaz, gerisini uygulama ayırsın:\n\n" +
                 "“mehmeti ara 15.00” alarm kurar\n“1 saat sonra fırın” alarm kurar\n" +
                 "“ekmek al” yapılacaklara gider\n“fikir yeni proje” fikirlere gider"
         }
-        val doneCount = all.count { it.done }
-        clearDone.show(doneCount > 0 && tab == Tab.ARCHIVE && query.isBlank())
-        clearDone.text = "Arşivi boşalt ($doneCount)"
 
         val next = Rules.nextAlarm(all, emptySet())
         nextTitle.text = if (next == null) "Çabuk Not" else "Sıradaki alarm, ${formatDay(next.dueAt)}"
@@ -785,8 +843,11 @@ class MainActivity : Activity() {
 
     /** Klavye açıkken küçük ekranda listeye yer kalsın diye başlık gizlenir. */
     private fun showParts() {
-        summary.show(!keyboard && !searchOpen)
-        helper.show(input.text.isNotBlank() || (keyboard && input.hasFocus()))
+        summary.show(!archive && !keyboard && !searchOpen)
+        archiveTop.show(archive && !searchOpen)
+        inputBox.show(!archive)
+        search.hint = if (archive) "Arşivde ara" else "Notlarda ara"
+        helper.show(!archive && (input.text.isNotBlank() || (keyboard && input.hasFocus())))
     }
 
     private fun refreshPreview() {
@@ -874,6 +935,7 @@ class MainActivity : Activity() {
     }
 
     private fun setInput(value: String) {
+        leaveArchive()
         withoutAlarm = false
         input.setText(value)
         input.setSelection(input.text.length)
