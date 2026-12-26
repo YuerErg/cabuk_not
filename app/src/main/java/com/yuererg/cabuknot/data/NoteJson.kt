@@ -1,5 +1,6 @@
 package com.yuererg.cabuknot.data
 
+import com.yuererg.cabuknot.core.Added
 import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Moment
@@ -23,6 +24,12 @@ object NoteJson {
                         put("adimlar", JSONArray().apply { n.steps.forEach { put(JSONObject().put("metin", it.text).put("bekle", it.wait).put("saat", it.at)) } })
                         put("adim", n.step).put("adimBas", n.from).put("adimCaldi", n.rung)
                     }
+                    if (n.page) put("sayfa", true)
+                    if (n.auto) put("turuModelden", true)
+                    if (n.head.isNotEmpty()) put("baslik", n.head)
+                    if (n.guess.isNotEmpty()) put("baslikTahmini", n.guess)
+                    if (n.raw.isNotEmpty()) put("onceki", n.raw).put("oncekiBaslik", n.rawHead)
+                    if (n.added.isNotEmpty()) put("ekler", JSONArray().apply { n.added.forEach { put(JSONObject().put("an", it.at).put("metin", it.text)) } })
                     n.repeat?.let {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
                             .put("tekrarYilGunu", it.yearDay).put("tekrarSonGun", it.until)
@@ -76,7 +83,7 @@ object NoteJson {
                     alarm = AlarmState.valueOf(o.optString("durum", AlarmState.NONE.name)),
                     done = o.optBoolean("bitti"),
                     repeat = readRepeat(o), silent = o.optBoolean("sessiz"), doneAt = o.optLong("bitis"),
-                ).let { readSteps(it, o) }
+                ).let { readSteps(it, o) }.let { readPage(it, o) }
                 notes[note.id] = note
             } catch (_: JSONException) {
                 broken++
@@ -96,6 +103,16 @@ object NoteJson {
         }
         if (steps.size < 2 || steps.size != list.length() || note.repeat != null) return note
         return note.copy(steps = steps, step = o.optInt("adim").coerceIn(0, steps.size), from = o.optLong("adimBas"), rung = o.optBoolean("adimCaldi"))
+    }
+
+    /** 1.9 öncesinin kayıtlarında yoktur. */
+    private fun readPage(note: Note, o: JSONObject): Note {
+        val list = o.optJSONArray("ekler") ?: JSONArray()
+        return note.copy(
+            page = o.optBoolean("sayfa") && note.steps.isEmpty(), auto = o.optBoolean("turuModelden"), head = o.optString("baslik"), guess = o.optString("baslikTahmini"),
+            raw = o.optString("onceki"), rawHead = o.optString("oncekiBaslik"),
+            added = (0 until list.length()).mapNotNull { i -> list.optJSONObject(i)?.takeIf { it.optString("metin").isNotBlank() }?.let { Added(it.optLong("an"), it.optString("metin")) } },
+        )
     }
 
     /** 1.4 öncesinin kayıtlarında yoktur. */

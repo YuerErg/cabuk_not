@@ -53,7 +53,7 @@ class Ring(private val skin: Skin, private val count: Int, private val done: Int
 }
 
 /** Yazının bir bölümünü başka kalınlıkta gösterir. */
-class Weight(private val font: Typeface) : MetricAffectingSpan() {
+open class Weight(private val font: Typeface) : MetricAffectingSpan() {
     override fun updateDrawState(p: TextPaint) { p.typeface = font }
     override fun updateMeasureState(p: TextPaint) { p.typeface = font }
 }

@@ -177,7 +177,7 @@ class AlarmActivity : Activity() {
         val now = System.currentTimeMillis()
         val chain = Ringing.notes.singleOrNull()?.takeIf { it.steps.isNotEmpty() }
         val next = chain?.let { Chain.after(it, now) }
-        done.text = if (next == null) "Bitti" else SpannableStringBuilder("Bitti\n").append(next).apply { setSpan(AbsoluteSizeSpan(13, true), 5, length, 0) }
+        done.text = if (next == null) (if (Ringing.notes.all { it.page }) "Tamam" else "Bitti") else SpannableStringBuilder("Bitti\n").append(next).apply { setSpan(AbsoluteSizeSpan(13, true), 5, length, 0) }
         heading.text = if (chain == null) "Alarm" else "Alarm, adım ${Chain.due(chain) + 1}/${chain.steps.size}"
         lateBox.show(chain != null && Chain.late(chain))
         if (chain == null || !Chain.late(chain)) return

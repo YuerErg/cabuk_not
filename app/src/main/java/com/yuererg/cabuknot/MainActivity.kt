@@ -39,6 +39,7 @@ import com.yuererg.cabuknot.core.Moment
 import com.yuererg.cabuknot.core.Moments
 import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Page
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.Step
@@ -52,6 +53,8 @@ import com.yuererg.cabuknot.core.formatDay
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
+import com.yuererg.cabuknot.mind.Mind
+import com.yuererg.cabuknot.mind.Sort
 import com.yuererg.cabuknot.ui.AskSheet
 import com.yuererg.cabuknot.ui.Look
 import com.yuererg.cabuknot.ui.MATCH
@@ -61,6 +64,7 @@ import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.SwipeList
 import com.yuererg.cabuknot.ui.TabBar
 import com.yuererg.cabuknot.ui.WRAP
+import com.yuererg.cabuknot.ui.asButton
 import com.yuererg.cabuknot.ui.show
 
 class MainActivity : Activity() {
@@ -73,7 +77,9 @@ class MainActivity : Activity() {
     private lateinit var ask: AskSheet
     private lateinit var nextTitle: TextView
     private lateinit var nextClock: TextView
-    private lateinit var nextText: TextView
+    private lateinit var pageButton: View
+    private lateinit var pageIcon: ImageView
+    private lateinit var pageText: TextView
     private lateinit var searchBar: View
     private lateinit var search: EditText
     private lateinit var input: EditText
@@ -116,6 +122,22 @@ class MainActivity : Activity() {
     /** Cümlede saat bulundu ama kullanıcı alarm istemedi. */
     private var withoutAlarm = false
     private var alarmFound = false
+    /** Uzunca yazılan cümle için modelin kararı ve okuduğu yazı. Alarm değil dediyse çekirdeğin bulduğu saat kurulmaz. */
+    private var sense: Sort? = null
+    private var senseFor = ""
+    private var calmed = false
+    /** Modelin alarm saymadığı cümlede kullanıcı "Alarm kur"a bastı. */
+    private var insisted = false
+    private val askModel = Runnable {
+        val text = input.text.toString()
+        Mind.sort(this, text) { s ->
+            if (isDestroyed || s == null) return@sort
+            sense = s
+            senseFor = text
+            refreshPreview()
+        }
+    }
+    private var guessing = false
     /** "Yalnızca bildirim" düğmesine basıldıysa açık ya da kapalı; boşsa cümlede yazan geçerlidir. */
     private var silentChoice: Boolean? = null
     private var silentNow = false
@@ -185,6 +207,7 @@ class MainActivity : Activity() {
         column.addView(searchBar, skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
         column.addView(inputBox, skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
         column.addView(helper, skin.size(MATCH, WRAP))
+        column.addView(buildPageButton(), skin.size(MATCH, WRAP, left = 20, top = 10, right = 20))
         column.addView(buildTabs(), skin.size(MATCH, WRAP, left = 20, top = 12, right = 20, bottom = 4))
         column.addView(notice, skin.size(MATCH, WRAP, left = 20, top = 8, right = 20, bottom = 4))
         column.addView(buildList(), skin.size(MATCH, 0, 1f))
@@ -252,16 +275,14 @@ class MainActivity : Activity() {
     }
 
     private fun buildSummary(): View {
-        nextTitle = skin.label(14, 700, skin.muted)
-        nextClock = skin.label(44, 800)
-        nextText = skin.label(14, 500, skin.muted).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }
+        nextTitle = skin.label(13, 700, skin.muted)
+        nextClock = skin.label(17, 800).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }
         return skin.row().apply {
-            setPadding(skin.dp(20), skin.dp(16), skin.dp(8), 0)
-            gravity = Gravity.TOP
+            setPadding(skin.dp(20), skin.dp(8), skin.dp(8), 0)
             // Sıradaki alarma dokununca notu açılır.
-            addView(skin.column(nextTitle, nextClock, nextText).apply {
+            addView(skin.column(nextTitle, nextClock).apply {
                 background = skin.ripple(null, 12)
-                setOnClickListener { Rules.nextAlarm(NoteStore.notes, emptySet())?.let(::open) }
+                setOnClickListener { if (tab != Tab.IDEA) Rules.nextAlarm(NoteStore.notes, emptySet())?.let(::open) }
             }, skin.size(0, WRAP, 1f))
             addView(skin.iconButton(R.drawable.ic_search, "Notlarda ara") { openSearch() }, skin.size(48, 48))
             addView(skin.iconButton(R.drawable.ic_settings, "Ayarlar") { openSetup() }, skin.size(48, 48))
@@ -323,6 +344,29 @@ class MainActivity : Activity() {
         ) { delete(going) }
     }
 
+    /** Uzun not sayfasını açar. Fikir sekmesinde yazma kutusunun yerini alır ve öne çıkar. */
+    private fun buildPageButton(): View {
+        pageIcon = skin.icon(R.drawable.ic_pen, skin.onPrimaryContainer)
+        pageText = skin.label(16, 700, skin.onPrimaryContainer)
+        pageButton = skin.row().apply {
+            minimumHeight = skin.dp(56)
+            setPadding(skin.dp(16), 0, skin.dp(16), 0)
+            addView(pageIcon, skin.size(24, 24, right = 12))
+            addView(pageText, skin.size(0, WRAP, 1f))
+            asButton { startActivityForResult(PageActivity.new(this@MainActivity, Kind.IDEA.takeIf { tab == Tab.IDEA }), PAGE) }
+        }
+        return pageButton
+    }
+
+    private fun paintPageButton() {
+        val strong = tab == Tab.IDEA
+        val ink = if (strong) skin.onVivid else skin.onPrimaryContainer
+        pageText.text = if (strong) "Yeni fikir yaz" else "Uzun not yaz"
+        pageText.setTextColor(ink)
+        pageIcon.imageTintList = android.content.res.ColorStateList.valueOf(ink)
+        pageButton.background = skin.ripple(skin.box(if (strong) skin.vivid else skin.primaryContainer, 18))
+    }
+
     private fun field(hint: String): EditText = EditText(this).also {
         skin.style(it, 16, 500, skin.text)
         it.setHintTextColor(skin.muted)
@@ -362,7 +406,11 @@ class MainActivity : Activity() {
                     kindChoice = null
                     splitChoice = null
                     laterChoice = false
+                    insisted = false
+                    sense = null
                 }
+                handler.removeCallbacks(askModel)
+                if (text.length >= LENGTHY) handler.postDelayed(askModel, 300)
                 refreshPreview()
             })
             setOnEditorActionListener { _, action, event ->
@@ -388,7 +436,10 @@ class MainActivity : Activity() {
     private fun buildHelper(): View {
         preview = skin.label(14, 700, skin.link)
         alarmSwitch = skin.textButton("Alarmsız") {
-            withoutAlarm = !withoutAlarm
+            if (calmed) {
+                insisted = true
+                withoutAlarm = false
+            } else withoutAlarm = !withoutAlarm
             refreshPreview()
         }
         choices = skin.row().apply { setPadding(skin.dp(20), 0, skin.dp(12), skin.dp(8)) }
@@ -552,6 +603,11 @@ class MainActivity : Activity() {
         leaveArchive()
         sheet.close()
         ask.close()
+        // Paylaşılan uzun yazı cümle gibi okunmaz, kendi sayfasında açılır.
+        if (Page.long(text)) {
+            handler.post { startActivityForResult(PageActivity.new(this, null, text), PAGE) }
+            return
+        }
         if (text.isNotEmpty()) setInput(listOf(input.text.toString().trim(), text).filter { it.isNotEmpty() }.joinToString(" "))
         if (intent.action == ACTION_SPEAK) {
             handler.post { listen() }
@@ -635,17 +691,37 @@ class MainActivity : Activity() {
         val parser = EntryParser(chains = splitChoice != false)
         val offer = if (splitChoice == false) null else parser.offer(raw, now)
         val parsed = if (splitChoice == true && offer != null) listOf(chained(raw, offer, now))
-        else parser.parseAll(raw, now).map { if (laterChoice && it.later > now) it.copy(kind = Kind.ALARM, alarmAt = it.later, wantsAlarm = true) else it }
+        else judged(raw, parser.parseAll(raw, now)).map { if (laterChoice && it.later > now) it.copy(kind = Kind.ALARM, alarmAt = it.later, wantsAlarm = true) else it }
         // Seçimini yapmış kullanıcıya bir daha sorulmaz.
-        suggested = if (withoutAlarm || silentChoice != null || kindChoice != null) null
+        suggested = if (withoutAlarm || calmed || silentChoice != null || kindChoice != null) null
         else suggest(raw, parsed.first(), offer.takeIf { splitChoice == null })
         val entries = parsed.map { e ->
             if (e.kind == Kind.ALARM) e.copy(silent = silentChoice ?: e.silent)
             else kindChoice?.takeIf { it != e.kind }?.let { Entry(it, e.text) } ?: e
         }
-        alarmFound = entries.first().kind == Kind.ALARM
+        alarmFound = calmed || entries.first().kind == Kind.ALARM
         silentNow = entries.first().silent
-        return if (withoutAlarm && alarmFound) listOf(Entry(kindChoice ?: Kind.TODO, raw.trim())) else entries
+        return if (withoutAlarm && alarmFound && !calmed) listOf(Entry(kindChoice ?: Kind.TODO, raw.trim())) else entries
+    }
+
+    /** Uzunca cümlede son söz modelindir: alarm değilse saat kurulmaz ve sorulmaz, yazı olduğu gibi kalır. */
+    private fun judged(raw: String, found: List<Entry>): List<Entry> {
+        calmed = false
+        val said = sense?.takeIf { raw.length >= LENGTHY && (raw.startsWith(senseFor) || senseFor.startsWith(raw)) } ?: return found
+        val first = found.first()
+        // "Fikir:" diye başlayan ya da saatsiz zincir olan cümle çekirdeğin okuduğu gibidir.
+        if (insisted || first.kind == Kind.IDEA || said.alarm >= CALM || first.steps.isNotEmpty() && said.todo > said.idea) return found
+        calmed = first.kind == Kind.ALARM
+        return listOf(Entry(if (said.idea > said.todo) Kind.IDEA else Kind.TODO, raw.trim()))
+    }
+
+    /** Ekleme anında karar son haline göre verilir; model en çok kısa bir an beklenir. */
+    private fun judgeNow(raw: String) {
+        if (raw.length < LENGTHY || senseFor == raw && sense != null) return
+        Mind.sortNow(this, raw, 900)?.let {
+            sense = it
+            senseFor = raw
+        }
     }
 
     private fun suggest(raw: String, first: Entry, offer: List<Step>?): Suggestion? =
@@ -664,6 +740,7 @@ class MainActivity : Activity() {
 
     private fun add() {
         if (input.text.isBlank()) return
+        judgeNow(input.text.toString())
         val entries = read()
         val suggestion = suggested
         val raw = input.text.toString()
@@ -711,7 +788,7 @@ class MainActivity : Activity() {
             Note(
                 firstId + i, entry.kind, entry.text, now, entry.alarmAt,
                 alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
-            ).let { if (entry.steps.isEmpty()) it else Chain.split(it, entry.steps, now) }
+            ).let { if (it.isPage) it.copy(page = true, auto = kindChoice == null) else it }.let { if (entry.steps.isEmpty()) it else Chain.split(it, entry.steps, now) }
         }
         leaveArchive()
         // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
@@ -782,7 +859,7 @@ class MainActivity : Activity() {
     private fun open(note: Note) {
         hideKeyboard()
         input.clearFocus()
-        sheet.open(note)
+        if (note.isPage) startActivityForResult(PageActivity.open(this, note), PAGE) else sheet.open(note)
     }
 
     /** Sekmedeki değişiklikler hemen uygulandığı için geri alma, kapandıktan sonra sunulur. */
@@ -854,6 +931,11 @@ class MainActivity : Activity() {
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(request, result, data)
+        if (request == PAGE) {
+            val note = data?.getLongExtra(PageActivity.ID, 0)?.let(NoteStore::find) ?: return
+            if (data.getStringExtra(PageActivity.DO) == PageActivity.DELETE) delete(listOf(note)) else toggle(note)
+            return
+        }
         if (request != SPEECH || result != RESULT_OK) return
         val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
         if (said.isNotEmpty()) addSpoken(said)
@@ -866,9 +948,12 @@ class MainActivity : Activity() {
     private fun addSpoken(said: String) {
         val parser = EntryParser()
         val offer = parser.offer(said)
-        val entries = parser.parseAll(said)
+        insisted = false
+        judgeNow(said)
+        val entries = judged(said, parser.parseAll(said))
+        val quiet = calmed
         val first = entries.first()
-        val suggestion = suggest(said, first, offer)
+        val suggestion = if (quiet) null else suggest(said, first, offer)
         val added = insert(entries)
         val ids = added.mapTo(HashSet()) { it.id }
         fun takeBack() = store(NoteStore.save(NoteStore.notes.filter { it.id !in ids }))
@@ -881,6 +966,7 @@ class MainActivity : Activity() {
         }
         val unclear = first.kind == Kind.TODO && (first.options.isNotEmpty() || first.wantsAlarm || first.hint == EntryParser.NEED_CLOCK)
         val more: Pair<String, () -> Unit>? = when {
+            quiet -> "Alarm kur" to { takeBack(); insert(parser.parseAll(said)) }
             unclear -> "Saat seç" to ::toInput
             first.steps.isNotEmpty() -> "Tek not yap" to { takeBack(); insert(EntryParser(chains = false).parseAll(said)) }
             suggestion != null -> {
@@ -905,7 +991,7 @@ class MainActivity : Activity() {
             Kind.IDEA -> "Fikirlere eklendi"
         }
         deleted = emptyList()
-        offerUndo(added.joinToString(", ") { it.text }.let { if (it.length > 80) it.take(79) + "…" else it } + "\n" + where, more = more) { takeBack() }
+        offerUndo(added.joinToString(", ") { it.title }.let { if (it.length > 80) it.take(79) + "…" else it } + "\n" + where, more = more) { takeBack() }
     }
 
     private fun store(saved: Boolean) {
@@ -926,7 +1012,7 @@ class MainActivity : Activity() {
         if (archive && kinds < 2) tab = Tab.ALL
         // Biten satır kalkarken liste yerinde durur; hareket bitince yeniden çağrılır.
         if (!list.busy) {
-            val change = { adapter.show(Rules.visible(all, tab, query, archive), archive) }
+            val change = { adapter.show(Rules.visible(all, tab, query, archive), archive, wide = tab == Tab.IDEA) }
             if (soft) list.settle(change) else change()
             soft = false
             list.cards = archive
@@ -945,7 +1031,7 @@ class MainActivity : Activity() {
                 Tab.IDEA -> "Arşivde fikir yok."
             }
             tab == Tab.ALARM -> "Alarm yok. Sonuna saat yazılan not alarm olur: “ilaç 21.30”"
-            tab == Tab.IDEA -> "Fikir yok. “Fikir” diye başlayan not buraya gelir."
+            tab == Tab.IDEA -> "Fikir yok. “Yeni fikir yaz”a bas ya da başka sekmede cümleye “fikir” diye başla."
             tab == Tab.TODO -> "Yapılacak bir şey yok."
             all.isNotEmpty() -> "Açık not kalmadı. Bitenler Arşiv'de."
             else -> "Aklındakini yaz, gerisini uygulama ayırsın:\n\n" +
@@ -954,20 +1040,38 @@ class MainActivity : Activity() {
         }
 
         val next = Rules.nextAlarm(all, emptySet())
-        nextTitle.text = if (next == null) "Çabuk Not" else "Sıradaki alarm, ${formatDay(next.dueAt)}"
-        nextClock.text = if (next == null) "Alarm yok" else formatClock(next.dueAt)
-        nextText.text = next?.title.orEmpty()
-        nextText.show(next != null)
+        val ideas = tab == Tab.IDEA && !archive
+        nextTitle.text = if (ideas) "${Rules.count(all, Tab.IDEA)} fikir" else if (next == null) "Çabuk Not" else "Sıradaki alarm, ${formatDay(next.dueAt)}"
+        nextClock.text = if (ideas) "Fikirler" else if (next == null) "Alarm yok" else "${formatClock(next.dueAt)}, ${next.title.replace('\n', ' ').capitalizeTr()}"
+        paintPageButton()
+        guessTitles()
         sheet.refresh()
         showParts()
         refreshNotice()
+    }
+
+    /** Kutudan ya da eski sürümden gelen uzun notların başlığını model arka planda bulur. */
+    private fun guessTitles() {
+        if (guessing || !resumed) return
+        val bare = NoteStore.notes.filter { it.isPage && !it.done && it.head.isEmpty() && it.guess.isEmpty() && Page.plain(it.text).length >= 25 }.take(20)
+        if (bare.isEmpty()) return
+        guessing = true
+        Mind.ask(this, { reader -> bare.associate { it.id to reader.title(Page.plain(it.text)) } }) { found ->
+            // Model çalışmıyorsa ilk satır başlık olarak kalır; bu açılışta bir daha denenmez.
+            guessing = found == null
+            val titles = found?.filterValues { it.isNotBlank() }.orEmpty()
+            if (titles.isEmpty()) guessing = true
+            else NoteStore.change(titles.keys) { note -> if (bare.any { it.id == note.id && it.text == note.text }) note.copy(guess = titles.getValue(note.id)) else note }
+        }
     }
 
     /** Klavye açıkken küçük ekranda listeye yer kalsın diye başlık gizlenir. */
     private fun showParts() {
         summary.show(!archive && !keyboard && !searchOpen)
         archiveTop.show(archive && !searchOpen)
-        inputBox.show(!archive)
+        // Fikir sekmesinde yazma kutusunun yerini "Yeni fikir yaz" alır; kutuda yarım yazı varsa durur.
+        inputBox.show(!archive && (tab != Tab.IDEA || input.text.isNotBlank() || input.hasFocus()))
+        pageButton.show(!archive && !keyboard && !searchOpen)
         search.hint = if (archive) "Arşivde ara" else "Notlarda ara"
         helper.show(!archive && (input.text.isNotBlank() || (keyboard && input.hasFocus())))
     }
@@ -998,7 +1102,7 @@ class MainActivity : Activity() {
         first = entry
         paintSuggestion()
         skin.paintChip(silentSwitch, silentNow)
-        alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
+        alarmSwitch.text = if (withoutAlarm || calmed) "Alarm kur" else "Alarmsız"
         showParts()
     }
 
@@ -1013,8 +1117,8 @@ class MainActivity : Activity() {
             Suggestion.ALARM -> alarmText(first)
             Suggestion.SPLIT -> splitText(EntryParser().offer(input.text.toString())?.size ?: 2)
         }
-        silentSwitch.show(alarmFound && !withoutAlarm && now != Suggestion.SILENT)
-        ideaChip.show(input.text.isNotBlank() && !(alarmFound && !withoutAlarm) && now != Suggestion.IDEA && now != Suggestion.TODO)
+        silentSwitch.show(alarmFound && !withoutAlarm && !calmed && now != Suggestion.SILENT)
+        ideaChip.show(input.text.isNotBlank() && !(alarmFound && !withoutAlarm && !calmed) && now != Suggestion.IDEA && now != Suggestion.TODO)
     }
 
     /** Zincirin adımları yazarken de görünür; saatler cümle eklendiği andan sayılır. */
@@ -1139,8 +1243,14 @@ class MainActivity : Activity() {
         const val ACTION_SPEAK = "com.yuererg.cabuknot.KONUS"
 
         private const val SPEECH = 5
+        private const val PAGE = 6
 
-        private fun speech() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        /** Bu uzunluktan sonra cümleyi model de okur. */
+        private const val LENGTHY = 60
+        /** Alarm ihtimali bunun altındaysa saat kurulmaz. Zor ölçümde 63 gerçek alarmdan 1'i bu sınırın altında kaldı. */
+        private const val CALM = 0.02f
+
+        fun speech() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
 
         /** Telefonda konuşmayı yazıya çeviren bir servis var mı? */

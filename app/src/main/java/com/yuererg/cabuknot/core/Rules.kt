@@ -34,8 +34,8 @@ object Rules {
     /** Alarm susturuldu; not açık kalır. Tekrarlıysa sıradaki güne kurulur. */
     fun stopped(note: Note, now: Long) = if (note.steps.isNotEmpty()) Chain.stopped(note, now) else again(note, now) ?: ended(note).copy(alarm = AlarmState.RANG, snoozedTo = 0)
 
-    /** Alarm ekranında "Bitti". Tekrarlı notta yalnızca bu seferi biter. */
-    fun finished(note: Note, now: Long) = if (note.steps.isNotEmpty()) Chain.finished(note, now) else again(note, now) ?: stopped(note, now).copy(done = true, doneAt = now)
+    /** Alarm ekranında "Bitti". Tekrarlı notta yalnızca bu seferi biter, uzun not da arşive gitmez. */
+    fun finished(note: Note, now: Long) = if (note.page) stopped(note, now) else if (note.steps.isNotEmpty()) Chain.finished(note, now) else again(note, now) ?: stopped(note, now).copy(done = true, doneAt = now)
 
     fun missed(note: Note, now: Long) = if (note.steps.isNotEmpty()) Chain.stopped(note, now, AlarmState.MISSED) else again(note, now) ?: ended(note).copy(alarm = AlarmState.MISSED, snoozedTo = 0)
 
@@ -71,7 +71,7 @@ object Rules {
         !note.done -> note.copy(done = true, doneAt = now, alarm = if (note.waiting) AlarmState.NONE else note.alarm, snoozedTo = 0)
         note.steps.isNotEmpty() -> Chain.reopened(note, now)
         note.repeat != null -> stopped(note, now).copy(done = false, doneAt = 0)
-        note.kind == Kind.ALARM && note.alarmAt > now -> note.copy(done = false, doneAt = 0, alarm = AlarmState.WAITING)
+        (note.kind == Kind.ALARM || note.page) && note.alarmAt > now -> note.copy(done = false, doneAt = 0, alarm = AlarmState.WAITING)
         else -> note.copy(done = false, doneAt = 0)
     }
 
@@ -118,6 +118,34 @@ object Rules {
         return requieted(note.copy(repeat = repeat.copy(night = night)), repeat.quiet(), now)
     }
 
+    /** Uzun nota hatırlatma. Fikir fikir olarak kalır, [at] 0 ise alarm kalkar. */
+    fun reminded(note: Note, at: Long): Note =
+        if (at <= 0) note.copy(alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE)
+        else note.copy(page = true, alarmAt = at, snoozedTo = 0, alarm = AlarmState.WAITING, done = false, doneAt = 0)
+
+    /** Uzun notun türü değişir; alarmı ve yazdıkları yerinde kalır. */
+    fun turned(note: Note, kind: Kind): Note = note.copy(kind = kind, auto = false, text = Page.turned(note.text, kind))
+
+    /** "Düzenle" kabul edildi; önceki hali saklanır. */
+    fun arranged(note: Note, topics: List<Topic>): Note {
+        val one = topics.singleOrNull()?.title.orEmpty()
+        return note.copy(
+            page = true, text = Page.written(topics, note.kind, note.text), raw = note.text, rawHead = note.head,
+            head = note.head.ifBlank { if (one != note.guess) one else "" },
+        )
+    }
+
+    /** Düzenlenmiş hal ile önceki hal yer değiştirir; ikisi de kaybolmaz. */
+    fun swapped(note: Note): Note = if (note.raw.isEmpty()) note else note.copy(text = note.raw, head = note.rawHead, raw = note.text, rawHead = note.head)
+
+    /** Her konu kendi notu olur. */
+    fun apart(note: Note, topics: List<Topic>, firstId: Long, now: Long): List<Note> = topics.mapIndexed { i, t ->
+        Note(firstId + i, note.kind, Page.written(listOf(t), note.kind, note.text), now, page = true, guess = t.title)
+    }
+
+    /** Sekmenin notu mu: alarmı kurulu uzun not hem kendi sekmesinde hem Alarm'da durur. */
+    private fun belongs(note: Note, tab: Tab) = tab.kind == null || note.kind == tab.kind || tab == Tab.ALARM && note.page && note.waiting
+
     /** Fikir ile yapılacak arasında taşıma. Fikrin alarmı olmaz. */
     fun moved(note: Note): Note =
         if (note.kind == Kind.IDEA) note.copy(kind = Kind.TODO)
@@ -133,8 +161,8 @@ object Rules {
     fun visible(notes: List<Note>, tab: Tab, query: String, archive: Boolean = false): List<Note> {
         val q = fold(query.trim())
         val shown = notes.filter {
-            val here = (tab.kind == null || it.kind == tab.kind) && (it.done == archive || tab == Tab.ALL && q.isNotEmpty() && it.done)
-            here && (q.isEmpty() || fold(it.text).contains(q))
+            val here = belongs(it, tab) && (it.done == archive || tab == Tab.ALL && q.isNotEmpty() && it.done)
+            here && (q.isEmpty() || fold(Page.searched(it)).contains(q))
         }
         val newestFirst = compareByDescending<Note> { it.createdAt }.thenByDescending { it.id }
         return shown.sortedWith(
@@ -148,7 +176,7 @@ object Rules {
 
     /** Sekmedeki sayı. */
     fun count(notes: List<Note>, tab: Tab, archive: Boolean = false): Int =
-        notes.count { it.done == archive && (tab.kind == null || it.kind == tab.kind) }
+        notes.count { it.done == archive && belongs(it, tab) }
 
     /** Kurulu tekrar yanlış bir dokunuşla ya da kaydırmayla bitmesin; notun sekmesinden bitirilir. */
     fun archivable(note: Note): Boolean = note.done || note.repeat == null

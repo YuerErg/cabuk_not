@@ -161,4 +161,4 @@ object Chain {
 }
 
 /** Bildirimde, widget'ta ve üstteki sıradaki alarmda görünen ad: zincirde çalacak adım. */
-val Note.title: String get() = if (steps.isEmpty()) text else Chain.title(this, if (waiting) Chain.due(this) else step.coerceAtMost(steps.lastIndex))
+val Note.title: String get() = if (isPage) Page.heading(this) else if (steps.isEmpty()) text else Chain.title(this, if (waiting) Chain.due(this) else step.coerceAtMost(steps.lastIndex))

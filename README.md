@@ -54,6 +54,19 @@ Android 8.0 ve üstü gerekir.
 - Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
 - Ana ekrana "Sıradaki alarm" widget'ı eklenebilir; üzerindeki mikrofon ve artıyla doğrudan not eklenir.
 
+## Uzun not
+
+"Uzun not yaz" tam ekran bir sayfa açar; Fikir sekmesinde aynı düğme "Yeni fikir yaz" olur. Üç satırı ya da 140 harfi geçen notlar da bu sayfada açılır.
+
+- Yazdıkça kaydedilir. İçindeki tarih ve saatlerden kendiliğinden alarm kurulmaz; hatırlatma "Alarm" düğmesinden eklenir ve notun türünü değiştirmez.
+- Başlık boş bırakılırsa yazının içinden seçilir. Üstten elle seçilmediyse fikir mi yapılacak mı olduğu da yazıdan anlaşılır.
+- "Madde" satırı işaretlenebilir yapar, fikirde nokta koyar. Kartta "3/8 bitti" görünür.
+- Okurken alttaki kutudan fikre tarihiyle yeni düşünce, yapılacağa madde eklenir.
+- "Düzenle" yazıyı konularına ve maddelerine ayırıp önce gösterir. Başlıklar orada değişir, yanlış bölünen yer "Buradan ayırma" ile birleşir. Kabul edilen notun önceki hali üç nokta menüsünden geri gelir. "Ayrı notlar yap" her konuyu kendi notu yapar.
+- Noktasız, virgülsüz uzun yazıda bölünme yeri birkaç kelime kayabilir.
+
+Bunları telefonun içinde çalışan küçük bir Türkçe dil modeli yapar; yazı telefondan çıkmaz. Ana ekrana 60 harften uzun yazılan cümleyi de aynı model okur ve alarm olmadığından eminse saat kurulmaz; "Alarm kur" yine oradadır.
+
 ## Zincir not
 
 Birbirini izleyen işler tek notta durur. Süreler not eklendiği an işlemeye başlar.
@@ -115,6 +128,7 @@ Ayarlardan seçilir: Sage, Paper, Chrono, Spark. Açık ya da koyu hali telefonu
 |---|---|
 | `core` | Cümle çözücü ve kurallar; Android'e bağlı değil, birim testleri var |
 | `data` | Notların kaydı |
+| `mind` | Uzun notu okuyan dil modeli; ağırlıkları `assets/model.bin` |
 | `alarm` | Alarm kurma, çalma, bildirimler |
 | `ui` | Görünüm parçaları |
 | `widget` | Ana ekran widget'ı |
@@ -126,4 +140,4 @@ Notlar Android'in kendi yedeğine dahildir; istenmezse `AndroidManifest.xml` iç
 
 ## Lisanslar
 
-İlçe sınırları `licenses/Yerler.txt` dosyasındaki açık kaynaklardan türetildi. Yazı tipi Manrope (`licenses/Manrope-OFL.txt`), simgeler Material Symbols (`licenses/Material-Symbols-Apache-2.0.txt`).
+Dil modeli ytu-ce-cosmos/turkish-mini-bert-uncased üzerine eğitildi (`licenses/Turkish-Mini-BERT-MIT.txt`). Yazı tipi Manrope (`licenses/Manrope-OFL.txt`), simgeler Material Symbols (`licenses/Material-Symbols-Apache-2.0.txt`).

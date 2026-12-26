@@ -57,6 +57,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Uzun not -->
+        <activity
+            android:name=".PageActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:exported="false"
+            android:windowSoftInputMode="stateUnspecified|adjustResize" />
+
         <activity
             android:name=".SetupActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"

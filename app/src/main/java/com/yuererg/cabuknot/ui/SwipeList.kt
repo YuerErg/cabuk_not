@@ -164,10 +164,12 @@ class SwipeList(
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
         val move = child.translationX
         if (move != 0f && !leaving.containsValue(child)) {
-            val side = if (cards) skin.dp(NoteAdapter.CARD_MARGIN) else 0
-            val round = if (cards) skin.dp(NoteAdapter.CARD_RADIUS).toFloat() else 0f
-            val top = child.top.toFloat()
-            val bottom = child.bottom.toFloat()
+            val card = child.tag is NoteAdapter.Card
+            val side = if (cards || card) skin.dp(NoteAdapter.CARD_MARGIN) else 0
+            val round = if (cards || card) skin.dp(NoteAdapter.CARD_RADIUS).toFloat() else 0f
+            val gap = if (card) skin.dp(NoteAdapter.CARD_GAP) else 0
+            val top = (child.top + gap).toFloat()
+            val bottom = (child.bottom - gap).toFloat()
             val right = (width - side).toFloat()
             canvas.save()
             if (move < 0f) canvas.clipRect(right + move, top, right, bottom) else canvas.clipRect(side.toFloat(), top, side + move, bottom)

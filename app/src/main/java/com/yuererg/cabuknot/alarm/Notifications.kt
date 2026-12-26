@@ -16,6 +16,7 @@ import com.yuererg.cabuknot.MainActivity
 import com.yuererg.cabuknot.R
 import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Page
 import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.core.title
@@ -129,7 +130,7 @@ object Notifications {
                 .setColor(context.getColor(Look.current(context).brand))
                 .setContentTitle(note.title)
                 .setContentText(formatWhen(note.dueAt).capitalizeTr())
-                .setStyle(Notification.BigTextStyle().bigText(if (note.steps.isEmpty()) note.text else Chain.following(note)))
+                .setStyle(Notification.BigTextStyle().bigText(if (note.isPage) Page.preview(note) else if (note.steps.isEmpty()) note.text else Chain.following(note)))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(openApp(context))

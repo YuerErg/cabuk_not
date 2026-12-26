@@ -33,7 +33,21 @@ data class Note(
     val from: Long = 0,
     /** Sıradaki adımın alarmı çaldı, adım hâlâ bitmedi. */
     val rung: Boolean = false,
+    /** Uzun not: kendi sayfasında açılır, listede kart olarak durur. Alarmı olsa da türü değişmez. */
+    val page: Boolean = false,
+    /** Kullanıcının yazdığı başlık. Boşsa [guess] görünür. */
+    val head: String = "",
+    /** Modelin yazının içinden seçtiği başlık. */
+    val guess: String = "",
+    /** Türü model seçti; kullanıcı kendisi seçince bir daha değişmez. */
+    val auto: Boolean = false,
+    val added: List<Added> = emptyList(),
+    /** "Düzenle"den önceki yazı ve başlık; geri dönülebilsin diye saklanır. */
+    val raw: String = "",
+    val rawHead: String = "",
 ) {
+    /** 1.9 öncesinin uzun notları da sayfada açılır. */
+    val isPage get() = page || steps.isEmpty() && alarmAt == 0L && repeat == null && Page.long(text)
     /** Arşivde hangi günün altında duracağı. */
     val archivedAt get() = if (doneAt > 0) doneAt else createdAt
     val waiting get() = alarm == AlarmState.WAITING

@@ -24,10 +24,13 @@ import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
+import com.yuererg.cabuknot.core.Page
 import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.dayTitle
 import com.yuererg.cabuknot.core.formatClock
+import com.yuererg.cabuknot.core.formatDay
 import com.yuererg.cabuknot.core.formatWhen
+import com.yuererg.cabuknot.core.title
 
 class NoteAdapter(
     private val skin: Skin,
@@ -39,6 +42,8 @@ class NoteAdapter(
     /** Satırlar: not ya da Arşiv'de gün başlığı. */
     private var rows: List<Any> = emptyList()
     private var archive = false
+    /** Fikir sekmesinde kısa fikirler de kart olur. */
+    private var wide = false
     /** Az önce biten adımlar; yayları dolarak çizilir. */
     private val fills = HashMap<Long, Long>()
 
@@ -59,9 +64,13 @@ class NoteAdapter(
         mark.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
     }
 
-    /** @param archive Notlar gün gün kartlara ayrılır; işaret yerine türünün simgesi ve geri getirme düğmesi durur. */
-    fun show(notes: List<Note>, archive: Boolean) {
+    /**
+     * @param wide Bütün notlar kart olur.
+     * @param archive Notlar gün gün kartlara ayrılır; işaret yerine türünün simgesi ve geri getirme düğmesi durur.
+     */
+    fun show(notes: List<Note>, archive: Boolean, wide: Boolean = false) {
         this.archive = archive
+        this.wide = wide
         rows = if (!archive) notes else buildList {
             var last: Any? = null
             for (note in notes) {
@@ -83,8 +92,11 @@ class NoteAdapter(
         else -> -1L - (row.hashCode().toLong() and 0xFFFFFFFFL)
     }
     override fun hasStableIds() = true
-    override fun getViewTypeCount() = 3
-    override fun getItemViewType(position: Int) = if (rows.getOrNull(position) !is Note) DAY else if (archive) PAST else NOTE
+    override fun getViewTypeCount() = 4
+    override fun getItemViewType(position: Int): Int {
+        val note = rows.getOrNull(position) as? Note ?: return DAY
+        return if (archive) PAST else if (note.isPage || wide) PAGE else NOTE
+    }
     override fun areAllItemsEnabled() = false
     override fun isEnabled(position: Int) = rows.getOrNull(position) is Note
 
@@ -130,11 +142,11 @@ class NoteAdapter(
         row.tile.setImageResource(picture)
         row.tile.imageTintList = ColorStateList.valueOf(ink)
         row.tile.background = skin.box(fill, 12)
-        row.text.text = if (note.steps.isEmpty()) note.text else stepsLine(note, whole = true)
+        row.text.text = if (note.isPage) Page.heading(note) else if (note.steps.isEmpty()) note.text else stepsLine(note, whole = true)
         // Eski sürümde bitenlerin yalnızca eklendiği an bilinir.
         val what = if (note.doneAt <= 0) "Eklendi" else if (note.kind == Kind.IDEA) "Arşivlendi" else "Bitti"
         row.info.text = "$what, ${formatClock(note.archivedAt)}"
-        row.back.contentDescription = "Listeye geri getir: ${note.text}"
+        row.back.contentDescription = "Listeye geri getir: ${note.title}"
         row.back.setOnClickListener { onToggle(note) }
         view.setOnClickListener { onOpen(note) }
         return view
@@ -185,10 +197,70 @@ class NoteAdapter(
         const val NOTE = 0
         const val DAY = 1
         const val PAST = 2
+        const val PAGE = 3
 
         /** Arşiv kartının kenar boşluğu ve köşesi; kaydırınca altından çıkan renk de buna uyar. */
         const val CARD_MARGIN = 20
         const val CARD_RADIUS = 18
+        const val CARD_GAP = 5
+    }
+
+    /** Uzun notun kartı: başlık, yazının başı ve altında maddeleri ya da türü. */
+    class Card(val title: TextView, val text: TextView, val icon: ImageView, val info: TextView, val foot: View, val progress: Progress)
+
+    private fun cardView(note: Note, convertView: View?, parent: ViewGroup): View {
+        val view = convertView ?: createCard(parent)
+        val card = view.tag as Card
+        view.animate().cancel()
+        view.translationX = 0f
+        view.translationY = 0f
+        view.alpha = 1f
+        card.title.text = if (note.isPage) Page.heading(note) else note.text
+        card.title.paintFlags = card.title.paintFlags.let { if (note.done) it or Paint.STRIKE_THRU_TEXT_FLAG else it and Paint.STRIKE_THRU_TEXT_FLAG.inv() }
+        card.title.setTextColor(if (note.done) skin.muted else skin.text)
+        card.text.text = if (note.isPage) Page.preview(note) else ""
+        card.text.maxLines = if (wide) 5 else 3
+        card.text.show(card.text.text.isNotEmpty())
+        val steps = if (note.isPage) Page.progress(note.text) else null
+        card.progress.show(steps)
+        val (info, color) = if (note.done) "Arşivde, ${formatWhen(note.archivedAt)}" to skin.muted else describe(skin, note)
+        val more = if (note.added.isEmpty()) "" else ", ${note.added.size} ekleme"
+        val idea = note.kind == Kind.IDEA
+        // Maddeli notta çubuk yeter; alarmı varsa yine de yazar.
+        card.foot.show(steps == null || note.alarmAt > 0 || note.done)
+        card.info.text = (if (note.alarmAt > 0 || note.done) info else formatDay(note.createdAt).capitalizeTr()) + more
+        card.info.setTextColor(color)
+        card.icon.setImageResource(if (note.waiting) R.drawable.ic_alarm else if (idea) R.drawable.ic_idea else R.drawable.ic_todo)
+        card.icon.imageTintList = ColorStateList.valueOf(if (note.waiting) skin.link else if (idea) skin.amber else skin.muted)
+        card.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        card.icon.contentDescription = if (idea) "Fikir" else "Yapılacak"
+        view.setOnClickListener { onOpen(note) }
+        return view
+    }
+
+    private fun createCard(parent: ViewGroup): View {
+        val title = skin.label(18, 800).apply { maxLines = 3; ellipsize = TextUtils.TruncateAt.END }
+        val text = skin.label(15, 500).apply { setLineSpacing(0f, 1.15f); ellipsize = TextUtils.TruncateAt.END }
+        val icon = skin.icon(0, skin.muted)
+        val info = skin.label(13, 600, skin.muted)
+        val foot = skin.row().apply {
+            addView(icon, skin.size(18, 18, right = 8))
+            addView(info, skin.size(0, WRAP, 1f))
+        }
+        val progress = Progress(parent.context, skin)
+        return LinearLayout(parent.context).apply {
+            orientation = LinearLayout.VERTICAL
+            val side = skin.dp(CARD_MARGIN)
+            val gap = skin.dp(CARD_GAP)
+            background = skin.ripple(InsetDrawable(skin.box(skin.card, CARD_RADIUS, skin.outline), side, gap, side, gap))
+            // Zemin kendi boşluğunu yazdığı için iç boşluk ondan sonra verilir.
+            setPadding(side + skin.dp(16), gap + skin.dp(14), side + skin.dp(16), gap + skin.dp(14))
+            addView(title, skin.size(MATCH, WRAP))
+            addView(text, skin.size(MATCH, WRAP, top = 6))
+            addView(progress, skin.size(MATCH, WRAP, top = 12))
+            addView(foot, skin.size(MATCH, WRAP, top = 10))
+            tag = Card(title, text, icon, info, foot, progress)
+        }
     }
 
     private class Row(val mark: ImageView, val markArea: View, val text: TextView, val info: TextView, val more: View)
@@ -196,6 +268,7 @@ class NoteAdapter(
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val note = rows[position] as? Note ?: return dayView(convertView, rows[position] as Pair<*, *>)
         if (archive) return pastView(position, note, convertView, parent)
+        if (note.isPage || wide) return cardView(note, convertView, parent)
         val view = convertView ?: create(parent)
         val row = view.tag as Row
         val faded = note.done // yalnızca Tümü'nde ararken çıkar
