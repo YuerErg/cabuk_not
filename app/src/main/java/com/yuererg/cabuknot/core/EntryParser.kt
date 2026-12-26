@@ -25,6 +25,8 @@ data class Entry(
     val silent: Boolean = false,
     /** Nasıl hatırlatılacağı cümlede yazıyor; artık sorulmaz. */
     val wantsAlarm: Boolean = false,
+    /** Zincirin adımları; boşsa tek iştir. [alarmAt] ilk çalacak adımındır. */
+    val steps: List<Step> = emptyList(),
 )
 
 /**
@@ -84,6 +86,10 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
 
     /** "10 gün boyunca", "5 ocağa kadar her gün": bitişi ayrılır, kalan cümle her zamanki gibi okunur. */
     private fun spanned(text: String, nowMs: Long): List<Entry> {
+        chained(text, nowMs)?.let { return listOf(it) }
+        Bounds(nowMs, zone, { parseAll(it, nowMs, nested = false) }) { spanned(it, nowMs) }.find(text)?.let { return it }
+        Offsets.solve(text, nowMs, zone) { parseAll(it, nowMs, nested = true).singleOrNull() }?.let { return it }
+        Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text)?.let { return it }
         Talk.ahead(text)?.let { a ->
             val base = spanned(a.rest, nowMs)
             if (base.size == 1 && base[0].kind == Kind.ALARM) {
@@ -132,6 +138,18 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         }
     }
 
+    private fun chain(text: String, nowMs: Long) =
+        Chains(zone) { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text, nowMs)
+
+    /** "çamaşırı at, 1 saat sonra as": yalnızca arada gerçek bir bağ varsa. */
+    private fun chained(text: String, nowMs: Long): Entry? {
+        val steps = chain(text, nowMs)?.takeIf { it.sure }?.steps ?: return null
+        // "çay soğuyunca renk değiştiren kaşık": fikir
+        if (parseAll(text, nowMs, nested = false).first().kind == Kind.IDEA) return null
+        val first = Chains.plan(steps, nowMs).firstOrNull { it > nowMs } ?: return Entry(Kind.TODO, text, steps = steps)
+        return Entry(Kind.ALARM, text, first, steps = steps)
+    }
+
     /** "düğün cumartesi 7de başlıyor, 5te hazırlan": işin saati, gerekiyorsa olayın gününde. Olay notta kalır. */
     private fun clauses(two: Clauses.Two, nowMs: Long): Entry? {
         fun alone(s: String) = parseAll(s, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM }
@@ -173,7 +191,9 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
             val found = moments().find(f)?.takeUnless { it !is Found.Sun && (Usual.owned(f.substring(0, it.range.last + 1)) || NAP.containsMatchIn(f)) }
             if (found != null && Context.describes(f, found.range)) return listOf(Entry(if (soundsLikeIdea(f)) Kind.IDEA else Kind.TODO, text))
             // "8 saatte bir tok karnına", "sabah aç karnına": vakit zaten belliyse söz nota kalır.
-            val settled = found != null && (INTERVAL.containsMatchIn(Rewriter(now, text).rewrite(spoken).s) || ((found is Found.Ask || f.substring(found.range).endsWith("karnina")) && plainRead(text, spoken, now).kind == Kind.ALARM))
+            // "her gece yatmadan önce": tekrarda "gece" saati belli etmez, kişiye bağlı an sorulur. "sabah aç karnına" ise bellidir.
+            val settled = found != null && (INTERVAL.containsMatchIn(Rewriter(now, text).rewrite(spoken).s) || ((found is Found.Ask || f.substring(found.range).endsWith("karnina")) &&
+                plainRead(text, spoken, now).let { it.kind == Kind.ALARM && (f.substring(found.range).endsWith("karnina") || it.repeat == null || it.hint?.startsWith("Saat yazmadın") != true) }))
             if (found is Found.Ask && soundsLikeIdea(f)) return listOf(Entry(Kind.IDEA, text))
             if (found != null && !settled) return byMoment(text, spoken, found, now)
         }

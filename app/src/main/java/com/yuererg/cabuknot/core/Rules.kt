@@ -106,7 +106,7 @@ object Rules {
             at = before
         }
         val next = repeat.afterQuiet(at)
-        if (repeat.over(next)) return ended(note).copy(alarm = AlarmState.RANG)
+        if (repeat.over(next, zone)) return ended(note).copy(alarm = AlarmState.RANG)
         return note.copy(alarmAt = next.atZone(zone).toInstant().toEpochMilli())
     }
 

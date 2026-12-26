@@ -46,7 +46,7 @@ internal class Span private constructor(private val range: IntRange, private val
         private val NUMBERS = Regex("$L(\\d{1,2})[./](\\d{1,2})(?:[./](20\\d{2}))?'?(?:y?[ae])?\\s+kadar$R")
         private val WEEKDAY = Regex("$L(haftaya\\s+|gelecek\\s+(?:hafta\\s+)?|onumuzdeki\\s+)?(${DAYS.sortedByDescending { it.length }.joinToString("|")})(?:'?y?[ae])(?:\\s+gunune)?\\s+kadar$R")
         private val FROM_DAY = Regex("(?:${DAYS.joinToString("|")})n?[dt][ae]n\\s+$")
-        private val NAMED = Regex("$L(?:(hafta)(?:\\s+|nin\\s+)?sonuna|(?:bu\\s+)?(ay)(?:in)?\\s+sonuna|(?:$MONTH[a-z]{0,3}\\s+(?:ayi(?:nin)?\\s+)?sonuna)|(yil|sene|yilin|senenin)\\s+(?:sonuna|son\\s+gunune)|(yilbasi|yeni\\s+yil)(?:na|a)|(yarin)a)\\s+kadar$R")
+        private val NAMED = Regex("$L(?:(hafta)(?:\\s+|nin\\s+)?sonuna|(?:bu\\s+)?(ay)(?:in)?\\s+(?:sonuna|son\\s+gunune)|(?:$MONTH[a-z]{0,3}\\s+(?:ayi(?:nin)?\\s+)?sonuna)|(yil|sene|yilin|senenin)\\s+(?:sonuna|son\\s+gunune)|(yilbasi|yeni\\s+yil)(?:na|a)|(yarin)a)\\s+kadar$R")
 
         fun find(f: String, today: LocalDate): Span? {
             FOR.find(f)?.let { m ->

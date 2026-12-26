@@ -53,6 +53,15 @@ internal object Talk {
         rule("(\\d{1,2}\\s+$MONTHS)(?:'?[dt][ae])?(?:\\s*,|\\s+[a-z]+(?:iyor|uyor|ecek|acak)|\\s+var)?\\s+((?:\\d{1,2}|bir|iki|uc)\\s+(?:gun|hafta)\\s+(?:once|evvel))$R") { "${it.groupValues[1]}'dan ${it.groupValues[2].replace("evvel", "once").replace("iki", "2").replace("uc", "3")}" },
         rule("(?:saat\\s+)?\\d{1,2}(?:[.:]\\d{2})?'?[dt][ae](?=\\s+(?:calan|aldigim)\\s)") { hide(it.value) },
         rule("(\\d{1,2}[.:]\\d{2})\\s+iptal(?=\\s+(?:oldu\\s+)?\\d{1,2}[.:]\\d{2})") { "${it.groupValues[1]} pardon" },
+        // "saat 10 14 ve 18de": her sayı bir saattir
+        rule("saat\\s+((?:\\d{1,2}[\\s,]+){1,4})(?:ve\\s+)?(\\d{1,2})'?\\s?([dt][ae])$R") { x ->
+            val all = Regex("\\d+").findAll(x.groupValues[1]).map { it.value.toInt() }.toList() + x.groupValues[2].toInt()
+            if (all.any { it !in 1..24 } || (all.size == 2 && !x.value.contains(" ve "))) null else all.joinToString(" ve ") { "saat $it'de" }
+        },
+        // "2 saat sonra hatırlat, yok yok 3 olsun", "5 dakika sonra ocağı kapat yok 10 dakika"
+        rule("(\\d{1,3}|$ONES)\\s*(saat|dakika|dk)(\\s+sonra\\s(?:[^,]{0,40}?))[\\s,]+(?:(?:yok|hayir|pardon|dur|neyse)\\s+)+(\\d{1,3}|$ONES)(?:\\s*(saat|dakika|dk))?(?:\\s+(?:olsun|sonra))*$R") { x ->
+            "${x.groupValues[4]} ${x.groupValues[5].ifEmpty { x.groupValues[2] }}${x.groupValues[3]}"
+        },
         // yazım
         rule("(?:d[eg]*il|deil|degl|dgil)$R") { "degil" }, rule("ceyrk$R|cyrek$R|ceyerk$R") { "ceyrek" }, rule("bit(?:nce|icne|ncee)$R") { "bitince" },
         rule("yatmad[ae]?n$R") { "yatmadan" }, rule("iti?b[a-z]{0,4}r[a-z]?n$R") { "itibaren" }, rule("yar[in]{0,2}ndan$R") { "yarindan" },
@@ -147,7 +156,7 @@ internal object Talk {
         RANGE.find(out.s)?.let { x ->
             if (DAYED.containsMatchIn(out.s)) out = out.replace(x.groups[2]!!.range, hide(x.groupValues[2])).replace(x.groups[1]!!.range.first..x.groups[2]!!.range.first - 2, x.groupValues[1].let { h -> (h.takeIf { it[0].isDigit() } ?: hour(h).toString()) } + "'de")
         }
-        // "yarım saatte bir su iç, akşam 6ya kadar": sık tekrarda bitiş saati desteklenmez, başlangıç da sayılmaz.
+        // "her gün 9dan 5e kadar saatte bir": her gün yinelenen aralık tutulamaz (tek seferliği Bounds okur); bitiş başlangıç sayılmaz.
         if (OFTEN.containsMatchIn(out.s)) out = out.replace(UNTIL_CLOCK) { hide(it.value) }
         for ((pattern, new) in RULES) out = out.replace(pattern, new)
         // "7/24 açık veterineri 12de ara": sık tekrar yoksa vakit değildir.

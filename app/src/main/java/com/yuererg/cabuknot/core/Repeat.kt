@@ -16,11 +16,12 @@ import java.time.temporal.ChronoUnit
  * @param sky Doluysa saat sabit değildir, her gün güneşe göre yeniden hesaplanır; [shift] dakika farkıdır.
  * @param yearDay Yılda bir: ay * 100 + gün. 29 Şubat, artık olmayan yılda 28 Şubat'ta çalar.
  * @param until Çalacağı son gün (epoch günü); 0 ise bitmez.
+ * @param untilMin Aralıklı tekrarda son çalabileceği an (epoch dakikası): "akşam 6'ya kadar". 0 ise saat sınırı yok.
  */
 data class Repeat(
     val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0, val night: Boolean = false,
     val sky: SkyTime? = null, val shift: Int = 0,
-    val yearDay: Int = 0, val until: Long = 0,
+    val yearDay: Int = 0, val until: Long = 0, val untilMin: Long = 0,
 ) {
 
     /** Gece sessizliği yalnızca bunlara uygulanır ("2 saatte bir su iç"); 4 saat ve üstü (ilaç) hep çalar. */
@@ -29,14 +30,15 @@ data class Repeat(
     /** Bu tekrarın uyacağı sessizlik. */
     fun quiet(setting: Quiet = Quiet.current) = if (frequent && !night) setting else Quiet.OFF
 
-    /** [at] son günden sonra mı kalıyor? */
-    fun over(at: LocalDateTime) = until > 0 && at.toLocalDate().toEpochDay() > until
+    /** [at] son günden ya da bitiş saatinden sonra mı kalıyor? */
+    fun over(at: LocalDateTime, zone: ZoneId = ZoneId.systemDefault()) = until > 0 && at.toLocalDate().toEpochDay() > until ||
+        everyMin > 0 && untilMin > 0 && at.atZone(zone).toEpochSecond() / 60 > untilMin
 
     /** Sıradaki çalma; tekrar bittiyse null. */
     fun nextOrEnd(anchor: Long, after: Long, zone: ZoneId = ZoneId.systemDefault()): Long? =
-        next(anchor, after, zone).takeUnless { over(LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zone)) }
+        next(anchor, after, zone).takeUnless { over(LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zone), zone) }
 
-    /** [after] anından sonraki ilk çalma. Bitiş gününe bakmaz. Saat, ve aralıklı tekrarda başlangıç, [anchor]'dan gelir. */
+    /** [after] anından sonraki ilk çalma. Bitişe bakmaz; bunun için [nextOrEnd]. Saat, ve aralıklı tekrarda başlangıç, [anchor]'dan gelir. */
     fun next(anchor: LocalDateTime, after: LocalDateTime): LocalDateTime {
         if (everyMin > 0) {
             var at = if (anchor > after) anchor else {
@@ -88,7 +90,13 @@ data class Repeat(
     }
 
     /** "her gün", "her gün, son gün 3 Ocak" */
-    val label: String get() = plain + if (until > 0) ", son gün $untilText" else ""
+    val label: String get() = plain + (if (everyMin > 0 && untilMin > 0) ", bitiş $untilTimeText" else "") + if (until > 0) ", son gün $untilText" else ""
+
+    /** "18.00"; bugün değilse "26 Aralık 17.00" */
+    val untilTimeText: String get() = LocalDateTime.ofInstant(Instant.ofEpochMilli(untilMin * 60_000), ZoneId.systemDefault()).let {
+        val day = it.toLocalDate()
+        (if (day == LocalDate.now()) "" else dayText(day, withYear = day.year != LocalDate.now().year) + " ") + "%02d.%02d".format(java.util.Locale.ROOT, it.hour, it.minute)
+    }
 
     val untilText: String get() = LocalDate.ofEpochDay(until).let { dayText(it, withYear = it.year != LocalDate.now().year) }
 
