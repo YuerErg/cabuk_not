@@ -79,7 +79,7 @@ Sözler anlaşılır, saat sorulur: "“iftarda” saat kaçta?". Önerilen üç
 
 ## Temalar
 
-Ayarlardan seçilir: Adaçayı, Kâğıt, Kadran, Mürekkep. Açık ya da koyu hali telefonun ayarına uyar. Renkler `ui/Look.kt` içindedir; pencere, widget ve bildirimin kullandıkları `res/values/themes.xml` içinde yinelenir.
+Ayarlardan seçilir: Yeşil, Sarı, Kırmızı, Mor. Açık ya da koyu hali telefonun ayarına uyar. Renkler `ui/Look.kt` içindedir; pencere, widget ve bildirimin kullandıkları `res/values/themes.xml` içinde yinelenir.
 
 ## Sekmeler ve Arşiv
 

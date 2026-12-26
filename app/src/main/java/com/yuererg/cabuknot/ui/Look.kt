@@ -44,7 +44,7 @@ class Palette(
  */
 enum class Look(val label: String, val style: Int, val brand: Int, val widget: Int, private val light: Palette, private val dark: Palette) {
     ADACAYI(
-        "Adaçayı", R.style.Theme_App, R.color.brand, R.layout.widget,
+        "Yeşil", R.style.Theme_App, R.color.brand, R.layout.widget,
         Palette(
             background = 0xF4F6F4, card = 0xFFFFFF, raised = 0xEAEFEA, text = 0x2F3E46, muted = 0x52646B,
             outline = 0xD8E0D8, rim = 0xA7B5AE, vivid = 0x6B9080, onVivid = 0xFFFFFF, primary = 0x527365,
@@ -61,7 +61,7 @@ enum class Look(val label: String, val style: Int, val brand: Int, val widget: I
         ),
     ),
     KAGIT(
-        "Kâğıt", R.style.Theme_App_Kagit, R.color.brand_kagit, R.layout.widget_kagit,
+        "Sarı", R.style.Theme_App_Kagit, R.color.brand_kagit, R.layout.widget_kagit,
         Palette(
             background = 0xF7F4EB, card = 0xFFFDF9, raised = 0xEDE7D9, text = 0x2C2A29, muted = 0x6B635B,
             outline = 0xDDD4C3, rim = 0xB3A68F, vivid = 0xE09F3E, onVivid = 0x2C2A29, primary = 0xE09F3E,
@@ -78,7 +78,7 @@ enum class Look(val label: String, val style: Int, val brand: Int, val widget: I
         ),
     ),
     KADRAN(
-        "Kadran", R.style.Theme_App_Kadran, R.color.brand_kadran, R.layout.widget_kadran,
+        "Kırmızı", R.style.Theme_App_Kadran, R.color.brand_kadran, R.layout.widget_kadran,
         Palette(
             background = 0xF8FAFC, card = 0xFFFFFF, raised = 0xF1F5F9, text = 0x1E293B, muted = 0x64748B,
             outline = 0xE2E8F0, rim = 0xA3B1C4, vivid = 0xEF4444, onVivid = 0xFFFFFF, primary = 0xDC2626,
@@ -95,7 +95,7 @@ enum class Look(val label: String, val style: Int, val brand: Int, val widget: I
         ),
     ),
     MUREKKEP(
-        "Mürekkep", R.style.Theme_App_Murekkep, R.color.brand_murekkep, R.layout.widget_murekkep,
+        "Mor", R.style.Theme_App_Murekkep, R.color.brand_murekkep, R.layout.widget_murekkep,
         Palette(
             background = 0xFFFBF7, card = 0xFFFFFF, raised = 0xF5F0FF, text = 0x1A1625, muted = 0x5E5470,
             outline = 0xE9E2F8, rim = 0xB5A8D6, vivid = 0x7C3AED, onVivid = 0xFFFFFF, primary = 0x7C3AED,
