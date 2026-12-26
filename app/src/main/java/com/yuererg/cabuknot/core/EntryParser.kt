@@ -121,7 +121,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
         Bounds(nowMs, zone, { parseAll(it, nowMs, nested = false) }) { spanned(it, nowMs) }.find(text)?.let { return it }
         Offsets.solve(text, nowMs, zone) { parseAll(it, nowMs, nested = true).singleOrNull() }?.let { return it }
         rhythm(text, nowMs)?.let { return listOf(it) }
-        Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text)?.takeIf { all -> all.none { it.kind == Kind.ALARM && it.alarmAt <= nowMs } }?.let { return it }
+        Roles(zone) { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text)?.takeIf { all -> all.none { it.kind == Kind.ALARM && it.alarmAt <= nowMs } }?.let { return it }
         Talk.ahead(text)?.let { a ->
             val base = spanned(a.rest, nowMs)
             if (base.size == 1 && base[0].kind == Kind.ALARM) {
@@ -181,7 +181,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
         val rest = (text.substring(0, m.range.first) + text.substring(m.range.last + 1)).replace(Regex("\\s+"), " ").trim()
         // "hafta içi 8e kadar açık, salı 6da uğra": tekrar olaya ait.
         if (OTHER_DAY.containsMatchIn(fold(rest))) return null
-        val one = Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(rest)?.singleOrNull()?.takeIf { it.kind == Kind.ALARM && !NARRATED.containsMatchIn(fold(it.text)) } ?: return null
+        val one = Roles(zone) { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(rest)?.singleOrNull()?.takeIf { it.kind == Kind.ALARM && !NARRATED.containsMatchIn(fold(it.text)) } ?: return null
         val at = java.time.Instant.ofEpochMilli(one.alarmAt).atZone(zone)
         val every = parseAll("${m.value} %02d.%02d ara".format(Locale.ROOT, at.hour, at.minute), nowMs, nested = true).singleOrNull()?.takeIf { it.repeat != null } ?: return null
         return one.copy(alarmAt = every.alarmAt, repeat = every.repeat)

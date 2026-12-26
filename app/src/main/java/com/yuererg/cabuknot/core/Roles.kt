@@ -8,7 +8,7 @@ package com.yuererg.cabuknot.core
  * çözücünün işidir: burada her iş için yalnızca "yarın akşam 7" gibi tek zamanlı bir söz kurulur. Emin olunmayan
  * cümlede null döner, eski yol geçerlidir.
  */
-internal class Roles(private val read: (String) -> Entry?) {
+internal class Roles(private val zone: java.time.ZoneId, private val read: (String) -> Entry?) {
     enum class Form { AT, OF, UNTIL, FROM, TO, BARE }
 
     /** @param at Sadeleştirilmiş metindeki yeri; gün ve gün bölümü de içindedir. */
@@ -386,7 +386,7 @@ internal class Roles(private val read: (String) -> Entry?) {
         }
     }
 
-    private fun today() = read("bugun 23.59 ara")?.let { WEEK_NAMES[java.time.Instant.ofEpochMilli(it.alarmAt).atZone(java.time.ZoneId.systemDefault()).dayOfWeek.value - 1] }
+    private fun today() = read("bugun 23.59 ara")?.let { WEEK_NAMES[java.time.Instant.ofEpochMilli(it.alarmAt).atZone(zone).dayOfWeek.value - 1] }
 
     private fun before(event: Moment, task: Moment) {
         val e = minute(event) ?: return
@@ -400,7 +400,7 @@ internal class Roles(private val read: (String) -> Entry?) {
 
     private fun Moment.sure() = part.isNotEmpty() || DOTTED.containsMatchIn(clock) || (clock.filter(Char::isDigit).toIntOrNull() ?: 0) > 12
 
-    private fun minute(x: Moment): Int? = read(x.said + " ara")?.let { java.time.Instant.ofEpochMilli(it.alarmAt).atZone(java.time.ZoneId.systemDefault()).let { t -> t.hour * 60 + t.minute } }
+    private fun minute(x: Moment): Int? = read(x.said + " ara")?.let { java.time.Instant.ofEpochMilli(it.alarmAt).atZone(zone).let { t -> t.hour * 60 + t.minute } }
 
     private fun entry(x: Moment, note: String, own: String): Entry? {
         val e = read(x.said + verb(own)) ?: return null
