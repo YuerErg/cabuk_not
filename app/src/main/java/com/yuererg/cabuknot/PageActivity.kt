@@ -110,10 +110,6 @@ class PageActivity : Activity() {
         val note = NoteStore.find(id)
         if (id != 0L && note == null) return finish()
         if (note != null) fill(note) else {
-            if (intent.hasExtra(KIND)) {
-                kind = Kind.valueOf(intent.getStringExtra(KIND)!!)
-                auto = false
-            }
             val text = intent.getStringExtra(TEXT).orEmpty()
             body.show(text)
             paintKind()
@@ -669,7 +665,6 @@ class PageActivity : Activity() {
         const val DELETE = "sil"
         const val TOGGLE = "arsiv"
         private const val FRESH = "yeni"
-        private const val KIND = "tur"
         private const val MORE_TEXT = "eklenecek"
         private const val TEXT = "yazi"
         private const val BODY = 1
@@ -677,8 +672,7 @@ class PageActivity : Activity() {
 
         fun open(context: Context, note: Note) = Intent(context, PageActivity::class.java).putExtra(ID, note.id)
 
-        /** @param kind Belliyse türü sorulmaz; değilse yazılandan anlaşılır. */
-        fun new(context: Context, kind: Kind?, text: String = "") =
-            Intent(context, PageActivity::class.java).putExtra(TEXT, text).apply { if (kind != null) putExtra(KIND, kind.name) }
+        /** Paylaşılan uzun yazı; türü ve başlığı yazıdan anlaşılır. */
+        fun new(context: Context, text: String) = Intent(context, PageActivity::class.java).putExtra(TEXT, text)
     }
 }
