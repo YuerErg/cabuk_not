@@ -427,7 +427,7 @@ class NoteSheet(
         if (new == old) return refresh()
         touched = true
         // Bildirimdeki düğmeler, hatırlatılan adım değişince başka bir adımı bitirirdi.
-        if (new.step != old.step || new.steps.size != old.steps.size) Notifications.dropReminder(context, id)
+        if (new.step != old.step || new.rung != old.rung || new.steps.size != old.steps.size) Notifications.dropReminder(context, id)
         change(id) { new }
     }
 

@@ -181,6 +181,28 @@ class ChainsTest {
         assertEquals(n.alarmAt, Chain.joined(n).alarmAt)
     }
 
+    @Test fun `calarken saati gelen sonraki adim da calar`() {
+        val a = now + 60 * min
+        val n = Chain.split(Note(1, Kind.TODO, "x", now), listOf(Step("ocağı aç", at = a), Step("tuz at"), Step("eti koy", at = a + 5 * min)), now)
+        for (r in listOf(Rules.stopped(n, a + 7 * min), Rules.finished(n, a + 7 * min))) {
+            assertEquals(a + 5 * min, r.dueAt)
+            assertEquals(2, Chain.due(r))
+            assertEquals(1, Rules.toRing(listOf(r), a + 7 * min).size)
+            assertEquals(false, Rules.stopped(r, a + 8 * min).waiting)
+        }
+        assertEquals(a + 5 * min, Rules.stopped(n, a + min).dueAt)
+    }
+
+    @Test fun `duzenlenen zincir ertelemeyi unutmaz`() {
+        val n = laundry()
+        val until = n.alarmAt + 60 * min
+        val s = Rules.snoozed(n, until, n.alarmAt)
+        val at = n.alarmAt + 5 * min
+        for (e in listOf(Chain.with(s, Step("ütüle"), at), Chain.changed(s, 2, Step("topla", 30), at), Chain.without(s, 0, at), Chain.without(s, 2, at), Chain.without(Chain.without(s, 2, at), 0, at)))
+            assertEquals(until, e.dueAt)
+        assertEquals(at + 25 * min, Chain.changed(s, 1, Step("as", 90), at).dueAt)
+    }
+
     @Test fun `zincir kaydedilip okunur`() {
         val n = Rules.stopped(laundry(), now + 60 * min)
         assertEquals(listOf(n), NoteJson.read(NoteJson.write(listOf(n), Quiet(), MyDay())).notes)

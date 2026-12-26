@@ -49,10 +49,17 @@ object Chain {
 
     /** Alarm susturuldu ama "Bitti" denmedi: adım sırada kalır, sonrakilerin alarmı yine kurulur. */
     fun stopped(note: Note, now: Long, over: AlarmState = AlarmState.RANG): Note =
-        armed(note.copy(step = due(note), from = now, rung = true), now, over)
+        overlapped(note, now)?.copy(step = due(note), rung = true) ?: armed(note.copy(step = due(note), from = now, rung = true), now, over)
+
+    /** Bir adım çalarken belli saatli sonraki adımın saati geldiyse o da çalar: önceki geç susturulunca kaybolmaz. */
+    private fun overlapped(note: Note, now: Long): Note? {
+        val next = note.steps.drop(due(note) + 1).firstOrNull { it.wait > 0 || it.at > 0 } ?: return null
+        if (!rings(note, now) || next.at <= note.dueAt || next.at > now || now - next.at > Rules.LATE_LIMIT_MS) return null
+        return note.copy(from = note.dueAt, alarmAt = next.at, alarm = AlarmState.WAITING, snoozedTo = 0)
+    }
 
     /** Alarm ekranında "Bitti": çalan adım ve öncekiler tamamdır. */
-    fun finished(note: Note, now: Long): Note = advanced(note, now, if (rings(note, now)) due(note) else note.step).let { if (it.done) it.copy(alarm = AlarmState.RANG) else it }
+    fun finished(note: Note, now: Long): Note = (overlapped(note, now)?.copy(step = due(note) + 1, rung = false) ?: advanced(note, now, if (rings(note, now)) due(note) else note.step)).let { if (it.done) it.copy(alarm = AlarmState.RANG) else it }
 
     /** Alarm şu an çalıyor mu? Bildirimle hatırlatılan adımda sonrakinin alarmı çoktan kurulmuştur. */
     private fun rings(note: Note, now: Long) = note.waiting && note.dueAt <= now
@@ -84,11 +91,18 @@ object Chain {
 
     // ---------------- Notun sekmesindeki değişiklikler ----------------
 
+    /** Düzenlenen zincir yeniden kurulur. Ertelenmiş adım [due] yerinde duruyorsa ertelemesi kaybolmaz. */
+    private fun rearmed(old: Note, new: Note, due: Int, now: Long): Note {
+        val at = times(new).getOrElse(due) { 0 }
+        if (old.waiting && old.snoozedTo > now && at > 0) return new.copy(alarmAt = at)
+        return armed(new, now, if (old.alarmAt > 0 && !old.waiting) old.alarm else AlarmState.NONE)
+    }
+
     fun changed(note: Note, k: Int, step: Step, now: Long): Note {
         val steps = note.steps.toMutableList().also { it[k] = step }
         val timed = note.steps[k].run { wait != step.wait || at != step.at }
         val new = note.copy(steps = steps, text = if (note.steps[k].text == step.text) note.text else written(steps), rung = note.rung && !(timed && k == note.step))
-        return if (timed) armed(new, now, AlarmState.NONE) else new
+        return if (!timed) new else if (k == due(note)) armed(new, now, AlarmState.NONE) else rearmed(note, new, due(note), now)
     }
 
     /** Tek adım kalınca not sıradan bir nota döner, yapılacak adım kalmazsa biter. */
@@ -99,16 +113,17 @@ object Chain {
             val over = note.copy(steps = steps, text = written(steps), step = steps.size, done = true, doneAt = now, alarm = AlarmState.NONE, snoozedTo = 0, rung = false)
             return if (steps.size > 1) over else joined(over)
         }
-        val left = armed(
-            note.copy(steps = steps, text = written(steps), step = (if (k < note.step) note.step - 1 else note.step).coerceAtMost(steps.lastIndex), rung = note.rung && k != note.step),
-            now, AlarmState.NONE,
+        val due = due(note)
+        val left = rearmed(
+            note, note.copy(steps = steps, text = written(steps), step = (if (k < note.step) note.step - 1 else note.step).coerceAtMost(steps.lastIndex), rung = note.rung && k != note.step),
+            if (k == due) -1 else if (k < due) due - 1 else due, now,
         )
         return if (steps.size > 1) left else joined(left)
     }
 
     fun with(note: Note, step: Step, now: Long): Note {
         val steps = note.steps + step
-        return armed(note.copy(steps = steps, text = written(steps)), now, if (note.alarmAt > 0 && !note.waiting) note.alarm else AlarmState.NONE)
+        return rearmed(note, note.copy(steps = steps, text = written(steps)), due(note), now)
     }
 
     private fun written(steps: List<Step>) = steps.joinToString(", ") { it.text }
