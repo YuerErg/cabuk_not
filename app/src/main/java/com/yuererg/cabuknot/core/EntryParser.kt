@@ -392,7 +392,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
      * Konuşurken söylenen ekleri çözücünün bildiği yalın hale getirir: "iftardan 15 dk öncesine alarm kur",
      * "3'ten sonrasına", "iftara alarm kur", "yemek saati için hatırlatıcı koy".
      */
-    private fun spoken(folded: String): Mapped = Talk.plain(Typo.fix(Mapped(folded)))
+    private fun spoken(folded: String): Mapped = Apart.join(Talk.plain(Typo.fix(Mapped(folded))))
         .replace(RIGHT_AROUND) { m -> m.groupValues[1] + " 15 dakika " + m.groupValues[2] }
         .replace(FROM_AROUND) { m -> m.groupValues[1] + m.groupValues[2] + " " + m.groupValues[3] }
         .replace(LEFT_TO) { "kala" }
