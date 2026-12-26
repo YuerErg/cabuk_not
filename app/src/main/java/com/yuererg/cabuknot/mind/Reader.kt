@@ -41,20 +41,24 @@ class Reader(private val net: Net, private val pieces: Pieces) {
             val size = Net.SIZE
             val total = FloatArray((cut.size + 1) * size)
             for (i in 0 until cut.size) for (c in 0 until size) total[(i + 1) * size + c] = total[i * size + c] + hidden[i * size + c]
-            val x = FloatArray(at.size * size * 5)
+            // Her pencere için: solun ve sağın ortalaması, farkı, çarpımı; en sonda kelimenin kendisi.
+            val wide = size * (WINDOWS.size * 4 + 1)
+            val x = FloatArray(at.size * wide)
             at.forEachIndexed { row, i ->
-                val a = maxOf(1, i - WINDOW)
-                val b = minOf(cut.size - 1, i + WINDOW)
-                val o = row * size * 5
-                for (c in 0 until size) {
-                    val l = (total[i * size + c] - total[a * size + c]) / maxOf(1, i - a)
-                    val r = (total[b * size + c] - total[i * size + c]) / maxOf(1, b - i)
-                    x[o + c] = l
-                    x[o + size + c] = r
-                    x[o + size * 2 + c] = abs(l - r)
-                    x[o + size * 3 + c] = l * r
-                    x[o + size * 4 + c] = hidden[i * size + c]
+                WINDOWS.forEachIndexed { k, window ->
+                    val a = maxOf(1, i - window)
+                    val b = minOf(cut.size - 1, i + window)
+                    val o = row * wide + k * size * 4
+                    for (c in 0 until size) {
+                        val l = (total[i * size + c] - total[a * size + c]) / maxOf(1, i - a)
+                        val r = (total[b * size + c] - total[i * size + c]) / maxOf(1, b - i)
+                        x[o + c] = l
+                        x[o + size + c] = r
+                        x[o + size * 2 + c] = abs(l - r)
+                        x[o + size * 3 + c] = l * r
+                    }
                 }
+                hidden.copyInto(x, (row + 1) * wide - size, i * size, (i + 1) * size)
             }
             val mid = net.apply("konu1", x, at.size)
             for (i in mid.indices) if (mid[i] < 0) mid[i] = 0f
@@ -136,7 +140,8 @@ class Reader(private val net: Net, private val pieces: Pieces) {
     }
 
     companion object {
-        private const val WINDOW = 40
+        /** Sınırın iki yanına yakından ve uzaktan bakılır; model bu sırayla eğitildi. */
+        private val WINDOWS = intArrayOf(12, 40)
         /** Konuya ayırmak için gereken güven. */
         const val SURE = 0.7f
         /** Harf; 512 parçaya her zaman sığar. */

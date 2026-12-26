@@ -265,6 +265,22 @@ class EntryParserTest {
         alarm("Yarın 3'te buluşalım mı?", "2026-12-26 15:00", "buluşalım mı?")
     }
 
+    /** Sayıdan ayrı yazılan ek saat eki de olabilir, "dahi" de. */
+    @Test fun `ayri yazilan saat eki`() {
+        val zone = ZoneId.of("Europe/Istanbul")
+        val now = java.time.LocalDateTime.parse("2026-12-25T10:00").atZone(zone).toInstant().toEpochMilli()
+        fun at(s: String) = EntryParser(zone).parse(s, now).let { if (it.kind == Kind.ALARM) java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(it.alarmAt), zone).toString() else "-" }
+        for ((s, due) in listOf(
+            "5 de toplantı" to "2026-12-25T17:00", "toplantı 15 de" to "2026-12-25T15:00", "mehmeti 5 de ara" to "2026-12-25T17:00",
+            "beni 6 da kaldır" to "2026-12-26T06:00", "her gün 9 da ilaç" to "2026-12-26T09:00", "09.00 da ilaç al" to "2026-12-26T09:00",
+            "17 den sonra ali yi ara" to "2026-12-25T17:00", "yarın 5 den sonra annemi ara" to "2026-12-26T17:00", "17 den önce bankaya git" to "2026-12-25T16:30",
+            "17.00 ye kadar faturayı öde" to "2026-12-25T16:30", "beş de toplantı" to "2026-12-25T17:00",
+            "kat 5 de asansör bozuk" to "-", "sınıf 10 da ders notu" to "-", "2 ekmek 1 de süt al" to "-", "ekmek 2 de süt al" to "-",
+            "10 da 9 u bozuk" to "-", "otobüs 5 de kalkıyor" to "-", "matematik 2 den sonra fizik çalış" to "-",
+        )) assertEquals(s, due, at(s))
+        assertEquals("17 den sonra ali yi ara", EntryParser(zone).parse("17 den sonra ali yi ara", now).text)
+    }
+
     @Test fun `yaniltici cumleler alarm kurmaz`() {
         todo(
             "Beste'yi ara", "beste yap", "üçte biri bitti", "ikide bir arıyor", "akşam yemeği yap", "gece lambası al", "ona 10 var",

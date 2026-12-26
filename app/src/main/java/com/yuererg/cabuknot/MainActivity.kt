@@ -77,9 +77,6 @@ class MainActivity : Activity() {
     private lateinit var ask: AskSheet
     private lateinit var nextTitle: TextView
     private lateinit var nextClock: TextView
-    private lateinit var pageButton: View
-    private lateinit var pageIcon: ImageView
-    private lateinit var pageText: TextView
     private lateinit var searchBar: View
     private lateinit var search: EditText
     private lateinit var input: EditText
@@ -138,6 +135,10 @@ class MainActivity : Activity() {
         }
     }
     private var guessing = false
+    /** Modelin başlık bulamadığı yazılar; bu açılışta bir daha sorulmaz. */
+    private val untitled = HashSet<String>()
+    /** Model üst üste kaç kez çalışmadı. */
+    private var failures = 0
     /** "Yalnızca bildirim" düğmesine basıldıysa açık ya da kapalı; boşsa cümlede yazan geçerlidir. */
     private var silentChoice: Boolean? = null
     private var silentNow = false
@@ -207,7 +208,6 @@ class MainActivity : Activity() {
         column.addView(searchBar, skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
         column.addView(inputBox, skin.size(MATCH, WRAP, left = 20, top = 12, right = 20))
         column.addView(helper, skin.size(MATCH, WRAP))
-        column.addView(buildPageButton(), skin.size(MATCH, WRAP, left = 20, top = 10, right = 20))
         column.addView(buildTabs(), skin.size(MATCH, WRAP, left = 20, top = 12, right = 20, bottom = 4))
         column.addView(notice, skin.size(MATCH, WRAP, left = 20, top = 8, right = 20, bottom = 4))
         column.addView(buildList(), skin.size(MATCH, 0, 1f))
@@ -344,29 +344,6 @@ class MainActivity : Activity() {
         ) { delete(going) }
     }
 
-    /** Uzun not sayfasını açar. Fikir sekmesinde yazma kutusunun yerini alır ve öne çıkar. */
-    private fun buildPageButton(): View {
-        pageIcon = skin.icon(R.drawable.ic_pen, skin.onPrimaryContainer)
-        pageText = skin.label(16, 700, skin.onPrimaryContainer)
-        pageButton = skin.row().apply {
-            minimumHeight = skin.dp(56)
-            setPadding(skin.dp(16), 0, skin.dp(16), 0)
-            addView(pageIcon, skin.size(24, 24, right = 12))
-            addView(pageText, skin.size(0, WRAP, 1f))
-            asButton { startActivityForResult(PageActivity.new(this@MainActivity, Kind.IDEA.takeIf { tab == Tab.IDEA }), PAGE) }
-        }
-        return pageButton
-    }
-
-    private fun paintPageButton() {
-        val strong = tab == Tab.IDEA
-        val ink = if (strong) skin.onVivid else skin.onPrimaryContainer
-        pageText.text = if (strong) "Yeni fikir yaz" else "Uzun not yaz"
-        pageText.setTextColor(ink)
-        pageIcon.imageTintList = android.content.res.ColorStateList.valueOf(ink)
-        pageButton.background = skin.ripple(skin.box(if (strong) skin.vivid else skin.primaryContainer, 18))
-    }
-
     private fun field(hint: String): EditText = EditText(this).also {
         skin.style(it, 16, 500, skin.text)
         it.setHintTextColor(skin.muted)
@@ -392,13 +369,13 @@ class MainActivity : Activity() {
     }
 
     private fun buildInput(): View {
-        input = field("mehmeti ara 15.00").apply {
+        input = field(EXAMPLE).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             imeOptions = EditorInfo.IME_ACTION_DONE
             // Uzun not satır satır görünür ama klavyedeki tuş "Bitti" olarak kalır.
             setHorizontallyScrolling(false)
             transformationMethod = null // tek satırlık kutu satır sonlarını boşluk gösterirdi
-            maxLines = 4
+            maxLines = 6
             addTextChangedListener(onChange {
                 if (text.isBlank()) {
                     withoutAlarm = false
@@ -499,6 +476,7 @@ class MainActivity : Activity() {
         tabBar = TabBar(this, skin) {
             tab = it
             refresh()
+            refreshPreview()
             toTop()
         }
         archiveButton = skin.iconButton(R.drawable.ic_archive, "Arşivi aç", skin.muted) { enterArchive() }.apply {
@@ -605,18 +583,18 @@ class MainActivity : Activity() {
         ask.close()
         // Paylaşılan uzun yazı cümle gibi okunmaz, kendi sayfasında açılır.
         if (Page.long(text)) {
-            handler.post { startActivityForResult(PageActivity.new(this, null, text), PAGE) }
+            handler.post { startActivityForResult(PageActivity.new(this, text), PAGE) }
             return
+        }
+        if (tab == Tab.IDEA) {
+            // Dışarıdan gelen yazı, Fikir sekmesi açık kalmış diye fikir sayılmaz.
+            tab = Tab.ALL
+            refresh()
         }
         if (text.isNotEmpty()) setInput(listOf(input.text.toString().trim(), text).filter { it.isNotEmpty() }.joinToString(" "))
         if (intent.action == ACTION_SPEAK) {
             handler.post { listen() }
             return
-        }
-        if (tab == Tab.IDEA) {
-            // Fikir sekmesinde yazma kutusu gizlidir.
-            tab = Tab.ALL
-            refresh()
         }
         input.requestFocus()
         if (intent.action == ACTION_COMPOSE) {
@@ -677,7 +655,7 @@ class MainActivity : Activity() {
             sheet.isOpen -> sheet.close()
             searchOpen -> closeSearch()
             archive -> leaveArchive()
-            tab != Tab.ALL -> { tab = Tab.ALL; refresh() }
+            tab != Tab.ALL -> { tab = Tab.ALL; refresh(); refreshPreview() }
             else -> super.onBackPressed()
         }
     }
@@ -700,14 +678,18 @@ class MainActivity : Activity() {
         // Seçimini yapmış kullanıcıya bir daha sorulmaz.
         suggested = if (withoutAlarm || calmed || silentChoice != null || kindChoice != null) null
         else suggest(raw, parsed.first(), offer.takeIf { splitChoice == null })
-        val entries = parsed.map { e ->
+        if (tab == Tab.IDEA && (suggested == Suggestion.IDEA || suggested == Suggestion.TODO)) suggested = null
+        val entries = parsed.map(::here).map { e ->
             if (e.kind == Kind.ALARM) e.copy(silent = silentChoice ?: e.silent)
             else kindChoice?.takeIf { it != e.kind }?.let { Entry(it, e.text) } ?: e
         }
         alarmFound = calmed || entries.first().kind == Kind.ALARM
         silentNow = entries.first().silent
-        return if (withoutAlarm && alarmFound && !calmed) listOf(Entry(kindChoice ?: Kind.TODO, raw.trim())) else entries
+        return if (withoutAlarm && alarmFound && !calmed) listOf(Entry(kindChoice ?: if (tab == Tab.IDEA) Kind.IDEA else Kind.TODO, raw.trim())) else entries
     }
+
+    /** Fikir sekmesinde yazılan, alarm ya da zincir değilse ve saati sorulmuyorsa fikirdir. */
+    private fun here(e: Entry) = if (tab == Tab.IDEA && e.kind == Kind.TODO && e.steps.isEmpty() && e.options.isEmpty() && !e.wantsAlarm) e.copy(kind = Kind.IDEA) else e
 
     /** Uzunca cümlede son söz modelindir: alarm değilse saat kurulmaz ve sorulmaz, yazı olduğu gibi kalır. */
     private fun judged(raw: String, found: List<Entry>, exact: Boolean = false): List<Entry> {
@@ -955,7 +937,7 @@ class MainActivity : Activity() {
         val offer = parser.offer(said)
         insisted = false
         judgeNow(said)
-        val entries = judged(said, parser.parseAll(said), exact = true)
+        val entries = judged(said, parser.parseAll(said), exact = true).map(::here)
         val quiet = calmed
         val first = entries.first()
         val suggestion = if (quiet) null else suggest(said, first, offer)
@@ -1036,7 +1018,7 @@ class MainActivity : Activity() {
                 Tab.IDEA -> "Arşivde fikir yok."
             }
             tab == Tab.ALARM -> "Alarm yok. Sonuna saat yazılan not alarm olur: “ilaç 21.30”"
-            tab == Tab.IDEA -> "Fikir yok. “Yeni fikir yaz”a bas ya da başka sekmede cümleye “fikir” diye başla."
+            tab == Tab.IDEA -> "Fikir yok. Buraya yazdığın fikir olur. Başka sekmede cümleye “fikir” diye başla."
             tab == Tab.TODO -> "Yapılacak bir şey yok."
             all.isNotEmpty() -> "Açık not kalmadı. Bitenler Arşiv'de."
             else -> "Aklındakini yaz, gerisini uygulama ayırsın:\n\n" +
@@ -1048,25 +1030,25 @@ class MainActivity : Activity() {
         val ideas = tab == Tab.IDEA && !archive
         nextTitle.text = if (ideas) "${Rules.count(all, Tab.IDEA)} fikir" else if (next == null) "Çabuk Not" else "Sıradaki alarm, ${formatDay(next.dueAt)}"
         nextClock.text = if (ideas) "Fikirler" else if (next == null) "Alarm yok" else "${formatClock(next.dueAt)}, ${next.title.replace('\n', ' ').capitalizeTr()}"
-        paintPageButton()
         guessTitles()
         sheet.refresh()
         showParts()
         refreshNotice()
     }
 
-    /** Kutudan ya da eski sürümden gelen uzun notların başlığını model arka planda bulur. */
+    /** Kutudan ya da eski sürümden gelen uzun notların başlığını model arka planda bulur. Başlık bulunana kadar ilk satır görünür. */
     private fun guessTitles() {
-        if (guessing || !resumed) return
-        val bare = NoteStore.notes.filter { it.isPage && !it.done && it.head.isEmpty() && it.guess.isEmpty() && Page.plain(it.text).length >= 25 }.take(20)
+        if (guessing || !resumed || failures >= 3) return
+        val bare = NoteStore.notes.filter { it.isPage && !it.done && it.head.isEmpty() && it.guess.isEmpty() && it.text !in untitled && Page.plain(it.text).length >= 25 }.take(20)
         if (bare.isEmpty()) return
         guessing = true
         Mind.ask(this, { reader -> bare.associate { it.id to reader.title(Page.plain(it.text)) } }) { found ->
-            // Model çalışmıyorsa ilk satır başlık olarak kalır; bu açılışta bir daha denenmez.
-            guessing = found == null
+            guessing = false
+            // Bir notun başlığı bulunamadı diye sonraki notlar başlıksız kalmaz.
+            if (found == null) failures++ else failures = 0
             val titles = found?.filterValues { it.isNotBlank() }.orEmpty()
-            if (titles.isEmpty()) guessing = true
-            else NoteStore.change(titles.keys) { note -> if (bare.any { it.id == note.id && it.text == note.text }) note.copy(guess = titles.getValue(note.id)) else note }
+            if (found != null) bare.filter { it.id !in titles }.mapTo(untitled) { it.text }
+            if (titles.isNotEmpty()) NoteStore.change(titles.keys) { note -> if (bare.any { it.id == note.id && it.text == note.text }) note.copy(guess = titles.getValue(note.id)) else note }
         }
     }
 
@@ -1074,9 +1056,8 @@ class MainActivity : Activity() {
     private fun showParts() {
         summary.show(!archive && !keyboard && !searchOpen)
         archiveTop.show(archive && !searchOpen)
-        // Fikir sekmesinde yazma kutusunun yerini "Yeni fikir yaz" alır; kutuda yarım yazı varsa durur.
-        inputBox.show(!archive && (tab != Tab.IDEA || input.text.isNotBlank() || input.hasFocus()))
-        pageButton.show(!archive && !keyboard && !searchOpen)
+        inputBox.show(!archive)
+        input.hint = if (tab == Tab.IDEA) "Aklına gelen fikir" else EXAMPLE
         search.hint = if (archive) "Arşivde ara" else "Notlarda ara"
         helper.show(!archive && (input.text.isNotBlank() || (keyboard && input.hasFocus())))
     }
@@ -1252,6 +1233,7 @@ class MainActivity : Activity() {
 
         /** Bu uzunluktan sonra cümleyi model de okur. */
         private const val LENGTHY = 60
+        private const val EXAMPLE = "mehmeti ara 15.00"
         /** Alarm ihtimali bunun altındaysa saat kurulmaz. Zor ölçümde 63 gerçek alarmdan 1'i bu sınırın altında kaldı. */
         private const val CALM = 0.02f
 
