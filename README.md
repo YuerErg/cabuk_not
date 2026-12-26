@@ -56,10 +56,10 @@ Android 8.0 ve üstü gerekir.
 
 ## Uzun not
 
-"Uzun not yaz" tam ekran bir sayfa açar; Fikir sekmesinde aynı düğme "Yeni fikir yaz" olur. Üç satırı ya da 140 harfi geçen notlar da bu sayfada açılır.
+Ayrı bir düğmesi yoktur: aynı kutuya yazılır. Üç satırı bulan ya da 140 harfi geçen not uzun not sayılır ve dokununca tam ekran sayfada açılır. Fikir sekmesindeyken kutuya yazılan, saati yoksa fikir olur.
 
 - Yazdıkça kaydedilir. İçindeki tarih ve saatlerden kendiliğinden alarm kurulmaz; hatırlatma "Alarm" düğmesinden eklenir ve notun türünü değiştirmez.
-- Başlık boş bırakılırsa yazının içinden seçilir. Üstten elle seçilmediyse fikir mi yapılacak mı olduğu da yazıdan anlaşılır.
+- Başlığı model bulur: notu okur, onu en iyi anlatan en çok altı kelimeyi yazının içinden seçer. Elle yazılan başlığa dokunmaz. Üstten elle seçilmediyse fikir mi yapılacak mı olduğu da yazıdan anlaşılır.
 - "Madde" satırı işaretlenebilir yapar, fikirde nokta koyar. Kartta "3/8 bitti" görünür.
 - Okurken alttaki kutudan fikre tarihiyle yeni düşünce, yapılacağa madde eklenir.
 - "Düzenle" yazıyı konularına ve maddelerine ayırıp önce gösterir. Başlıklar orada değişir, yanlış bölünen yer "Buradan ayırma" ile birleşir. Kabul edilen notun önceki hali üç nokta menüsünden geri gelir. "Ayrı notlar yap" her konuyu kendi notu yapar.
