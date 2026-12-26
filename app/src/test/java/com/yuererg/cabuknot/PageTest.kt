@@ -2,6 +2,7 @@ package com.yuererg.cabuknot
 
 import com.yuererg.cabuknot.core.Added
 import com.yuererg.cabuknot.core.AlarmState
+import com.yuererg.cabuknot.core.Items
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Page
@@ -146,5 +147,38 @@ class PageTest {
         val long = (1..40).joinToString("\n") { "$it numaralı satırda anlatılan iş için yeni bir düzen kurulacak ve sonra denenecek." }
         for (text in listOf(note, long, "tek", "a ".repeat(900), "x".repeat(3000), "🙂 emoji ile başlayan not\n\n\n•• garip ☐ işaret"))
             assertEquals(letters(text), letters(reader.organize(text).flatMap { it.parts }.joinToString("")))
+    }
+
+    private fun tidy(vararg parts: String) = Items.tidy(listOf(Topic("Başlık", parts.toList()))).single()
+
+    @Test fun `giriş cümlesi madde olmaz, bağlama sözleri ve virgüller atılır`() {
+        val t = tidy("Nikahtan önce salonu süslemem gerekiyor.", "Önce tüller gerilecek,", "sonra fiyonk bağlanacak,", "bir de ses düzeni denenecek.")
+        assertEquals("Nikahtan önce salonu süslemem gerekiyor.", t.lead)
+        assertEquals(listOf("tüller gerilecek", "fiyonk bağlanacak", "ses düzeni denenecek"), t.parts)
+    }
+
+    @Test fun `virgülle sürmeyen maddeler olduğu gibi kalır`() {
+        val parts = listOf("Salonu süslemem gerekiyor.", "Önce tüller gerilecek.", "Sonra fiyonk bağlanacak.", "Bir de ses denenecek.")
+        val t = tidy(*parts.toTypedArray())
+        assertEquals("", t.lead)
+        assertEquals(parts, t.parts)
+        // İlk cümle bir işin bütününü söylemiyorsa madde kalır.
+        assertEquals("", tidy("Musluk damlatıyordu.", "Usta aranacak,", "conta alınacak,", "vana açılacak.").lead)
+        assertEquals("sonra", tidy("Tüller gerilecek,", "sonra,", "bitti.").parts[1])
+    }
+
+    @Test fun `model virgüllü işleri maddelere ayırır, başlığı girişten seçer`() {
+        for ((note, title, items) in listOf(
+            Triple("Nikahtan önce salonu süslemem gerekiyor. Önce tüller gerilecek, sonra sandalyelere fiyonk bağlanacak, girişe çiçek konacak, bir de ses düzeni denenecek.", "Salonu süsleme",
+                listOf("tüller gerilecek", "sandalyelere fiyonk bağlanacak", "girişe çiçek konacak", "ses düzeni denenecek")),
+            Triple("Annemin eski dikiş makinesini tamir ettirmem lazım. Kayışı değişecek, iğnesi yenilenecek, pedalı yağlanacak, bir de kutusu cilalanacak.", null,
+                listOf("Kayışı değişecek", "iğnesi yenilenecek", "pedalı yağlanacak", "kutusu cilalanacak")),
+        )) {
+            val topic = Items.tidy(reader.organize(note)).single()
+            assertEquals(note.substringBefore(". ") + ".", topic.lead)
+            assertEquals(items, topic.parts)
+            if (title != null) assertEquals(title, topic.title)
+            assertTrue(topic.title, topic.title.split(" ").size in 2..6)
+        }
     }
 }
