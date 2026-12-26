@@ -86,10 +86,6 @@ Sağ üstteki ayar düğmesindedir.
 - "Uyanış 8.30", "spor 18.00" gibi kendi vakitlerin eklenir. "Uyanış" eklenince "kalkınca", "uyandıktan 10 dk sonra" da anlaşılır.
 - Süre söylenmezse "önce" ve "sonra" 30 dakikadır.
 
-## Ezan, iftar, sahur
-
-Sözler anlaşılır, saat sorulur: "“iftarda” saat kaçta?". Önerilen üç saat günün mevsimine göre ülkenin doğusu, ortası ve batısı için hesaplanır. Seçilen saat Günüm'e eklenirse bir daha sorulmaz; vakit günden güne kaydığı için oradan güncellenir.
-
 ## Temalar
 
 Ayarlardan seçilir: Sage, Paper, Chrono, Spark. Açık ya da koyu hali telefonun ayarına uyar. Renkler `ui/Look.kt` içindedir; pencere, widget ve bildirimin kullandıkları `res/values/themes.xml` içinde yinelenir.
