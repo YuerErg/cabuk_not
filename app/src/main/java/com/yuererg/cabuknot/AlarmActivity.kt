@@ -69,10 +69,6 @@ class AlarmActivity : Activity() {
         skin = Skin(this)
         clock = skin.label(64, 800).apply { gravity = Gravity.CENTER }
         list = skin.column()
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(list.apply { gravity = Gravity.CENTER }, MATCH, WRAP)
-        }
         heading = skin.label(14, 700, skin.link, "Alarm").apply { gravity = Gravity.CENTER }
         done = skin.button("Bitti", skin.primary, skin.onPrimary) { send(AlarmService.ACTION_DONE) }.apply {
             setSingleLine(false)
@@ -87,20 +83,28 @@ class AlarmActivity : Activity() {
             addView(lateText, skin.size(MATCH, WRAP, bottom = 12))
             addView(restart, skin.size(MATCH, WRAP))
         }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            // Uyarı kutusu da kayan bölümdedir; küçük ekranda düğmeleri aşağı itmez.
+            addView(skin.column().apply {
+                gravity = Gravity.CENTER
+                addView(list.apply { gravity = Gravity.CENTER }, skin.size(MATCH, WRAP))
+                addView(lateBox, skin.size(MATCH, WRAP, top = 20))
+            }, MATCH, WRAP)
+        }
         val content = skin.column().apply {
             setPadding(skin.dp(24), skin.dp(32), skin.dp(24), skin.dp(24))
             addView(heading, skin.size(MATCH, WRAP))
             addView(clock, skin.size(MATCH, WRAP))
             addView(scroll, skin.size(MATCH, 0, 1f, top = 16, bottom = 16))
-            addView(lateBox, skin.size(MATCH, WRAP, bottom = 16))
             addView(skin.label(14, 700, skin.muted, "Ertele"), skin.size(WRAP, WRAP, bottom = 8))
             addView(snoozeRow(0, 1), skin.size(MATCH, WRAP))
             addView(snoozeRow(2, 3), skin.size(MATCH, WRAP, top = 8))
             addView(
                 skin.row(
                     skin.button("Durdur", skin.primaryContainer, skin.onPrimaryContainer) { send(AlarmService.ACTION_STOP) }
-                        .apply { layoutParams = skin.size(0, 72, 1f, right = 8) },
-                    done.apply { layoutParams = skin.size(0, 72, 1f) },
+                        .apply { layoutParams = skin.size(0, MATCH, 1f, right = 8) },
+                    done.apply { minHeight = skin.dp(72); layoutParams = skin.size(0, WRAP, 1f) },
                 ),
                 skin.size(MATCH, WRAP, top = 20),
             )

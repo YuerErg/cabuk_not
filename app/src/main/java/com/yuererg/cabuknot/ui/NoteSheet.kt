@@ -26,6 +26,7 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import com.yuererg.cabuknot.alarm.Notifications
 import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
@@ -425,6 +426,8 @@ class NoteSheet(
         tell(null)
         if (new == old) return refresh()
         touched = true
+        // Bildirimdeki düğmeler, hatırlatılan adım değişince başka bir adımı bitirirdi.
+        if (new.step != old.step || new.steps.size != old.steps.size) Notifications.dropReminder(context, id)
         change(id) { new }
     }
 

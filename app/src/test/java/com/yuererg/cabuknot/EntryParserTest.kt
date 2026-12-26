@@ -365,7 +365,7 @@ class EntryParserTest {
                 when (e.kind) { Kind.ALARM -> "A"; Kind.TODO -> "Y"; Kind.IDEA -> "F" },
                 if (e.kind != Kind.ALARM) "-" else entries.joinToString(";") { LocalDateTime.ofInstant(Instant.ofEpochMilli(it.alarmAt), zone).format(minute) },
                 repeat ?: "-", if (e.silent) "S" else "-", e.text,
-                when (Suggest.of(want[0], e)) { Suggestion.SILENT -> "SESSIZ"; Suggestion.IDEA -> "FIKIR"; Suggestion.TODO -> "YAPILACAK"; null -> "-" },
+                when (Suggest.of(want[0], e)) { Suggestion.SILENT -> "SESSIZ"; Suggestion.IDEA -> "FIKIR"; Suggestion.TODO -> "YAPILACAK"; Suggestion.ALARM -> "ALARM"; Suggestion.SPLIT -> "BOL"; null -> "-" },
             )
             assertEquals(want[0], want.drop(1), actual)
         }

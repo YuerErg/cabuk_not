@@ -1023,7 +1023,7 @@ class MainActivity : Activity() {
         draft.show(on)
         if (!on) return
         val times = Chains.plan(steps, System.currentTimeMillis())
-        val shown = minOf(steps.size, if (steps.size > 5) 4 else 5)
+        val shown = minOf(steps.size, if (steps.size > 4) 3 else 4)
         val rows = shown + if (steps.size > shown) 1 else 0
         if (draftFor.map { it.text } != steps.map { it.text } || draft.childCount != rows) {
             draft.removeAllViews()

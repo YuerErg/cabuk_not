@@ -281,7 +281,7 @@ class NoteAdapter(
 private fun describeChain(skin: Skin, note: Note, name: String): Pair<String, Int> {
     val step = "Adım ${minOf(note.step + 1, note.steps.size)}/${note.steps.size}"
     return when {
-        note.waiting && note.snoozedTo > 0 -> "$step ertelendi, ${formatWhen(note.dueAt)}" to skin.link
+        note.waiting && note.snoozedTo > 0 -> "Adım ${Chain.due(note) + 1}/${note.steps.size} ertelendi, ${formatWhen(note.dueAt)}" to skin.link
         note.waiting && note.rung -> "$step ${if (note.silent) "hatırlatıldı" else "çaldı"}, sıradaki $name ${formatWhen(note.alarmAt)}" to skin.link
         note.waiting -> "$step, ${if (Chain.due(note) == note.step) "" else "sıradaki "}$name ${formatWhen(note.alarmAt)}" to skin.link
         note.alarm == AlarmState.MISSED -> "$step kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error

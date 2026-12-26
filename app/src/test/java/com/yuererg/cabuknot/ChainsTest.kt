@@ -56,6 +56,7 @@ class ChainsTest {
         assertEquals(ms("2027-01-05T14:00"), e.later)
         assertEquals(Kind.ALARM, parser.parseAll("yarın 15.00te mehmeti ara\nkahve al", now).first().kind)
         val list = "Pazar temizliği\nmutfağı sil\nçamaşırları katla\nbalkonu yıka"
+        assertEquals(Kind.TODO, parser.parseAll(" \n".repeat(200), now).first().kind)
         assertEquals(listOf(list, 0L, 0), parser.parseAll(list, now).single().let { listOf(it.text, it.later, it.steps.size) })
     }
 
@@ -175,6 +176,7 @@ class ChainsTest {
         assertEquals(listOf("as", "topla"), two.steps.map { it.text })
         val one = Chain.without(two, 1, now)
         assertEquals(listOf(0, "as", now + 60 * min), listOf(one.steps.size, one.text, one.alarmAt))
+        assertEquals(listOf(true, 2), Chain.without(n.copy(step = 2), 2, now).let { listOf(it.done, it.steps.size) })
         assertEquals(4, Chain.with(n, Step("ütüle"), now).steps.size)
         assertEquals(n.alarmAt, Chain.joined(n).alarmAt)
     }

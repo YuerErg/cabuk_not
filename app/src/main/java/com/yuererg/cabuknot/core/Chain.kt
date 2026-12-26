@@ -91,10 +91,14 @@ object Chain {
         return if (timed) armed(new, now, AlarmState.NONE) else new
     }
 
-    /** Tek adım kalınca not sıradan bir nota döner. */
+    /** Tek adım kalınca not sıradan bir nota döner, yapılacak adım kalmazsa biter. */
     fun without(note: Note, k: Int, now: Long): Note {
         val steps = note.steps.filterIndexed { i, _ -> i != k }
         if (steps.isEmpty()) return note
+        if (!note.done && note.step >= steps.size) { // kalan adımların hepsi zaten bitmişti
+            val over = note.copy(steps = steps, text = written(steps), step = steps.size, done = true, doneAt = now, alarm = AlarmState.NONE, snoozedTo = 0, rung = false)
+            return if (steps.size > 1) over else joined(over)
+        }
         val left = armed(
             note.copy(steps = steps, text = written(steps), step = (if (k < note.step) note.step - 1 else note.step).coerceAtMost(steps.lastIndex), rung = note.rung && k != note.step),
             now, AlarmState.NONE,
@@ -127,7 +131,8 @@ object Chain {
     fun after(note: Note, now: Long): String? {
         val next = note.steps.getOrNull(due(note) + 1) ?: return null
         val at = advanced(note, now, due(note)).let { if (it.waiting && due(it) == it.step) it.alarmAt else 0L }
-        return if (at > 0) "${next.text} ${formatClock(at)}" else next.text
+        val name = if (next.text.length > 14) next.text.take(13).trimEnd() + "…" else next.text // saat düğmeye sığsın
+        return if (at > 0) "$name ${formatClock(at)}" else name
     }
 
     /** Alarm ekranında ve bildirimde: "Sıradaki: topla, 2 saat sonra" */

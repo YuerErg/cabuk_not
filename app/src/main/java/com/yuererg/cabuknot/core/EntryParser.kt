@@ -77,6 +77,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
 
     /** Not cümle değil sayfa mı: üç ve daha çok satır ya da uzun bir yazı. */
     private fun long(text: String): Boolean {
+        if (text.isBlank()) return false
         val lines = text.lines().count { it.isNotBlank() }
         return lines >= 3 || lines == 2 && text.length > 140 || text.length > 300
     }
@@ -84,8 +85,8 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
     /** Uzun not yazıldığı gibi kalır; saat arayan kurallar satırları birleştirip tarihi silmesin. */
     private fun page(text: String, nowMs: Long): Entry {
         val parts = text.split(LINE_OR_SENTENCE).filter { it.isNotBlank() }
-        val idea = fold(text).let { IDEA.containsMatchIn(it) } || parseAll(parts.first(), nowMs, nested = false).first().kind == Kind.IDEA
-        val later = parts.take(60).firstNotNullOfOrNull { p -> if (p.length > 300) null else read(p, nowMs).first().takeIf { it.kind == Kind.ALARM && it.repeat == null && it.steps.isEmpty() }?.alarmAt }
+        val idea = IDEA.containsMatchIn(fold(text.take(300))) || parseAll(parts.first().take(300), nowMs, nested = false).first().kind == Kind.IDEA
+        val later = parts.asSequence().filter { it.length <= 300 && TIMELY.containsMatchIn(fold(it)) }.take(8).firstNotNullOfOrNull { p -> read(p, nowMs).first().takeIf { it.kind == Kind.ALARM && it.repeat == null && it.steps.isEmpty() }?.alarmAt }
         return Entry(if (idea) Kind.IDEA else Kind.TODO, text, later = if (idea) 0 else later ?: 0)
     }
 
@@ -1035,6 +1036,8 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
     companion object {
         private val NARRATED = Regex("[iu]yor(?:lar)?$")
         private val OTHER_DAY = Regex("(?<![a-z0-9])(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar(?!\\s+kurul)|yarin|bugun|kadar)(?![a-z])")
+        /** Uzun notta yalnızca saati olabilecek satırlar çözülür; her harfte bütün sayfayı okumak yazmayı yavaşlatırdı. */
+        private val TIMELY = Regex("[0-9][.:][0-9]{2}|saat|[0-9]\\s*'?(?:da|de|ta|te)(?![a-z])|yarin|bugun|aksam|sabah|oglen|ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik|sonra")
         private val LINE_OR_SENTENCE = Regex("\\n|(?<=[a-zçğıöşü0-9][.!?])\\s+(?=[^0-9])")
         private val RHYTHM = Regex("(?<![a-z0-9])(?:her\\s?gun\\s+hafta\\s?ici|(?:her\\s+)?hafta\\s?ici(?:\\s+her\\s+gun)?|hafta\\s?sonlari|her\\s?(?:gun|sabah|aksam)|her\\s+(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)|(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)(?:l[ae]r[iu]|\\s+(?:gunleri|sabahlari|aksamlari)))(?![a-z0-9])")
         private val REMIND_END = Regex("\\s+hat[ıi]rlat\\s*$", RegexOption.IGNORE_CASE)

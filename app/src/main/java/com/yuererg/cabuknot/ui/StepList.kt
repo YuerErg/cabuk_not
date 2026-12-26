@@ -106,7 +106,7 @@ class StepList(
             // İlk adım çoğunlukla hemen yapılır; süresi yoksa düğmesi yer kaplamaz.
             row.timing.show(!done && (k > 0 || steps[k].wait > 0 || steps[k].at > 0))
             row.wait.text = Chain.waitText(steps[k]).ifEmpty { "Hemen ardından" }.capitalizeTr()
-            val at = if (current && note.snoozedTo > 0) note.dueAt else times[k]
+            val at = if (note.snoozedTo > 0 && k == Chain.due(note)) note.dueAt else times[k]
             row.clock.text = when {
                 current && note.rung -> if (note.silent) "Hatırlatıldı" else "Çaldı"
                 at <= 0 || steps[k].at == at -> ""
@@ -148,7 +148,9 @@ class StepList(
         }
         val remove = skin.iconButton(R.drawable.ic_close, "", skin.muted) {
             flush()
+            val open = note()?.done == false
             edit { Chain.without(it, k, System.currentTimeMillis()) }
+            if (open && note()?.done == true) finished()
         }
         val wait = skin.chip("") { chooseWait(k) }.apply { setTextColor(skin.text) }
         val clock = skin.label(14, 700, skin.link)
@@ -185,11 +187,11 @@ class StepList(
         if (texts.any { it.isEmpty() }) tell("Boş adım kaydedilmez, eski yazısı duruyor. Silmek için yanındaki çarpıya bas.")
     }
 
-    /** Sıradaki ya da sonraki adıma basınca oraya kadar biter; biten adıma basınca ona dönülür. */
+    /** Sıradaki ya da sonraki adıma basınca oraya kadar biter; biten adıma basınca, zincir arşivdeyse hangisine basılırsa, ona dönülür. */
     private fun press(k: Int) {
         flush()
         val now = System.currentTimeMillis()
-        edit { if (k < it.step) Chain.back(it, k, now) else Chain.advanced(it, now, k) }
+        edit { if (it.done || k < it.step) Chain.back(it, k, now) else Chain.advanced(it, now, k) }
         if (note()?.done == true) finished()
     }
 
