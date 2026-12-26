@@ -30,6 +30,7 @@ import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
 import com.yuererg.cabuknot.core.Added
 import com.yuererg.cabuknot.core.AlarmState
+import com.yuererg.cabuknot.core.Items
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Page
@@ -514,7 +515,7 @@ class PageActivity : Activity() {
         if (working) return
         working = true
         val text = Page.plain(note.text)
-        Mind.ask(this, { it.organize(text) }) { topics ->
+        Mind.ask(this, { Items.tidy(it.organize(text)) }) { topics ->
             working = false
             if (isDestroyed || isFinishing) return@ask
             // Model okurken yazılanlar dışarıda kalmasın: yeni haliyle bir daha okunur.
