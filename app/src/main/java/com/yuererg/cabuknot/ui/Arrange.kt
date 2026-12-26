@@ -102,6 +102,7 @@ class Arrange(
             }
             fields += title
             list.addView(title, skin.size(MATCH, WRAP))
+            if (topic.lead.isNotEmpty()) list.addView(skin.label(16, 500, skin.muted, topic.lead).apply { setLineSpacing(0f, 1.15f) }, skin.size(MATCH, WRAP, bottom = 4))
             for (part in topic.parts) list.addView(LinearLayout(activity).apply {
                 addView(View(activity).apply { background = skin.circle(skin.accent) }, skin.size(6, 6, top = 10, right = 12))
                 addView(skin.label(16, 500, value = part.capitalizeTr()).apply { setLineSpacing(0f, 1.15f) }, skin.size(0, WRAP, 1f))
@@ -117,7 +118,7 @@ class Arrange(
         addView(skin.chip("Buradan ayırma") {
             val now = edited()
             // Üstteki başlık kalır, alttaki bölüm maddeleriyle ona katılır.
-            topics = now.take(i - 1) + now[i - 1].copy(parts = now[i - 1].parts + now[i].parts) + now.drop(i + 1)
+            topics = now.take(i - 1) + now[i - 1].copy(parts = now[i - 1].parts + listOf(now[i].lead).filter { it.isNotEmpty() } + now[i].parts) + now.drop(i + 1)
             fill()
         }, skin.size(WRAP, 44, left = 10, right = 10))
         addView(line(), skin.size(0, 1, 1f))
