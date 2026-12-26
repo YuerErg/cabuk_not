@@ -268,7 +268,11 @@ class MainActivity : Activity() {
         homeTab = tab
         tab = Tab.ALL
         refresh()
-        list.setSelection(0)
+        toTop()
+    }
+
+    private fun toTop() {
+        if (!adapter.isEmpty) list.setSelection(0)
     }
 
     private fun leaveArchive() {
@@ -276,7 +280,7 @@ class MainActivity : Activity() {
         archive = false
         tab = homeTab
         if (searchOpen) closeSearch() else refresh()
-        list.setSelection(0)
+        toTop()
     }
 
     /** Yalnızca görünen tür silinir; hepsi silinecekse aradaki fikirler hatırlatılır. */
@@ -404,7 +408,7 @@ class MainActivity : Activity() {
         tabBar = TabBar(this, skin) {
             tab = it
             refresh()
-            list.setSelection(0)
+            toTop()
         }
         archiveButton = skin.iconButton(R.drawable.ic_archive, "Arşivi aç", skin.muted) { enterArchive() }.apply {
             background = skin.ripple(skin.box(android.graphics.Color.TRANSPARENT, 16, skin.outline))

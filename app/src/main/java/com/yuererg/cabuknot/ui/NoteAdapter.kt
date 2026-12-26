@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.BaseAdapter
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -48,12 +49,17 @@ class NoteAdapter(
 
     override fun getCount() = rows.size
     override fun getItem(position: Int) = rows[position]
-    override fun getItemId(position: Int) = (rows[position] as? Note)?.id ?: (-1L - (rows[position].hashCode().toLong() and 0xFFFFFFFFL))
+    /** ListView.setSelection, liste boşken de 0. satırın kimliğini sorar; olmayan satır çökertmemeli. */
+    override fun getItemId(position: Int): Long = when (val row = rows.getOrNull(position)) {
+        null -> AdapterView.INVALID_ROW_ID
+        is Note -> row.id
+        else -> -1L - (row.hashCode().toLong() and 0xFFFFFFFFL)
+    }
     override fun hasStableIds() = true
     override fun getViewTypeCount() = 3
-    override fun getItemViewType(position: Int) = if (rows[position] !is Note) DAY else if (archive) PAST else NOTE
+    override fun getItemViewType(position: Int) = if (rows.getOrNull(position) !is Note) DAY else if (archive) PAST else NOTE
     override fun areAllItemsEnabled() = false
-    override fun isEnabled(position: Int) = rows[position] is Note
+    override fun isEnabled(position: Int) = rows.getOrNull(position) is Note
 
     private fun dayView(convertView: View?, title: Pair<*, *>): View {
         val view = convertView as? LinearLayout ?: skin.row(
