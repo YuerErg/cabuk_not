@@ -95,7 +95,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         Bounds(nowMs, zone, { parseAll(it, nowMs, nested = false) }) { spanned(it, nowMs) }.find(text)?.let { return it }
         Offsets.solve(text, nowMs, zone) { parseAll(it, nowMs, nested = true).singleOrNull() }?.let { return it }
         rhythm(text, nowMs)?.let { return listOf(it) }
-        Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text)?.let { return it }
+        Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text)?.takeIf { all -> all.none { it.kind == Kind.ALARM && it.alarmAt <= nowMs } }?.let { return it }
         Talk.ahead(text)?.let { a ->
             val base = spanned(a.rest, nowMs)
             if (base.size == 1 && base[0].kind == Kind.ALARM) {
