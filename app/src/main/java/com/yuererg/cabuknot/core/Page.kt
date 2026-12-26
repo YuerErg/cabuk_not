@@ -4,7 +4,7 @@ package com.yuererg.cabuknot.core
 data class Added(val at: Long, val text: String)
 
 /** Uzun notun tek konusu: başlığı ve parçaları. */
-data class Topic(val title: String, val parts: List<String>, /** Başlığı kullanıcı yazdı. */ val own: Boolean = false)
+data class Topic(val title: String, val parts: List<String>, /** Başlığı kullanıcı yazdı. */ val own: Boolean = false, /** Maddelerin üstünde düz yazı kalan giriş cümlesi. */ val lead: String = "")
 
 /**
  * Uzun notun yazısı düz metindir; maddeler ve ara başlıklar satır başındaki işaretten anlaşılır.
@@ -116,7 +116,7 @@ object Page {
         return topics.joinToString("\n\n") { topic ->
             // Parça zaten başlığın kendisiyse iki kez yazılmaz.
             val parts = topic.parts.filter { topics.size == 1 || fold(it.trim(' ', '.', ':')) != fold(topic.title) }
-            (listOf(Row.HEAD.mark + topic.title).filter { topics.size > 1 } +
+            (listOf(Row.HEAD.mark + topic.title).filter { topics.size > 1 } + listOf(topic.lead.trim()).filter { it.isNotEmpty() } +
                 parts.map { (if (bare(it) in done) Row.DONE.mark else mark.mark) + it.trim().capitalizeTr() }).joinToString("\n")
         }
     }
