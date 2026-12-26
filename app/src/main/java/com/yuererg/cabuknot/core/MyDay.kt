@@ -6,11 +6,9 @@ data class Moment(val name: String, val minute: Int, val words: List<String> = e
 /**
  * "Günüm": saat yazılmayan sözlerin hangi saate geldiği. Notlarla aynı dosyada saklanır.
  * @param parts Değiştirilmiş gün bölümleri; anahtarlar [PARTS]'takilerdir.
- * @param province Ezan, iftar, sahur için seçilen il; boşsa sorulur. [district] null ise bütün il.
  */
 data class MyDay(
     val parts: Map<String, Int> = emptyMap(), val own: List<Moment> = emptyList(),
-    val province: String? = null, val district: String? = null, val sahurLead: Int = 45,
 ) {
     fun minute(part: String): Int = parts[part] ?: PARTS.first { it.key == part }.minute
 
@@ -24,8 +22,5 @@ data class MyDay(
 
         /** Geçerli ayar; NoteStore dosyadan okur ve değiştirir. */
         var current = MyDay()
-
-        /** [current]'taki il ve ilçenin sınırları; seçilmediyse null. */
-        var place: Place? = null
     }
 }

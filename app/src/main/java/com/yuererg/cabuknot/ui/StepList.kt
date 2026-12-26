@@ -99,10 +99,10 @@ class StepList(
             row.text.paintFlags = row.text.paintFlags.let { if (done) it or Paint.STRIKE_THRU_TEXT_FLAG else it and Paint.STRIKE_THRU_TEXT_FLAG.inv() }
             row.mark.text = if (done) "" else "${k + 1}"
             row.mark.setTextColor(if (current) skin.link else skin.muted)
-            row.mark.background = if (done) skin.circle(skin.accent) else skin.circle(Color.TRANSPARENT, if (current) skin.accent else skin.outline)
+            row.mark.background = if (done) skin.circle(skin.accent) else skin.circle(Color.TRANSPARENT, if (current) skin.accent else skin.rim)
             row.mark.foreground = if (!done) null else activity.getDrawable(R.drawable.ic_done)!!.mutate().apply { setTint(skin.onAccent) }
             row.area.contentDescription = if (done) "${steps[k].text}: bitti, geri al" else "${steps[k].text}: bitti"
-            row.rail.setBackgroundColor(if (k == steps.lastIndex) Color.TRANSPARENT else if (done) skin.accent else skin.outline)
+            row.rail.setBackgroundColor(if (k == steps.lastIndex) Color.TRANSPARENT else if (done) skin.accent else skin.rim)
             // İlk adım çoğunlukla hemen yapılır; süresi yoksa düğmesi yer kaplamaz.
             row.timing.show(!done && (k > 0 || steps[k].wait > 0 || steps[k].at > 0))
             row.wait.text = Chain.waitText(steps[k]).ifEmpty { "Hemen ardından" }.capitalizeTr()

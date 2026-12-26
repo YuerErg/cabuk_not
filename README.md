@@ -19,7 +19,7 @@ Android 8.0 ve üstü gerekir.
 | `10 dk sonra çay`, `1 saat 30 dk sonra fırın`, `yarım saate çık` | O kadar süre sonrasına alarm |
 | `yarın sabah ara`, `akşam ekmek al` | Günüm'deki saate alarm: sabah 9.00, öğle 12.30, akşam 19.00, gece 22.00 |
 | `uyanınca su iç`, `yemekten 15 dk sonra ilaç`, `iş çıkışı market` | Günüm'e eklenen vakte alarm; belli değilse saat düğmeleri çıkar |
-| `iftara 10 dk kala pide al`, `her gün akşam ezanında perdeyi çek`, `sahurda ilaç` | Seçilen ilçenin vaktine alarm |
+| `iftara 10 dk kala pide al`, `her gün akşam ezanında perdeyi çek`, `sahurda ilaç` | Saati sorar, üç saat önerir |
 | `her gün 9.00 ilaç`, `hafta içi 7.30 kalk`, `salı ve perşembe günleri 14.00 ders` | Tekrarlı alarm |
 | `6 saatte bir ilaç`, `2.30 saatte bir damla`, `her ayın 15'i 10.00 kira` | Tekrarlı alarm |
 | `pazartesiden cumaya 8.00 servis`, `pazar hariç her gün 9.00 dükkan` | O günlerde tekrarlı alarm |
@@ -75,12 +75,11 @@ Sağ üstteki ayar düğmesindedir.
 
 ## Ezan, iftar, sahur
 
-- Sabah ezanı imsaktan 40 dakika sonra alınır.
-- İl ve ilçe bir kez seçilir. Vakitler telefonda hesaplanır, internet gerekmez; Diyanet'in yayımladığı vakitlerle karşılaştırıldı.
-- Ezan ve iftar ilçede en son girdiği yere göre ve 3 dakika sonra, imsak en erken girdiği yere göre ve 3 dakika önce alınır.
-- "Sahurda" imsaktan 45 dakika öncedir, ayarlardan değişir.
-- Tekrarlı olanlarda saat her gün yeniden hesaplanır.
-- Kesin vakit için Diyanet takvimi esastır.
+Sözler anlaşılır, saat sorulur: "“iftarda” saat kaçta?". Önerilen üç saat günün mevsimine göre ülkenin doğusu, ortası ve batısı için hesaplanır. Seçilen saat Günüm'e eklenirse bir daha sorulmaz; vakit günden güne kaydığı için oradan güncellenir.
+
+## Temalar
+
+Ayarlardan seçilir: Adaçayı, Kâğıt, Kadran, Mürekkep. Açık ya da koyu hali telefonun ayarına uyar. Renkler `ui/Look.kt` içindedir; pencere, widget ve bildirimin kullandıkları `res/values/themes.xml` içinde yinelenir.
 
 ## Sekmeler ve Arşiv
 

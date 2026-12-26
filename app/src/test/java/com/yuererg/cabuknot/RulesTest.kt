@@ -8,7 +8,6 @@ import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Repeat
 import com.yuererg.cabuknot.core.Rules
-import com.yuererg.cabuknot.core.SkyTime
 import com.yuererg.cabuknot.core.Tab
 import com.yuererg.cabuknot.core.dayTitle
 import com.yuererg.cabuknot.core.formatWhen
@@ -260,13 +259,17 @@ class RulesTest {
         assertEquals(old, Rules.restored(old, 500))
     }
 
-    @Test fun `gunum ve gunese bagli tekrar kaydedilir`() {
-        val note = alarm(1, 5).copy(repeat = Repeat(days = 127, sky = SkyTime.AKSAM, shift = -10))
-        val day = MyDay(mapOf("aksam" to 1200), listOf(Moment("Uyanış", 510, listOf("alarm çalınca"))), "Konya", "Selçuklu", 60)
+    @Test fun `gunum kaydedilir`() {
+        val note = alarm(1, 5).copy(repeat = Repeat(days = 127))
+        val day = MyDay(mapOf("aksam" to 1200), listOf(Moment("Uyanış", 510, listOf("alarm çalınca"))))
         val result = NoteJson.read(NoteJson.write(listOf(note), Quiet(), day))
         assertEquals(listOf(note), result.notes)
         assertEquals(day, result.day)
         assertEquals(MyDay(), NoteJson.read("""{"surum":1,"notlar":[]}""").day)
+        // 1.8'in şehirli kaydı: şehir atılır, ezana bağlı tekrar son saatinde sabit kalır.
+        val old = NoteJson.write(listOf(note), Quiet(), day).replace("\"tekrarGunler\"", "\"gok\":\"AKSAM\",\"kayma\":-10,\"tekrarGunler\"").replace("\"bolumler\"", "\"il\":\"Konya\",\"ilce\":\"\",\"sahur\":60,\"bolumler\"")
+        assertTrue("gok" in old && "Konya" in old)
+        assertEquals(listOf(note) to day, NoteJson.read(old).let { it.notes to it.day })
     }
 
     @Test fun `fikirlere tasinan notun alarmi kalmaz`() {

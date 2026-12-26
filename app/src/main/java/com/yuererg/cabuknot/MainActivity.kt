@@ -36,6 +36,7 @@ import com.yuererg.cabuknot.core.Entry
 import com.yuererg.cabuknot.core.EntryParser
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Moment
+import com.yuererg.cabuknot.core.Moments
 import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
@@ -52,6 +53,7 @@ import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
 import com.yuererg.cabuknot.ui.AskSheet
+import com.yuererg.cabuknot.ui.Look
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.NoteAdapter
 import com.yuererg.cabuknot.ui.NoteSheet
@@ -59,7 +61,6 @@ import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.SwipeList
 import com.yuererg.cabuknot.ui.TabBar
 import com.yuererg.cabuknot.ui.WRAP
-import com.yuererg.cabuknot.ui.pickPlace
 import com.yuererg.cabuknot.ui.show
 
 class MainActivity : Activity() {
@@ -161,6 +162,7 @@ class MainActivity : Activity() {
     // ---------------- Ekranın kurulması ----------------
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Look.current(this).style)
         super.onCreate(savedInstanceState)
         skin = Skin(this)
         adapter = NoteAdapter(skin, ::mark, ::toggle, ::open)
@@ -370,9 +372,9 @@ class MainActivity : Activity() {
             setOnFocusChangeListener { _, _ -> showParts() }
         }
         // Kutu boşken mikrofon, yazı varken artı.
-        addButton = skin.iconButton(R.drawable.ic_add, "Ekle", skin.onPrimary) { if (speaking) listen() else add() }.apply {
+        addButton = skin.iconButton(R.drawable.ic_add, "Ekle", skin.onVivid) { if (speaking) listen() else add() }.apply {
             // Dokunma alanı 56 dp, görünen düğme 44 dp: üstte, altta ve sağda 6 dp boşluk kalır, köşesi (12) kutununkine (18) paraleldir.
-            background = skin.ripple(InsetDrawable(skin.box(skin.primary, 12), skin.dp(6)))
+            background = skin.ripple(InsetDrawable(skin.box(skin.vivid, 12), skin.dp(6)))
             setPadding(skin.dp(16), skin.dp(16), skin.dp(16), skin.dp(16))
         }
         return skin.row().apply {
@@ -449,7 +451,7 @@ class MainActivity : Activity() {
             toTop()
         }
         archiveButton = skin.iconButton(R.drawable.ic_archive, "Arşivi aç", skin.muted) { enterArchive() }.apply {
-            background = skin.ripple(skin.box(android.graphics.Color.TRANSPARENT, 16, skin.outline))
+            background = skin.ripple(skin.box(android.graphics.Color.TRANSPARENT, 16, skin.rim))
             setPadding(skin.dp(15), skin.dp(15), skin.dp(15), skin.dp(15))
         }
         return skin.row(tabBar.apply { layoutParams = skin.size(0, 52, 1f) }).apply {
@@ -566,6 +568,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (skin.look != Look.current(this)) return recreate() // ayarlardan başka tema seçildi
         resumed = true
         canSpeak = canSpeak(this)
         Alarms.sync(this)
@@ -874,11 +877,10 @@ class MainActivity : Activity() {
             if (input.text.isNotBlank()) return NoteStore.find(added.first().id)?.let(::open) ?: Unit
             takeBack()
             setInput(said)
-            if (first.options.isEmpty() && !first.needsPlace) getSystemService(InputMethodManager::class.java).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
+            if (first.options.isEmpty()) getSystemService(InputMethodManager::class.java).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
         }
         val unclear = first.kind == Kind.TODO && (first.options.isNotEmpty() || first.wantsAlarm || first.hint == EntryParser.NEED_CLOCK)
         val more: Pair<String, () -> Unit>? = when {
-            first.needsPlace -> "Şehir seç" to ::toInput
             unclear -> "Saat seç" to ::toInput
             first.steps.isNotEmpty() -> "Tek not yap" to { takeBack(); insert(EntryParser(chains = false).parseAll(said)) }
             suggestion != null -> {
@@ -1045,25 +1047,16 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Saat belli değilse önerilen saatler, şehir gerekiyorsa seçme düğmesi. */
+    /** Saat belli değilse önerilen saatler. */
     private fun showChoices(entry: Entry) {
-        choicesRow.show(entry.options.isNotEmpty() || entry.needsPlace)
+        choicesRow.show(entry.options.isNotEmpty())
         // Yazarken düğmeler boş yere yeniden kurulup dokunuşu kaçırmasın.
-        if (choicesFor?.options == entry.options && choicesFor?.needsPlace == entry.needsPlace && choicesFor?.momentName == entry.momentName &&
+        if (choicesFor?.options == entry.options && choicesFor?.momentName == entry.momentName &&
             choicesFor?.shift == entry.shift) return
         choicesFor = entry
         choices.removeAllViews()
         for (minute in entry.options) {
             choices.addView(skin.chip(Quiet.text(minute)) { choose(entry, minute) }.also { skin.paintChip(it, true) }, skin.size(WRAP, 44, right = 8))
-        }
-        if (entry.needsPlace) {
-            choices.addView(skin.chip("Şehir seç") {
-                hideKeyboard()
-                dialog = pickPlace(this, skin) { place ->
-                    storeDay(MyDay.current.copy(province = place.province, district = place.district))
-                    refreshPreview()
-                }
-            }.also { skin.paintChip(it, true) }, skin.size(WRAP, 44, right = 8))
         }
     }
 
@@ -1072,20 +1065,19 @@ class MainActivity : Activity() {
         val name = entry.momentName ?: return
         val base = (minute - entry.shift).mod(1440)
         dialog = AlertDialog.Builder(this)
-            .setMessage("Günüm'e “$name ${Quiet.text(base)}” olarak ekleyeyim mi? Bir daha sormam.")
+            .setMessage("Günüm'e “$name ${Quiet.text(base)}” olarak ekleyeyim mi? Bir daha sormam." + if (Moments.moves(name)) "\n\nBu vakit günden güne kayar. Değişince Ayarlar, Günüm'den düzeltirsin." else "")
             .setPositiveButton("Ekle") { _, _ -> storeDay(MyDay.current.copy(own = MyDay.current.own + Moment(name, base))) }
             .setNegativeButton("Yalnızca bu not", null)
             .show()
     }
 
-    private fun storeDay(day: MyDay) = store(NoteStore.setDay(this, day))
+    private fun storeDay(day: MyDay) = store(NoteStore.setDay(day))
 
     /** "Alarm bugün 15:00", "Alarm her gün 09:00, 21:00" */
     private fun describe(entries: List<Entry>): String {
         val name = if (entries.first().silent) "Yalnızca bildirim" else "Alarm"
         val repeat = entries.first().repeat ?: return "$name " + entries.joinToString(", ") { formatWhen(it.alarmAt) }
         if (repeat.everyMin > 0) return "$name ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
-        if (repeat.sky != null) return "$name ${repeat.label}, ilki ${formatWhen(entries.first().alarmAt)}"
         return "$name ${repeat.label} " + entries.map { formatClock(it.alarmAt) }.sorted().joinToString(", ")
     }
 

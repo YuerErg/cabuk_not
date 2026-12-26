@@ -20,6 +20,7 @@ import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.formatWhen
 import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
+import com.yuererg.cabuknot.ui.Look
 
 object Notifications {
     const val RINGING_ID = 1
@@ -75,7 +76,7 @@ object Notifications {
         val body = if (notes.size > 1) notes.joinToString("\n") { it.title } else notes.firstOrNull()?.takeIf { it.steps.isNotEmpty() }?.let(Chain::following) ?: "Alarm çalıyor"
         return Notification.Builder(context, ALARM)
             .setSmallIcon(R.drawable.ic_alarm)
-            .setColor(context.getColor(R.color.brand))
+            .setColor(context.getColor(Look.current(context).brand))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
@@ -104,7 +105,7 @@ object Notifications {
         FALLBACK_ID,
         Notification.Builder(context, FALLBACK)
             .setSmallIcon(R.drawable.ic_alarm)
-            .setColor(context.getColor(R.color.brand))
+            .setColor(context.getColor(Look.current(context).brand))
             .setContentTitle("Alarm")
             .setContentText(notes.joinToString(", ") { it.title })
             .setStyle(Notification.BigTextStyle().bigText(notes.joinToString("\n") { it.title }))
@@ -125,7 +126,7 @@ object Notifications {
             note.id.toString(), REMIND_ID,
             Notification.Builder(context, REMIND)
                 .setSmallIcon(R.drawable.ic_alarm)
-                .setColor(context.getColor(R.color.brand))
+                .setColor(context.getColor(Look.current(context).brand))
                 .setContentTitle(note.title)
                 .setContentText(formatWhen(note.dueAt).capitalizeTr())
                 .setStyle(Notification.BigTextStyle().bigText(if (note.steps.isEmpty()) note.text else Chain.following(note)))
@@ -164,7 +165,7 @@ object Notifications {
             note.id.toString(), MISSED_ID,
             Notification.Builder(context, MISSED)
                 .setSmallIcon(R.drawable.ic_alarm)
-                .setColor(context.getColor(R.color.brand))
+                .setColor(context.getColor(Look.current(context).brand))
                 .setContentTitle("Kaçırılan alarm: ${note.title}")
                 .setContentText(formatWhen(note.dueAt))
                 .setCategory(Notification.CATEGORY_REMINDER)

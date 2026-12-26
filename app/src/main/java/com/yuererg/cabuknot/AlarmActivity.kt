@@ -24,6 +24,7 @@ import com.yuererg.cabuknot.core.Say
 import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.title
+import com.yuererg.cabuknot.ui.Look
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.WRAP
@@ -54,6 +55,7 @@ class AlarmActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Look.current(this).style)
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)

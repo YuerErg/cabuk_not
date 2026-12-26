@@ -1,59 +1,47 @@
 package com.yuererg.cabuknot.core
 
 import java.time.LocalDate
-import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.atan
 import kotlin.math.atan2
-import kotlin.math.ceil
 import kotlin.math.cos
-import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.tan
 
-/** Vakti güneşe bağlı olanlar; adlar kayıt dosyasına yazılır, değiştirilmez. */
-enum class SkyTime(val at: String, val from: String) {
-    SAHUR("sahurda", "sahurdan"), IMSAK("imsakta", "imsaktan"), SABAH("sabah ezanında", "sabah ezanından"), GUNES("gün doğumunda", "gün doğumundan"),
-    SABAH_SONU("sabah namazı çıkarken", "sabah namazının çıkışından"), OGLE("öğle ezanında", "öğle ezanından"),
-    IKINDI("ikindi ezanında", "ikindi ezanından"), AKSAM("akşam ezanında", "akşam ezanından"),
-    GUNBATIMI("gün batımında", "gün batımından"), YATSI("yatsı ezanında", "yatsı ezanından"),
-}
-
-/** @param points Sınırın uç noktaları: enlem, boylam. Vakit ilçenin neresinde en son ya da en erken giriyorsa oradan alınır. */
-class Place(val province: String, val district: String?, val points: List<Pair<Double, Double>>) {
-    val label get() = if (district == null) "$province (bütün il)" else "$district, $province"
-}
+/** Saati güneşe göre kayan vakitler. */
+enum class SkyTime { SAHUR, IMSAK, SABAH, GUNES, SABAH_SONU, OGLE, IKINDI, AKSAM, GUNBATIMI, YATSI }
 
 /**
- * Vakitler internetsiz hesaplanır. Açılar (imsak -18, yatsı -17) ve eklenen paylar (öğle 5, ikindi 4, akşam 7, güneş -7 dk)
- * Diyanet'in yayımladığı vakitlerle karşılaştırılarak doğrulandı; fark bir buçuk dakikayı geçmedi.
+ * "İftar saat kaçta?" diye sorulurken önerilecek saatler. İftar kışın 16.00, yazın 20.45 dolayındadır; sabit üç saat işe yaramazdı.
  *
- * Ezanlar ilçenin en son girdiği yere göre ve [MARGIN] dakika sonra, imsak en erken girdiği yere göre ve o kadar önce verilir.
+ * Kullanıcının yeri sorulmaz: ülkenin doğusu, ortası ve batısı için birer saat verilir. Alarm bu hesapla kendiliğinden kurulmaz.
+ * Açılar (imsak -18, yatsı -17) ve paylar Diyanet'in yayımladığı vakitlerle karşılaştırılarak doğrulandı.
  */
 object Sky {
-    private const val MARGIN = 3
     /** Diyanet sabah ezanının okunduğu saati yayımlamaz; imsaktan bu kadar dakika sonra sayılır. */
     private const val SABAH_AFTER = 40
+    private const val SAHUR_BEFORE = 45
     private const val TURKEY = 3.0
+    /** Van, Kayseri, İstanbul: enlem, boylam. */
+    private val COUNTRY = listOf(38.5 to 43.4, 38.7 to 35.5, 41.0 to 29.0)
 
-    fun at(time: SkyTime, day: LocalDate, place: Place, sahurLead: Int = MyDay.current.sahurLead): LocalDateTime {
-        fun latest(minutes: (Double, Double) -> Double) = ceil(place.points.maxOf { minutes(it.first, it.second) } + MARGIN)
-        fun earliest(minutes: (Double, Double) -> Double) = floor(place.points.minOf { minutes(it.first, it.second) } - MARGIN)
-        fun middle(minutes: (Double, Double) -> Double) = floor(place.points.map { minutes(it.first, it.second) }.average() + 0.5)
-        val minute = when (time) {
-            SkyTime.IMSAK -> earliest { la, lo -> cross(day, la, lo, -18.0, -1) }
-            SkyTime.SABAH -> middle { la, lo -> cross(day, la, lo, -18.0, -1) } + SABAH_AFTER
-            SkyTime.SAHUR -> earliest { la, lo -> cross(day, la, lo, -18.0, -1) } - sahurLead
-            SkyTime.SABAH_SONU -> earliest { la, lo -> cross(day, la, lo, HORIZON, -1) - 7 }
-            SkyTime.GUNES -> middle { la, lo -> cross(day, la, lo, HORIZON, -1) }
-            SkyTime.OGLE -> latest { _, lo -> noon(day, lo) + 5 }
-            SkyTime.IKINDI -> latest { la, lo -> cross(day, la, lo, shadow(day, la), 1) + 4 }
-            SkyTime.AKSAM -> latest { la, lo -> cross(day, la, lo, HORIZON, 1) + 7 }
-            SkyTime.GUNBATIMI -> middle { la, lo -> cross(day, la, lo, HORIZON, 1) }
-            SkyTime.YATSI -> latest { la, lo -> cross(day, la, lo, -17.0, 1) }
-        }
-        return day.atStartOfDay().plusMinutes(minute.toLong())
+    /** Üç saat, günün dakikası olarak; 5 dakikaya yuvarlanır. */
+    fun usual(time: SkyTime, day: LocalDate): List<Int> =
+        COUNTRY.map { (la, lo) -> Math.round(minute(time, day, la, lo) / 5).toInt() * 5 }.map { it.mod(1440) }.distinct().sorted()
+
+    /** Günün dakikası. */
+    fun minute(time: SkyTime, day: LocalDate, la: Double, lo: Double): Double = when (time) {
+        SkyTime.IMSAK -> cross(day, la, lo, -18.0, -1)
+        SkyTime.SABAH -> cross(day, la, lo, -18.0, -1) + SABAH_AFTER
+        SkyTime.SAHUR -> cross(day, la, lo, -18.0, -1) - SAHUR_BEFORE
+        SkyTime.SABAH_SONU -> cross(day, la, lo, HORIZON, -1) - 7
+        SkyTime.GUNES -> cross(day, la, lo, HORIZON, -1)
+        SkyTime.OGLE -> noon(day, lo) + 5
+        SkyTime.IKINDI -> cross(day, la, lo, shadow(day, la), 1) + 4
+        SkyTime.AKSAM -> cross(day, la, lo, HORIZON, 1) + 7
+        SkyTime.GUNBATIMI -> cross(day, la, lo, HORIZON, 1)
+        SkyTime.YATSI -> cross(day, la, lo, -17.0, 1)
     }
 
     /** Kırılma ve güneşin yarıçapı ile ufuk. */

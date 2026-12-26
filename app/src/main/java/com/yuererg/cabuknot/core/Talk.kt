@@ -220,7 +220,7 @@ internal object Talk {
         val repeat = e.repeat ?: return if (at > now) e.copy(alarmAt = at, hint = null) else null
         fun local(ms: Long) = LocalDateTime.ofInstant(Instant.ofEpochMilli(ms), zone)
         // Gün değişiyorsa tekrarın günleri de kayardı; o zaman hiç dokunulmaz.
-        if (repeat.everyMin > 0 || repeat.sky != null || local(at).toLocalDate() != local(e.alarmAt).toLocalDate()) return null
+        if (repeat.everyMin > 0 || local(at).toLocalDate() != local(e.alarmAt).toLocalDate()) return null
         return e.copy(alarmAt = repeat.next(local(at), local(now)).atZone(zone).toInstant().toEpochMilli(), hint = null)
     }
 

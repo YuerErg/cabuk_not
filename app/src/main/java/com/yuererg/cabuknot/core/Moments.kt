@@ -2,7 +2,9 @@ package com.yuererg.cabuknot.core
 
 /** Saat yazılmamış bir vakit sözünün ([range]) ne anlama geldiği. */
 internal sealed class Found(val range: IntRange) {
-    class Clock(range: IntRange, val minute: Int, val name: String, val shift: Int) : Found(range)
+    /** @param friday "cuma namazı": söz günü de söyler. */
+    class Clock(range: IntRange, val minute: Int, val name: String, val shift: Int, val friday: Boolean = false) : Found(range)
+    /** Ezan, iftar, sahur, gün batımı: günden güne kayar, saati sorulur. */
     class Sun(range: IntRange, val time: SkyTime, val shift: Int, val friday: Boolean) : Found(range)
     /** Hangi saat olduğu belli değil: [options] düğme olarak gösterilir. [shift] seçilen saatten çıkarılınca asıl vakit bulunur. */
     class Ask(range: IntRange, val options: List<Int>, val group: String, val shift: Int) : Found(range)
@@ -58,8 +60,12 @@ class Moments internal constructor(private val day: MyDay) {
     }
 
     private fun meaning(range: IntRange, m: Meaning, shift: Int, key: String): Found {
-        m.own?.let { return Found.Clock(range, wrap(it.minute + shift), it.name, shift) }
-        m.sun?.let { return Found.Sun(range, it, shift, m.friday) }
+        m.own?.let { return Found.Clock(range, wrap(it.minute + shift), it.name, shift, sunOf(it.name)?.friday == true) }
+        m.sun?.let { time ->
+            // "İftar" eklenmişse "akşam ezanı okununca" da odur.
+            val mine = day.own.singleOrNull { o -> sunOf(o.name)?.let { it.sun == time && it.friday == m.friday } == true }
+            return if (mine == null) Found.Sun(range, time, shift, m.friday) else Found.Clock(range, wrap(mine.minute + shift), mine.name, shift, m.friday)
+        }
         val group = m.group!!
         if (group.startsWith("BOLUM:")) group.substring(6).let { return Found.Clock(range, wrap(day.minute(it) + shift), it, shift) }
         var fits = day.own.filter { groupOf(it.name) == group }
@@ -81,6 +87,11 @@ class Moments internal constructor(private val day: MyDay) {
     }
 
     companion object {
+        private fun sunOf(name: String) = BUILT_IN[plain(name) + " vakti"]?.takeIf { it.sun != null }
+
+        /** Bu addaki vaktin saati günden güne kayar mı? */
+        fun moves(name: String) = sunOf(name) != null
+
         /** Tanınan sözlerden birkaçı; ayar ekranında gösterilir. */
         fun examples(m: Moment): List<String> = when (groupOf(m.name)) {
             "UYANMA" -> listOf("uyanınca", "kalkınca", "uyandıktan sonra")

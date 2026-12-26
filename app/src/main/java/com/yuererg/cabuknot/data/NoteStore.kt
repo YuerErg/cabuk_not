@@ -47,7 +47,6 @@ object NoteStore {
             notes = result.notes
             Quiet.current = result.quiet
             MyDay.current = result.day
-            Places.load(context)
             if (result.broken > 0) setAside(f, copy = true)
         } catch (e: JSONException) {
             Log.e(TAG, "Kayıt okunamadı", e)
@@ -88,13 +87,10 @@ object NoteStore {
         return save(notes.map { note -> note.repeat?.let { Rules.requieted(note, it.quiet(old), now) } ?: note })
     }
 
-    /** Günüm değişti. Kurulu alarmlar yerinde kalır; yalnızca ezana ve güneşe bağlı tekrarlar yeni şehre uyar. */
-    fun setDay(context: Context, day: MyDay, now: Long = System.currentTimeMillis()): Boolean {
-        val old = MyDay.current
+    /** Günüm değişti. Kurulu alarmlar yerinde kalır. */
+    fun setDay(day: MyDay): Boolean {
         MyDay.current = day
-        val moved = old.province != day.province || old.district != day.district || old.sahurLead != day.sahurLead
-        if (moved) Places.load(context)
-        return save(if (moved) notes.map { Rules.replaced(it, now) } else notes)
+        return save(notes)
     }
 
     private fun write(bytes: ByteArray): Boolean {

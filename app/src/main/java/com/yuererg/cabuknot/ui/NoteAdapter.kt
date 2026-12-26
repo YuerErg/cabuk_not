@@ -245,7 +245,7 @@ class NoteAdapter(
         } else {
             row.mark.setImageResource(if (note.done) R.drawable.ic_done else 0)
             row.mark.imageTintList = ColorStateList.valueOf(skin.onAccent)
-            row.mark.background = if (note.done) skin.circle(skin.accent) else skin.circle(Color.TRANSPARENT, skin.outline)
+            row.mark.background = if (note.done) skin.circle(skin.accent) else skin.circle(Color.TRANSPARENT, skin.rim)
             row.markArea.contentDescription = if (note.done) "Bitti, listeye geri getir" else "Bitti, arşivle"
             row.markArea.setOnClickListener { onMark(note) }
         }

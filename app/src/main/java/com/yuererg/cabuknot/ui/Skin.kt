@@ -23,36 +23,40 @@ import android.widget.TextView
 const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
-/** Renkler, yazı tipi ve ortak görünüm parçaları. Üç ana renk: kırık gri, koyu arduvaz, adaçayı. */
+/** Seçili temanın renkleri, yazı tipi ve ortak görünüm parçaları. */
 class Skin(private val context: Context) {
+    val look = Look.current(context)
     private val dark =
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    private val colors = look.colors(dark)
 
-    private fun pick(light: Long, night: Long) = (if (dark) night else light).toInt()
+    val background = solid(colors.background)
+    val card = solid(colors.card)
+    val raised = solid(colors.raised)
+    val text = solid(colors.text)
+    val muted = solid(colors.muted)
+    val outline = solid(colors.outline)
+    val rim = solid(colors.rim)
+    val vivid = solid(colors.vivid)
+    val onVivid = solid(colors.onVivid)
+    val primary = solid(colors.primary)
+    val onPrimary = solid(colors.onPrimary)
+    val accent = solid(colors.accent)
+    val onAccent = solid(colors.onAccent)
+    val link = solid(colors.link)
+    val primaryContainer = solid(colors.primaryContainer)
+    val onPrimaryContainer = solid(colors.onPrimaryContainer)
+    val amber = solid(colors.amber)
+    val amberContainer = solid(colors.amberContainer)
+    val onAmber = solid(colors.onAmber)
+    val error = solid(colors.error)
+    val onError = solid(colors.onError)
+    val picked = solid(colors.picked)
 
-    val background = pick(0xFFF4F6F4, 0xFF161E22)
-    val card = pick(0xFFFFFFFF, 0xFF1F2A2F)
-    val raised = pick(0xFFE3E9E5, 0xFF2F3E46)
-    val text = pick(0xFF2F3E46, 0xFFF4F6F4)
-    val muted = pick(0xFF5A6A72, 0xFFA3B1B6)
-    val outline = pick(0xFFB4C0BB, 0xFF4E626B)
-    /** Ana düğmelerin dolgusu. */
-    val primary = pick(0xFF2F3E46, 0xFF6B9080)
-    val onPrimary = pick(0xFFF4F6F4, 0xFF0F1719)
-    /** Doluluk ve işaret: biten adım, açık anahtar, onay dairesi. Yazıda kullanılmaz, [link] daha okunaklıdır. */
-    val accent = pick(0xFF6B9080, 0xFF6B9080)
-    val onAccent = pick(0xFFFFFFFF, 0xFF0F1719)
-    /** Yeşil yazı ve simge. */
-    val link = pick(0xFF46695A, 0xFF9CC2B1)
-    val primaryContainer = pick(0xFFD3E2DA, 0xFF35524A)
-    val onPrimaryContainer = pick(0xFF2F3E46, 0xFFD3E7DD)
-    val amber = pick(0xFF8A5A00, 0xFFF0B94A)
-    val amberContainer = pick(0xFFF4E8CC, 0xFF43361D)
-    val onAmber = pick(0xFF5A4210, 0xFFF6DDA8)
-    val error = pick(0xFFA63A30, 0xFFFFB4AB)
-    val onError = pick(0xFFFFFFFF, 0xFF5A0E09)
-    /** Sekme çubuğunda seçili parça. */
-    val picked = pick(0xFFFFFFFF, 0xFF4A5E67)
+    /** Ayar ekranındaki tema örneği için: [look]'un şu anki açık ya da koyu hali. */
+    fun sample(look: Look) = look.colors(dark)
+
+    fun solid(rgb: Int) = rgb or (0xFF shl 24)
 
     fun dp(v: Number): Int = Math.round(v.toFloat() * context.resources.displayMetrics.density)
 
@@ -117,7 +121,7 @@ class Skin(private val context: Context) {
     fun paintChip(chip: TextView, selected: Boolean) {
         chip.isSelected = selected
         chip.setTextColor(if (selected) onPrimaryContainer else muted)
-        chip.background = ripple(if (selected) box(primaryContainer, 10) else box(Color.TRANSPARENT, 10, outline))
+        chip.background = ripple(if (selected) box(primaryContainer, 10) else box(Color.TRANSPARENT, 10, rim))
     }
 
     fun icon(res: Int, tint: Int): ImageView = ImageView(context).apply {
@@ -138,7 +142,7 @@ class Skin(private val context: Context) {
     /** Başlık, açıklama ve anahtar; satırın her yerine dokunulabilir. */
     fun switchRow(title: String, detail: TextView, onChange: (Boolean) -> Unit): Pair<LinearLayout, Switch> {
         val toggle = Switch(context).apply {
-            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, outline))
+            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, rim))
             trackTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, muted))
             contentDescription = title
             // Yalnızca kullanıcının dokunuşu bildirilir; koddan değiştirmek bildirmez.

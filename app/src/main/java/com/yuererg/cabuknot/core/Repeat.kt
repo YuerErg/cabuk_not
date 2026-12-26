@@ -13,14 +13,12 @@ import java.time.temporal.ChronoUnit
  * @param monthDay Ayın günü. Ay kısaysa son gün çalar.
  * @param everyMin Kaç dakikada bir.
  * @param night Sık tekrar gece sessizliğinde de çalsın.
- * @param sky Doluysa saat sabit değildir, her gün güneşe göre yeniden hesaplanır; [shift] dakika farkıdır.
  * @param yearDay Yılda bir: ay * 100 + gün. 29 Şubat, artık olmayan yılda 28 Şubat'ta çalar.
  * @param until Çalacağı son gün (epoch günü); 0 ise bitmez.
  * @param untilMin Aralıklı tekrarda son çalabileceği an (epoch dakikası): "akşam 6'ya kadar". 0 ise saat sınırı yok.
  */
 data class Repeat(
     val days: Int = 0, val monthDay: Int = 0, val everyMin: Int = 0, val night: Boolean = false,
-    val sky: SkyTime? = null, val shift: Int = 0,
     val yearDay: Int = 0, val until: Long = 0, val untilMin: Long = 0,
 ) {
 
@@ -47,11 +45,6 @@ data class Repeat(
             }
             return afterQuiet(at)
         }
-        val place = MyDay.place
-        if (sky != null && place != null) {
-            return (-1L..400L).asSequence().map { after.toLocalDate().plusDays(it) }.filter(::onDay)
-                .map { Sky.at(sky, it, place).plusMinutes(shift.toLong()) }.first { it > after }
-        }
         val time = anchor.toLocalTime()
         if (yearDay > 0) return (0..1).map { inYear(after.year + it).atTime(time) }.first { it > after }
         if (monthDay > 0) {
@@ -65,9 +58,6 @@ data class Repeat(
 
     private fun inYear(year: Int): LocalDate =
         YearMonth.of(year, yearDay / 100).let { it.atDay(minOf(yearDay % 100, it.lengthOfMonth())) }
-
-    private fun onDay(day: LocalDate) =
-        if (yearDay > 0) day == inYear(day.year) else if (monthDay > 0) day.dayOfMonth == minOf(monthDay, day.lengthOfMonth()) else days and (1 shl (day.dayOfWeek.value - 1)) != 0
 
     /** Sessiz saate düşen çalma, aralık bozulmadan sessizlikten sonraki ilk sıraya kalır. */
     fun afterQuiet(first: LocalDateTime): LocalDateTime {
@@ -90,7 +80,7 @@ data class Repeat(
     }
 
     /** "her gün", "her gün, son gün 3 Ocak" */
-    val label: String get() = plain + (if (everyMin > 0 && untilMin > 0) ", bitiş $untilTimeText" else "") + if (until > 0) ", son gün $untilText" else ""
+    val label: String get() = rule + (if (everyMin > 0 && untilMin > 0) ", bitiş $untilTimeText" else "") + if (until > 0) ", son gün $untilText" else ""
 
     /** "18.00"; bugün değilse "26 Aralık 17.00" */
     val untilTimeText: String get() = LocalDateTime.ofInstant(Instant.ofEpochMilli(untilMin * 60_000), ZoneId.systemDefault()).let {
@@ -99,13 +89,6 @@ data class Repeat(
     }
 
     val untilText: String get() = LocalDate.ofEpochDay(until).let { dayText(it, withYear = it.year != LocalDate.now().year) }
-
-    private val plain: String
-        get() = if (sky == null) rule else rule + ", " + when {
-            shift < 0 -> "${sky.from} ${-shift} dk önce"
-            shift > 0 -> "${sky.from} $shift dk sonra"
-            else -> sky.at
-        }
 
     private val rule: String
         get() = when {

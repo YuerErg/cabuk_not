@@ -1,15 +1,55 @@
 <resources>
+    <!-- Renkler ui/Look.kt ile aynıdır; burada yalnızca pencere, widget ve bildirimin kullandıkları vardır. -->
+    <color name="window_kagit">#1C1917</color>
+    <color name="brand_kagit">#EBB765</color>
+    <color name="dialog_kagit">#272320</color>
+    <color name="ink_kagit">#F3EEE3</color>
+    <color name="action_kagit">#E09F3E</color>
+    <color name="on_action_kagit">#241A08</color>
+    <color name="window_kadran">#0F172A</color>
+    <color name="brand_kadran">#93C5FD</color>
+    <color name="dialog_kadran">#1B2538</color>
+    <color name="ink_kadran">#F1F5F9</color>
+    <color name="action_kadran">#EF4444</color>
+    <color name="on_action_kadran">#FFFFFF</color>
     <color name="window">#161E22</color>
     <color name="brand">#9CC2B1</color>
     <color name="dialog">#1F2A2F</color>
     <color name="ink">#F4F6F4</color>
     <color name="action">#6B9080</color>
     <color name="on_action">#0F1719</color>
+    <color name="window_murekkep">#15111F</color>
+    <color name="brand_murekkep">#C4B5FD</color>
+    <color name="dialog_murekkep">#201A2E</color>
+    <color name="ink_murekkep">#F6F2FC</color>
+    <color name="action_murekkep">#7C3AED</color>
+    <color name="on_action_murekkep">#FFFFFF</color>
     <style name="Theme.App" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorAccent">@color/brand</item>
         <item name="android:colorBackgroundFloating">@color/dialog</item>
+    </style>
+    <style name="Theme.App.Kagit" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_kagit</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/brand_kagit</item>
+        <item name="android:colorBackgroundFloating">@color/dialog_kagit</item>
+    </style>
+    <style name="Theme.App.Kadran" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_kadran</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/brand_kadran</item>
+        <item name="android:colorBackgroundFloating">@color/dialog_kadran</item>
+    </style>
+    <style name="Theme.App.Murekkep" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_murekkep</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/brand_murekkep</item>
+        <item name="android:colorBackgroundFloating">@color/dialog_murekkep</item>
     </style>
 </resources>

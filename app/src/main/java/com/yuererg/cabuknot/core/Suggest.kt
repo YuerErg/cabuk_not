@@ -11,7 +11,7 @@ object Suggest {
         val f = fold(text.trim())
         return when (entry.kind) {
             Kind.ALARM -> Suggestion.SILENT.takeIf { !entry.silent && !entry.wantsAlarm && entry.repeat?.until.let { it == null || it == 0L } && light(f, entry) }
-            Kind.TODO -> Suggestion.IDEA.takeIf { entry.options.isEmpty() && !entry.needsPlace && entry.hint == null && perhapsIdea(f) }
+            Kind.TODO -> Suggestion.IDEA.takeIf { entry.options.isEmpty() && entry.hint == null && perhapsIdea(f) }
             Kind.IDEA -> Suggestion.TODO.takeIf { !FIKIR.containsMatchIn(f) && Ideas.unsure(f) }
         }
     }

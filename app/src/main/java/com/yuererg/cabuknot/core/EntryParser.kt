@@ -19,8 +19,6 @@ data class Entry(
     val options: List<Int> = emptyList(),
     /** Seçilen saat Günüm'e bu adla eklenebilir; [shift] kadar çıkarılır. */
     val momentName: String? = null, val shift: Int = 0,
-    /** Ezan, iftar ya da sahur geçiyor ama şehir seçilmemiş. */
-    val needsPlace: Boolean = false,
     /** "sessiz hatırlat": yalnızca bildirim gelir. */
     val silent: Boolean = false,
     /** Nasıl hatırlatılacağı cümlede yazıyor; artık sorulmaz. */
@@ -101,6 +99,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
     private fun read(text: String, nowMs: Long): List<Entry> {
         val f = fold(text)
         if (IDEA.containsMatchIn(f) || NOTE.containsMatchIn(f)) return parseAll(text, nowMs, nested = false)
+        picked(text, nowMs)?.let { return it }
         val asked = Manner.find(text) ?: return spanned(text, nowMs)
         return spanned(asked.rest, nowMs).map { e ->
             // Sözün yerine konan "uyandır" notta tek başına kalmasın: "alarmla uyandır işe geç kalmayayım"
@@ -108,6 +107,27 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
             if (e.kind == Kind.ALARM) e.copy(silent = asked.silent, text = REMIND_END.replace(note, "").ifEmpty { note }, wantsAlarm = true)
             else e.copy(kind = Kind.TODO, text = text, hint = e.hint ?: NEED_CLOCK, silent = false, wantsAlarm = true)
         }
+    }
+
+    /** "yemekten yarım saat sonra ilaç 19:20": saat düğmeden seçilmiştir. "Yarım saat sonra" artık şu andan sayılmaz. */
+    private fun picked(text: String, nowMs: Long): List<Entry>? {
+        val m = PICKED.matchEntire(text) ?: return null
+        val (head, h, min) = m.destructured
+        val said = spoken(fold(head))
+        if (ANY_CLOCK.containsMatchIn(said.s)) return null
+        val found = moments().find(said.s)
+        if (found == null) {
+            // "duştan yarım saat sonra krem sür": bilinen bir vakit değil ama saati soruldu.
+            val f = fold(head)
+            val span = EVENT_SPAN.find(f) ?: return null
+            if (parseAll(head, nowMs, nested = true).first().options.isEmpty()) return null
+            val e = spanned(head.replaceRange(span.range, "$h.$min"), nowMs).singleOrNull() ?: return null
+            return if (e.kind == Kind.ALARM) listOf(e.copy(text = head, hint = null)) else null
+        }
+        if (found is Found.Clock || !SPAN.containsMatchIn(said.s.substring(found.range))) return null
+        val now = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(nowMs), zone)
+        val e = byMoment(head, said, Found.Clock(found.range, h.toInt() * 60 + min.toInt(), "", 0), now).first()
+        return if (e.kind == Kind.ALARM) listOf(e.copy(text = e.text.ifBlank { head }, hint = null)) else null
     }
 
     /** "10 gün boyunca", "5 ocağa kadar her gün": bitişi ayrılır, kalan cümle her zamanki gibi okunur. */
@@ -322,7 +342,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
         // "sahurda" ya da "iftara alarm kur": söylenen tek şey vakitse not onun adını alır.
         fun Entry.named() = if (this.kind == Kind.ALARM && this.text == NO_NAME) copy(text = momentTitle(found, said)) else this
         return listOf(when (found) {
-            is Found.Clock -> read(found.minute).let {
+            is Found.Clock -> read(found.minute, if (found.friday && !WEEKDAY.containsMatchIn(f.replaceRange(found.range, ""))) "cuma " else "").let {
                 val clock = clockText(LocalTime.of(found.minute / 60, found.minute % 60))
                 if (it.kind == Kind.ALARM) it.copy(hint = "“$said” için $clock seçildi").named() else it
             }
@@ -334,39 +354,35 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
                 )
             }
             is Found.Sun -> {
-                val place = MyDay.place
-                fun at(day: LocalDate) = Sky.at(found.time, day, place!!).plusMinutes(found.shift.toLong())
                 val week = if (found.friday && !WEEKDAY.containsMatchIn(f.replaceRange(found.range, ""))) "cuma " else ""
-                val today = if (place == null) now.toLocalDate().atTime(12, 0) else at(now.toLocalDate())
-                val e = read(today.hour * 60 + today.minute, week)
-                if (e.kind != Kind.ALARM) e
-                else if (place == null) Entry(Kind.TODO, text, hint = "Ezan vakti için bir kez şehrini seç", needsPlace = true)
-                else if (e.repeat != null && e.repeat.everyMin == 0) {
-                    val repeat = e.repeat.copy(sky = found.time, shift = found.shift)
-                    e.copy(alarmAt = repeat.next(now, now).atZone(zone).toInstant().toEpochMilli(), repeat = repeat, hint = null).named()
-                } else {
+                val e = read((Sky.usual(found.time, now.toLocalDate()).first() + found.shift).mod(1440), week)
+                if (e.kind != Kind.ALARM) e else {
                     val day = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.alarmAt), zone).toLocalDate()
-                    val exact = at(day).let { if (it > now) it else at(day.plusDays(1)) }
-                    e.copy(alarmAt = exact.atZone(zone).toInstant().toEpochMilli(), hint = "${place.district ?: place.province} için hesaplandı").named()
+                    Entry(
+                        Kind.TODO, text, hint = "“$said” saat kaçta? Seç ya da yaz", options = Sky.usual(found.time, day).map { (it + found.shift).mod(1440) },
+                        momentName = if (found.time == SkyTime.SABAH_SONU) null else sunTitle(found, fold(said)).capitalizeTr(), shift = found.shift,
+                    )
                 }
             }
         })
+    }
+
+    private fun sunTitle(found: Found.Sun, f: String): String = when {
+        "iftar" in f -> "iftar"
+        "terav" in f -> "teravih"
+        found.friday -> "cuma namazı"
+        "namaz" in f -> mapOf(
+            SkyTime.SABAH to "sabah", SkyTime.SABAH_SONU to "sabah", SkyTime.OGLE to "öğle", SkyTime.IKINDI to "ikindi",
+            SkyTime.AKSAM to "akşam", SkyTime.YATSI to "yatsı",
+        )[found.time].orEmpty() + " namazı"
+        else -> SKY_TITLES.getValue(found.time)
     }
 
     private fun momentTitle(found: Found, said: String): String {
         val f = fold(said)
         val (name, shift) = when (found) {
             is Found.Clock -> found.name.replaceFirst("ogleden sonra", "öğleden sonra") to found.shift
-            is Found.Sun -> when {
-                "iftar" in f -> "iftar"
-                "terav" in f -> "teravih"
-                found.friday -> "cuma namazı"
-                "namaz" in f -> mapOf(
-                    SkyTime.SABAH to "sabah", SkyTime.SABAH_SONU to "sabah", SkyTime.OGLE to "öğle", SkyTime.IKINDI to "ikindi",
-                    SkyTime.AKSAM to "akşam", SkyTime.YATSI to "yatsı",
-                )[found.time].orEmpty() + " namazı"
-                else -> SKY_TITLES.getValue(found.time)
-            } to found.shift
+            is Found.Sun -> sunTitle(found, f) to found.shift
             is Found.Ask -> said to 0
         }
         return (if (shift == 0) name else "$name, " + (if (shift < 0) "${-shift} dk önce" else "$shift dk sonra")).trim().capitalizeTr()
@@ -1048,6 +1064,9 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalı
                 "arada\\s+(?:bir|sirada)|ara\\s+sira|zaman\\s+zaman|sik\\s+sik|duzenli\\s+olarak)(?![a-z0-9])"
         )
         private const val NO_NAME = "Hatırlatma"
+        private val PICKED = Regex("\\s*(\\S.*\\S)\\s+([01]?\\d|2[0-3]):([0-5]\\d)\\s*")
+        private val EVENT_SPAN = Regex("(?<![a-z0-9])[a-z]+(?:[dt][ae]n|[iu]nc[ae])\\s+(?:[a-z0-9]+\\s+){0,2}[a-z0-9]+\\s*(?:saat|sa|dakika|dakka|dk|dak)\\s+(?:sonra|once|evvel)(?![a-z])")
+        private val SPAN = Regex("(?:saat|sa|dakika|dakka|dk|dak)(?![a-z])")
         private val SKY_TITLES = mapOf(
             SkyTime.SAHUR to "sahur", SkyTime.IMSAK to "imsak", SkyTime.SABAH to "sabah ezanı", SkyTime.GUNES to "gün doğumu",
             SkyTime.SABAH_SONU to "sabah namazı", SkyTime.OGLE to "öğle ezanı", SkyTime.IKINDI to "ikindi ezanı", SkyTime.AKSAM to "akşam ezanı",

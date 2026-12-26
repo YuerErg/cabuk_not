@@ -23,6 +23,7 @@ import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatDay
 import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
+import com.yuererg.cabuknot.ui.Look
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -56,7 +57,7 @@ class NextAlarmWidget : AppWidgetProvider() {
         /** @param width dp. Yer daraldıkça önce notun yazısı, sonra gün gizlenir; düğmeler hep durur. */
         fun views(context: Context, width: Int = USUAL_WIDTH): RemoteViews {
             val next = Rules.nextAlarm(NoteStore.notes, emptySet())
-            return RemoteViews(context.packageName, R.layout.widget).apply {
+            return RemoteViews(context.packageName, Look.current(context).widget).apply {
                 setViewVisibility(R.id.clock, if (next == null) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.clock, next?.let { formatClock(it.dueAt) }.orEmpty())
                 setTextViewText(R.id.day, next?.let { formatDay(it.dueAt).capitalizeTr() } ?: "Alarm yok")

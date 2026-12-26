@@ -127,7 +127,7 @@ class NoteSheet(
 
     private fun build() {
         val handle = FrameLayout(context).apply {
-            addView(View(context).apply { background = skin.box(skin.outline, 2) }, LayoutParams(skin.dp(36), skin.dp(4), Gravity.CENTER))
+            addView(View(context).apply { background = skin.box(skin.rim, 2) }, LayoutParams(skin.dp(36), skin.dp(4), Gravity.CENTER))
         }
         input = EditText(context).apply {
             skin.style(this, 18, 600, skin.text)
@@ -490,8 +490,7 @@ class NoteSheet(
         val day = time(note)?.toLocalDate()?.takeIf { note.repeat == null && it >= now.toLocalDate() }
         val at = day?.atTime(clock) ?: coming(clock)
         if (at <= now) tell("Bugün ${formatClock(ms(at))} geçti. Önce günü değiştir.") else {
-            // Ezana bağlı tekrara saat seçilirse artık o saatte çalar.
-            setAlarm(ms(at), note.repeat?.copy(sky = null, shift = 0))
+            setAlarm(ms(at), note.repeat)
         }
     }
 

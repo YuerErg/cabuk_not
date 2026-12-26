@@ -35,7 +35,7 @@ class Ring(private val skin: Skin, private val count: Int, private val done: Int
         }
         for (k in 0 until count) {
             val filled = if (k < done - 1) 1f else if (k == done - 1) grown else 0f
-            if (filled < 1f) arc(k, 1f, skin.outline, skin.dp(2.5f).toFloat())
+            if (filled < 1f) arc(k, 1f, skin.rim, skin.dp(2.5f).toFloat())
             if (filled > 0f) arc(k, filled, skin.accent, thick)
         }
         if (done > 0 && grown < 1f) invalidateSelf()

@@ -7,7 +7,6 @@ import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Repeat
-import com.yuererg.cabuknot.core.SkyTime
 import com.yuererg.cabuknot.core.Step
 import org.json.JSONArray
 import org.json.JSONException
@@ -28,7 +27,6 @@ object NoteJson {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
                             .put("tekrarYilGunu", it.yearDay).put("tekrarSonGun", it.until)
                         if (it.untilMin > 0) put("tekrarSonSaat", it.untilMin)
-                        if (it.sky != null) put("gok", it.sky.name).put("kayma", it.shift)
                     }
                 }
         )
@@ -41,7 +39,6 @@ object NoteJson {
         .put("vakitler", JSONArray().apply {
             for (m in day.own) put(JSONObject().put("ad", m.name).put("saat", m.minute).put("sozler", JSONArray().apply { m.words.forEach { put(it) } }))
         })
-        .put("il", day.province ?: "").put("ilce", day.district ?: "").put("sahur", day.sahurLead)
 
     private fun readDay(o: JSONObject?): MyDay {
         if (o == null) return MyDay()
@@ -56,8 +53,6 @@ object NoteJson {
                 if (m.optString("ad").isBlank() || minute !in 0..1439) null
                 else Moment(m.optString("ad"), minute, (0 until words.length()).map { words.optString(it) }.filter { it.isNotBlank() })
             },
-            province = o.optString("il").ifEmpty { null }, district = o.optString("ilce").ifEmpty { null },
-            sahurLead = o.optInt("sahur", 45).coerceIn(0, 240),
         )
     }
 
@@ -112,10 +107,9 @@ object NoteJson {
         return if (from in 0..1439 && to in 0..1439) Quiet(o.optBoolean("acik", true), from, to) else usual
     }
 
-    /** 1.0 sürümünün kayıtlarında bu alanlar yoktur. */
+    /** 1.0 sürümünün kayıtlarında bu alanlar yoktur. 1.8'de ezana bağlı kurulmuş tekrar, en son çaldığı saatte sabit kalır. */
     private fun readRepeat(o: JSONObject): Repeat? {
         val repeat = Repeat(o.optInt("tekrarGunler") and Repeat.EVERY_DAY, o.optInt("tekrarAyGunu"), o.optInt("tekrarDakika"), o.optBoolean("gecede"),
-            SkyTime.entries.firstOrNull { it.name == o.optString("gok") }, o.optInt("kayma"),
             o.optInt("tekrarYilGunu").takeIf { it / 100 in 1..12 && it % 100 in 1..java.time.Month.of(it / 100).maxLength() } ?: 0,
             o.optLong("tekrarSonGun").coerceAtLeast(0), o.optLong("tekrarSonSaat").coerceAtLeast(0),
         )

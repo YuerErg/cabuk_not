@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
 import android.app.TimePickerDialog
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -20,13 +21,14 @@ import com.yuererg.cabuknot.core.Moments
 import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.data.NoteStore
+import com.yuererg.cabuknot.widget.NextAlarmWidget
+import com.yuererg.cabuknot.ui.Look
 import com.yuererg.cabuknot.ui.MATCH
 import com.yuererg.cabuknot.ui.Skin
 import com.yuererg.cabuknot.ui.WRAP
-import com.yuererg.cabuknot.ui.pickPlace
 import com.yuererg.cabuknot.ui.show
 
-/** İlk açılışta ve ana ekrandaki ayar düğmesinden: alarm izinleri, gece sessizliği, Günüm ve şehir. */
+/** İlk açılışta ve ana ekrandaki ayar düğmesinden: alarm izinleri, tema, gece sessizliği ve Günüm. */
 class SetupActivity : Activity() {
     private lateinit var skin: Skin
     private lateinit var list: LinearLayout
@@ -37,16 +39,15 @@ class SetupActivity : Activity() {
     private lateinit var quietFrom: TextView
     private lateinit var quietTo: TextView
     private lateinit var dayList: LinearLayout
-    private lateinit var skyList: LinearLayout
     private var dialog: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Look.current(this).style)
         super.onCreate(savedInstanceState)
         Permission.prefs(this).edit().putBoolean("kurulum", true).apply()
         skin = Skin(this)
         list = skin.column()
         dayList = skin.column()
-        skyList = skin.column()
         val missingAtStart = Permission.missing(this).any { it != Permission.AUTOSTART }
         next = skin.button("", skin.primary, skin.onPrimary) { proceed() }
         val content = skin.column().apply {
@@ -62,20 +63,69 @@ class SetupActivity : Activity() {
             // İzinler tamamsa ekran ayarlar için açılmıştır; izin listesi en alta iner.
             if (missingAtStart) addView(permissions, skin.size(MATCH, WRAP, bottom = 20))
             else addView(skin.label(26, 800, value = "Ayarlar"), skin.size(MATCH, WRAP, bottom = 14))
-            addView(buildQuiet(), skin.size(MATCH, WRAP))
+            addView(buildThemes(), skin.size(MATCH, WRAP))
+            addView(buildQuiet(), skin.size(MATCH, WRAP, top = 14))
             addView(card("Günüm", "Saat yazmadığında bu vakitler kullanılır: “akşam süt al”, “uyanınca su iç”.", dayList), skin.size(MATCH, WRAP, top = 14))
-            addView(card("Ezan, iftar, sahur", "Vakitler telefonda hesaplanır, internet gerekmez. Ezan alarmı ilçende en son okunan yere göre 3 dakika payla çalar.", skyList), skin.size(MATCH, WRAP, top = 14))
             if (!missingAtStart) addView(permissions, skin.size(MATCH, WRAP, top = 24))
         }
         val root = skin.column().apply {
             setBackgroundColor(skin.background)
-            addView(ScrollView(context).apply { addView(content) }, skin.size(MATCH, 0, 1f))
+            addView(ScrollView(context).apply { id = android.R.id.list; addView(content) }, skin.size(MATCH, 0, 1f))
             addView(next, skin.size(MATCH, WRAP, left = 20, top = 8, right = 20))
             later = skin.textButton("Geç", skin.muted) { finish() }
             addView(later, skin.size(MATCH, 48, bottom = 8))
         }
         setContentView(root)
         skin.edgeToEdge(this, root)
+    }
+
+    /** Her tema kendi renkleriyle küçük bir örnek olarak durur; dokununca bütün uygulama ona geçer. */
+    private fun buildThemes(): View {
+        val tiles = skin.row()
+        for ((i, look) in Look.entries.withIndex()) {
+            val c = skin.sample(look)
+            val on = look == skin.look
+            fun bar(color: Int, width: Int) = View(this).apply { background = skin.box(skin.solid(color), 3); layoutParams = skin.size(width, 5, bottom = 4) }
+            val sample = skin.column().apply {
+                background = skin.box(skin.solid(c.background), 14).apply { setStroke(skin.dp(if (on) 3 else 1), if (on) skin.link else skin.rim) }
+                setPadding(skin.dp(9), skin.dp(10), skin.dp(9), skin.dp(9))
+                addView(skin.column(bar(c.text, 30), bar(c.link, 20)).apply {
+                    background = skin.box(skin.solid(c.card), 6, skin.solid(c.outline))
+                    setPadding(skin.dp(6), skin.dp(7), skin.dp(6), skin.dp(3))
+                }, skin.size(MATCH, WRAP))
+                addView(skin.row().apply {
+                    for (color in listOf(c.vivid, c.accent, c.amberContainer)) addView(View(context).apply { background = skin.circle(skin.solid(color)) }, skin.size(12, 12, right = 4))
+                }, skin.size(MATCH, WRAP, top = 8))
+            }
+            tiles.addView(skin.column().apply {
+                background = skin.ripple(null, 14)
+                addView(sample, skin.size(MATCH, WRAP))
+                addView(skin.label(12, if (on) 800 else 600, if (on) skin.text else skin.muted, look.label).apply {
+                    gravity = android.view.Gravity.CENTER
+                    maxLines = 1
+                    setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+                }, skin.size(MATCH, 24, top = 4))
+                isSelected = on
+                contentDescription = "Tema: ${look.label}" + if (on) ", seçili" else ""
+                setOnClickListener { choose(look) }
+            }, skin.size(0, WRAP, 1f, right = if (i < Look.entries.size - 1) 8 else 0))
+        }
+        return skin.column().apply {
+            background = skin.box(skin.card, 16)
+            setPadding(skin.dp(16), skin.dp(14), skin.dp(16), skin.dp(12))
+            addView(skin.label(16, 700, value = "Tema"), skin.size(MATCH, WRAP))
+            addView(skin.label(13, 500, skin.muted, "Koyu hali telefonun koyu moduyla açılır."), skin.size(MATCH, WRAP, top = 2, bottom = 12))
+            addView(tiles, skin.size(MATCH, WRAP))
+        }
+    }
+
+    private fun choose(look: Look) {
+        if (look == skin.look) return
+        Look.choose(this, look)
+        // Uygulama açılırken görünen boş pencere de yeni temanın renginde olsun.
+        if (Build.VERSION.SDK_INT >= 31) splashScreen.setSplashScreenTheme(look.style)
+        NextAlarmWidget.refresh(this)
+        recreate()
     }
 
     private fun buildQuiet(): View {
@@ -129,18 +179,6 @@ class SetupActivity : Activity() {
             skin.size(MATCH, WRAP),
         )
         dayList.addView(skin.textButton("+ Vakit ekle") { editMoment(null) }, skin.size(WRAP, 48))
-
-        skyList.removeAllViews()
-        val place = MyDay.place
-        skyList.addView(line("Şehir", null, place?.label ?: "Seç") {
-            dialog = pickPlace(this, skin) { setDay(MyDay.current.copy(province = it.province, district = it.district)) }
-        }, skin.size(MATCH, WRAP))
-        skyList.addView(line("Sahura kalkış", "“Sahurda” yazınca imsaktan ne kadar önce çalsın", "${day.sahurLead} dk") {
-            val options = listOf(20, 30, 45, 60, 75, 90)
-            dialog = AlertDialog.Builder(this).setTitle("İmsaktan ne kadar önce?")
-                .setItems(options.map { "$it dakika" }.toTypedArray()) { _, which -> setDay(MyDay.current.copy(sahurLead = options[which])) }
-                .show()
-        }, skin.size(MATCH, WRAP))
     }
 
     private fun input(hint: String, value: String) = EditText(this).apply {
@@ -199,7 +237,7 @@ class SetupActivity : Activity() {
     }
 
     private fun setDay(day: MyDay) {
-        if (!NoteStore.setDay(this, day)) Toast.makeText(this, "Kaydedilemedi. Telefonda boş yer kalmamış olabilir.", Toast.LENGTH_LONG).show()
+        if (!NoteStore.setDay(day)) Toast.makeText(this, "Kaydedilemedi. Telefonda boş yer kalmamış olabilir.", Toast.LENGTH_LONG).show()
         Alarms.sync(this)
         refresh()
     }
