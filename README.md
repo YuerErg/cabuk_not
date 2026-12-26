@@ -35,12 +35,14 @@ Android 8.0 ve üstü gerekir.
 | `14.00 değil 15.30da doktor`, `toplantıyı 16.00ya çektik` | Yeni saate alarm |
 | `15.00'ten 20 dk önce çık`, `yarın 14.00 dişçi 1 saat önce hatırlat` | O kadar önceye alarm |
 | `ocağın son iş günü 15.00`, `anneler günü 10.00`, `yılbaşından bir gün önce 16.00` | Hesaplanan güne alarm |
+| `çamaşırı at 1 saat sonra as 2 saat sonra topla` | Zincir: üç adım, 1 ve 3 saat sonrasına alarm |
 | `ekmek al`, `ekmek 12.50 tl`, `dün 3'te aradım` | Yapılacak |
 | `fikir yeni proje`, `balkona küçük bir masa koysak güzel olur`, `balkona hamak iyi fikir` | Fikir |
 | `not: 15.00 yazan kâğıt` | Saat olsa da yapılacak |
 
 - Ne anlaşıldığı, eklemeden önce kutunun altında yazar. Alarm istemiyorsan "Alarmsız"a dokun.
 - Emin olunmayan cümlede kutunun altında tek bir öneri çıkar: "Yalnızca bildirim olsun mu?", "Fikir mi?" ya da "Yapılacak yap". Dokunmazsan bir şey değişmez; aynı notta iki kez geçilen öneri bir daha sorulmaz.
+- Uzun not (üç satır ve üstü ya da uzun bir yazı) olduğu gibi kaydedilir. İçinde saat geçiyorsa alarm kendiliğinden kurulmaz, "Alarm: 5 Ocak 14:00" diye önerilir.
 - "Yalnızca bildirim" telefonun kendi bildirim sesiyle bir kez gelir. Telefon sessizdeyken ses çıkarmaz.
 - "Duştan sonra", "duştan 10 dk sonra" gibi kişiye göre değişen anlarda saat sorulur.
 - "Saat 8" gibi söylenen saatlerde sıradaki 8 alınır. 1 ile 6 arası öğleden sonra sayılır; gece için "gece 3" ya da "03.00" yaz. "7'de uyandır" sabahtır.
@@ -51,6 +53,17 @@ Android 8.0 ve üstü gerekir.
 - Kutu boşken yanındaki düğme mikrofondur: telefonun kendi konuşma penceresi açılır, söylenen beklemeden eklenir. Altta altı saniye ne anlaşıldığı ve "Geri al" durur; saat anlaşılamadıysa "Saat seç" de çıkar. Uygulama mikrofon izni istemez.
 - Başka uygulamadaki yazı **Paylaş > Çabuk Not** ile ya da seçilip menüden "Çabuk Not" denerek gelir.
 - Ana ekrana "Sıradaki alarm" widget'ı eklenebilir; üzerindeki mikrofon ve artıyla doğrudan not eklenir.
+
+## Zincir not
+
+Birbirini izleyen işler tek notta durur. Süreler not eklendiği an işlemeye başlar.
+
+- Listedeki yuvarlak her adım için bir dilimdir. Basınca sıradaki adım biter ve sonrakinin süresi o andan başlar.
+- Hiç basılmasa da her adımın alarmı çalar.
+- Sağa kaydırmak bütün zinciri bitirir.
+- Önceki adım işaretlenmeden alarm çalarsa ekranda "Şimdi attım, 16:12'de çal" gibi bir düğme çıkar; süreyi baştan başlatır.
+- Nota dokununca adımların yazısı ve süresi değişir, adım eklenir ya da silinir, zincir tek nota çevrilir.
+- Bölünmesi istenmiyorsa yazarken "Bölme, tek not olsun"a basılır. Emin olunmayan cümlede "2 adıma böl" önerilir.
 
 ## Günüm
 
