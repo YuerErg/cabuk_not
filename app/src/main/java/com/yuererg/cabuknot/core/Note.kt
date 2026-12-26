@@ -25,6 +25,14 @@ data class Note(
     val silent: Boolean = false,
     /** Bitirildiği an. 1.7 öncesinde bitenlerde bilinmez, 0'dır. */
     val doneAt: Long = 0,
+    /** Zincir notun adımları; boşsa tek iştir. [text] o zaman da yazılan cümledir. */
+    val steps: List<Step> = emptyList(),
+    /** Sıradaki adım; öncekiler bitmiştir. */
+    val step: Int = 0,
+    /** Sıradaki adımın süresinin sayıldığı an. */
+    val from: Long = 0,
+    /** Sıradaki adımın alarmı çaldı, adım hâlâ bitmedi. */
+    val rung: Boolean = false,
 ) {
     /** Arşivde hangi günün altında duracağı. */
     val archivedAt get() = if (doneAt > 0) doneAt else createdAt

@@ -1,0 +1,115 @@
+package com.yuererg.cabuknot.core
+
+/**
+ * Zincir notun kuralları: "çamaşırı at, 1 saat sonra as, 2 saat sonra topla".
+ *
+ * Süreler cümle yazıldığı an işlemeye başlar, "Bitti" denince o andan yeniden sayılır. Hiç basılmasa da her adımın
+ * saati bir öncekinin üstüne eklenir; unutulan bir dokunuş alarm kaçırtmaz.
+ */
+object Chain {
+    /** Sıradaki adımdan başlayarak her adımın çalacağı an; biten, çalmış ve saatsiz adımlarda 0. */
+    fun times(note: Note): List<Long> {
+        var t = note.from
+        return note.steps.mapIndexed { k, step ->
+            if (k < note.step || k == note.step && note.rung) return@mapIndexed 0L
+            if (step.at > 0) t = maxOf(step.at, t) else t += step.wait * 60_000
+            if (step.at > 0 || step.wait > 0) t else 0L
+        }
+    }
+
+    /** Kurulu ya da çalan alarmın adımı. */
+    fun due(note: Note): Int = times(note).indexOf(note.alarmAt).takeIf { it >= 0 && note.alarmAt > 0 } ?: note.step.coerceAtMost(note.steps.lastIndex)
+
+    /** Sıradaki alarmı kurar. Saati geçmiş adım çalmaz, yapılacak iş olarak durur. */
+    private fun armed(note: Note, now: Long, over: AlarmState): Note {
+        val next = times(note).firstOrNull { it > now }
+        return when {
+            next != null -> note.copy(kind = Kind.ALARM, alarmAt = next, alarm = AlarmState.WAITING, snoozedTo = 0)
+            over == AlarmState.NONE -> note.copy(alarmAt = 0, alarm = AlarmState.NONE, snoozedTo = 0)
+            else -> note.copy(alarm = over, snoozedTo = 0)
+        }
+    }
+
+    fun split(note: Note, steps: List<Step>, now: Long): Note =
+        armed(note.copy(kind = Kind.TODO, repeat = null, steps = steps, step = 0, from = now, rung = false), now, AlarmState.NONE)
+
+    /** Bölmekten vazgeçildi: cümle tek not olur, kurulu alarmı durur. */
+    fun joined(note: Note): Note {
+        val single = note.copy(steps = emptyList(), step = 0, from = 0, rung = false)
+        return if (note.waiting) single else single.copy(kind = Kind.TODO, alarmAt = 0, alarm = AlarmState.NONE, snoozedTo = 0, silent = false)
+    }
+
+    /** Listedeki yuvarlak: yalnızca sıradaki adım biter, sonrakinin süresi şimdi başlar. */
+    fun advanced(note: Note, now: Long, from: Int = note.step): Note {
+        val next = from + 1
+        return if (next >= note.steps.size) note.copy(step = note.steps.size, done = true, doneAt = now, alarm = if (note.waiting) AlarmState.NONE else note.alarm, snoozedTo = 0)
+        else armed(note.copy(step = next, from = now, rung = false), now, AlarmState.NONE)
+    }
+
+    /** Alarm susturuldu ama "Bitti" denmedi: adım sırada kalır, sonrakilerin alarmı yine kurulur. */
+    fun stopped(note: Note, now: Long, over: AlarmState = AlarmState.RANG): Note =
+        armed(note.copy(step = due(note), from = now, rung = true), now, over)
+
+    /** Alarm ekranında "Bitti": çalan adım ve öncekiler tamamdır. */
+    fun finished(note: Note, now: Long): Note = advanced(note, now, due(note)).let { if (it.done) it.copy(alarm = AlarmState.RANG) else it }
+
+    /** Çalan adımdan önceki iş henüz bitti diye işaretlenmemiş ve süre ona bağlı. */
+    fun late(note: Note): Boolean = note.steps.isNotEmpty() && due(note).let { it > note.step && note.steps[it].wait > 0 }
+
+    /** "Şimdi bitirdim": çalan adımın süresi baştan başlar. */
+    fun restarted(note: Note, now: Long): Note = armed(note.copy(step = due(note), from = now, rung = false), now, AlarmState.NONE)
+
+    /** Arşivden geri gelen zincir kaldığı adımdan sürer; bütün adımları bittiyse sonuncusu açılır. */
+    fun reopened(note: Note, now: Long): Note {
+        val all = note.step >= note.steps.size
+        val open = note.copy(done = false, doneAt = 0, step = if (all) note.steps.lastIndex else note.step, rung = all || note.rung)
+        return armed(open, now, if (note.alarmAt > 0) AlarmState.RANG else AlarmState.NONE)
+    }
+
+    // ---------------- Notun sekmesindeki değişiklikler ----------------
+
+    fun changed(note: Note, k: Int, step: Step, now: Long): Note {
+        val steps = note.steps.toMutableList().also { it[k] = step }
+        val timed = note.steps[k].run { wait != step.wait || at != step.at }
+        val new = note.copy(steps = steps, text = if (note.steps[k].text == step.text) note.text else written(steps), rung = note.rung && !(timed && k == note.step))
+        return if (timed) armed(new, now, AlarmState.NONE) else new
+    }
+
+    /** Tek adım kalınca not sıradan bir nota döner. */
+    fun without(note: Note, k: Int, now: Long): Note {
+        val steps = note.steps.filterIndexed { i, _ -> i != k }
+        if (steps.isEmpty()) return note
+        val left = armed(
+            note.copy(steps = steps, text = written(steps), step = (if (k < note.step) note.step - 1 else note.step).coerceAtMost(steps.lastIndex), rung = note.rung && k != note.step),
+            now, AlarmState.NONE,
+        )
+        return if (steps.size > 1) left else joined(left)
+    }
+
+    fun with(note: Note, step: Step, now: Long): Note {
+        val steps = note.steps + step
+        return armed(note.copy(steps = steps, text = written(steps)), now, if (note.alarmAt > 0 && !note.waiting) note.alarm else AlarmState.NONE)
+    }
+
+    private fun written(steps: List<Step>) = steps.joinToString(", ") { it.text }
+
+    // ---------------- Yazılar ----------------
+
+    /** "as" tek başına anlaşılmaz: "Çamaşırı at › as". */
+    fun title(note: Note, k: Int = note.step.coerceAtMost(note.steps.lastIndex)): String {
+        if (note.steps.isEmpty()) return note.text
+        val text = note.steps[k].text
+        return if (k > 0 && text.trim().none { it == ' ' }) "${note.steps[k - 1].text.capitalizeTr()} › $text" else text.capitalizeTr()
+    }
+
+    fun span(minutes: Long): String {
+        val parts = listOf(minutes / 1440 to "gün", minutes % 1440 / 60 to "saat", minutes % 60 to "dk")
+        return parts.filter { it.first > 0 }.joinToString(" ") { "${it.first} ${it.second}" }
+    }
+
+    /** "1 saat sonra", "yarın 09:00", süresi yoksa boş */
+    fun waitText(step: Step): String = if (step.at > 0) formatWhen(step.at) else if (step.wait > 0) "${span(step.wait)} sonra" else ""
+}
+
+/** Bildirimde, widget'ta ve üstteki sıradaki alarmda görünen ad: zincirde çalacak adım. */
+val Note.title: String get() = if (steps.isEmpty()) text else Chain.title(this, if (waiting) Chain.due(this) else step.coerceAtMost(steps.lastIndex))

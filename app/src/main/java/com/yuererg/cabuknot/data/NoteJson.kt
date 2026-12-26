@@ -8,6 +8,7 @@ import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Repeat
 import com.yuererg.cabuknot.core.SkyTime
+import com.yuererg.cabuknot.core.Step
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -19,6 +20,10 @@ object NoteJson {
             JSONObject().put("id", n.id).put("tur", n.kind.name).put("metin", n.text).put("kayit", n.createdAt)
                 .put("alarm", n.alarmAt).put("ertelenen", n.snoozedTo).put("durum", n.alarm.name).put("bitti", n.done).put("bitis", n.doneAt).put("sessiz", n.silent)
                 .apply {
+                    if (n.steps.isNotEmpty()) {
+                        put("adimlar", JSONArray().apply { n.steps.forEach { put(JSONObject().put("metin", it.text).put("bekle", it.wait).put("saat", it.at)) } })
+                        put("adim", n.step).put("adimBas", n.from).put("adimCaldi", n.rung)
+                    }
                     n.repeat?.let {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
                             .put("tekrarYilGunu", it.yearDay).put("tekrarSonGun", it.until)
@@ -76,7 +81,7 @@ object NoteJson {
                     alarm = AlarmState.valueOf(o.optString("durum", AlarmState.NONE.name)),
                     done = o.optBoolean("bitti"),
                     repeat = readRepeat(o), silent = o.optBoolean("sessiz"), doneAt = o.optLong("bitis"),
-                )
+                ).let { readSteps(it, o) }
                 notes[note.id] = note
             } catch (_: JSONException) {
                 broken++
@@ -85,6 +90,17 @@ object NoteJson {
             }
         }
         return Result(notes.values.toList(), broken, readQuiet(whole.optJSONObject("gece")), readDay(whole.optJSONObject("gunum")))
+    }
+
+    /** 1.8 öncesinin kayıtlarında yoktur. Bozuk zincir tek nota döner, not kaybolmaz. */
+    private fun readSteps(note: Note, o: JSONObject): Note {
+        val list = o.optJSONArray("adimlar") ?: return note
+        val steps = (0 until list.length()).mapNotNull { i ->
+            val s = list.optJSONObject(i) ?: return@mapNotNull null
+            s.optString("metin").takeIf { it.isNotBlank() }?.let { Step(it, s.optLong("bekle").coerceAtLeast(0), s.optLong("saat").coerceAtLeast(0)) }
+        }
+        if (steps.size < 2 || steps.size != list.length() || note.repeat != null) return note
+        return note.copy(steps = steps, step = o.optInt("adim").coerceIn(0, steps.size), from = o.optLong("adimBas"), rung = o.optBoolean("adimCaldi"))
     }
 
     /** 1.4 öncesinin kayıtlarında yoktur. */

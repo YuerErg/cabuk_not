@@ -27,6 +27,8 @@ data class Entry(
     val wantsAlarm: Boolean = false,
     /** Zincirin adımları; boşsa tek iştir. [alarmAt] ilk çalacak adımındır. */
     val steps: List<Step> = emptyList(),
+    /** Uzun notun içinde geçen ilk saat; alarm kendiliğinden kurulmaz, önerilir. */
+    val later: Long = 0,
 )
 
 /**
@@ -56,7 +58,7 @@ fun fold(s: String): String = buildString(s.length) {
  * Kalıplar [fold] ile sadeleştirilmiş metinde aranır. `\b` ve `\w` bilerek kullanılmaz: Türkçe harflerde
  * bilgisayardaki Java ile Android farklı davranır, testler telefondaki sonucu göstermezdi.
  */
-class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
+class EntryParser(private val zone: ZoneId = ZoneId.systemDefault(), /** Kapalıysa cümle adımlara bölünmez. */ private val chains: Boolean = true) {
 
     /** Cümlenin tek sonucu; birden çok saat varsa ilk çalacak olan. */
     fun parse(raw: String, nowMs: Long = System.currentTimeMillis()): Entry = parseAll(raw, nowMs).first()
@@ -64,12 +66,35 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     /** "her gün 9.00 ve 21.00 ilaç" iki ayrı alarmdır; çoğu cümleden tek sonuç çıkar. */
     fun parseAll(raw: String, nowMs: Long = System.currentTimeMillis()): List<Entry> {
         val whole = Normalizer.normalize(raw, Normalizer.Form.NFC)
+        if (long(whole)) return listOf(page(whole.trim(), nowMs))
         val edge = Talk.edge(whole)
         // Anlam çekirdekten okunur; alarm kurulmayan not ise yazıldığı gibi, satırlarıyla kalır.
         return read(edge.core, nowMs).map { if (it.kind == Kind.ALARM) it.copy(text = OLSUN_END.replace(it.text, "").ifBlank { it.text }) else it }.map { e ->
-            if (e.kind != Kind.ALARM && e.text == edge.core) e.copy(text = whole.trim())
+            if (e.steps.isNotEmpty() || e.kind != Kind.ALARM && e.text == edge.core) e.copy(text = whole.trim())
             else if (edge.tail.isEmpty()) e else e.copy(text = e.text + edge.tail)
         }
+    }
+
+    /** Not cümle değil sayfa mı: üç ve daha çok satır ya da uzun bir yazı. */
+    private fun long(text: String): Boolean {
+        val lines = text.lines().count { it.isNotBlank() }
+        return lines >= 3 || lines == 2 && text.length > 140 || text.length > 300
+    }
+
+    /** Uzun not yazıldığı gibi kalır; saat arayan kurallar satırları birleştirip tarihi silmesin. */
+    private fun page(text: String, nowMs: Long): Entry {
+        val parts = text.split(LINE_OR_SENTENCE).filter { it.isNotBlank() }
+        val idea = fold(text).let { IDEA.containsMatchIn(it) } || parseAll(parts.first(), nowMs, nested = false).first().kind == Kind.IDEA
+        val later = parts.take(60).firstNotNullOfOrNull { p -> if (p.length > 300) null else read(p, nowMs).first().takeIf { it.kind == Kind.ALARM && it.repeat == null && it.steps.isEmpty() }?.alarmAt }
+        return Entry(if (idea) Kind.IDEA else Kind.TODO, text, later = if (idea) 0 else later ?: 0)
+    }
+
+    /** Bölünebilecek ama emin olunmayan cümlenin adımları: "perdeleri yıkayıp as". Öneri yoksa null. */
+    fun offer(raw: String, nowMs: Long = System.currentTimeMillis()): List<Step>? {
+        val whole = Normalizer.normalize(raw, Normalizer.Form.NFC)
+        val f = fold(whole)
+        if (long(whole) || IDEA.containsMatchIn(f) || NOTE.containsMatchIn(f)) return null
+        return chain(Talk.edge(whole).core, nowMs)?.takeIf { !it.sure }?.steps
     }
 
     private fun read(text: String, nowMs: Long): List<Entry> {
@@ -162,6 +187,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     }
 
     private fun chained(text: String, nowMs: Long): Entry? {
+        if (!chains) return null
         val steps = chain(text, nowMs)?.takeIf { it.sure }?.steps ?: return null
         // "çay soğuyunca renk değiştiren kaşık": fikir
         if (parseAll(text, nowMs, nested = false).first().kind == Kind.IDEA) return null
@@ -1009,6 +1035,7 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     companion object {
         private val NARRATED = Regex("[iu]yor(?:lar)?$")
         private val OTHER_DAY = Regex("(?<![a-z0-9])(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar(?!\\s+kurul)|yarin|bugun|kadar)(?![a-z])")
+        private val LINE_OR_SENTENCE = Regex("\\n|(?<=[a-zçğıöşü0-9][.!?])\\s+(?=[^0-9])")
         private val RHYTHM = Regex("(?<![a-z0-9])(?:her\\s?gun\\s+hafta\\s?ici|(?:her\\s+)?hafta\\s?ici(?:\\s+her\\s+gun)?|hafta\\s?sonlari|her\\s?(?:gun|sabah|aksam)|her\\s+(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)|(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)(?:l[ae]r[iu]|\\s+(?:gunleri|sabahlari|aksamlari)))(?![a-z0-9])")
         private val REMIND_END = Regex("\\s+hat[ıi]rlat\\s*$", RegexOption.IGNORE_CASE)
         private val START_DAY = Regex("(\\d{2})\\.(\\d{2})\\.(\\d{4})${Rewriter.START}\\s*")

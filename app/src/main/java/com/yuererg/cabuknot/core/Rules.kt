@@ -32,12 +32,12 @@ object Rules {
         notes.filter { it.waiting && it.id !in ringing }.minByOrNull { it.dueAt }
 
     /** Alarm susturuldu; not açık kalır. Tekrarlıysa sıradaki güne kurulur. */
-    fun stopped(note: Note, now: Long) = again(note, now) ?: ended(note).copy(alarm = AlarmState.RANG, snoozedTo = 0)
+    fun stopped(note: Note, now: Long) = if (note.steps.isNotEmpty()) Chain.stopped(note, now) else again(note, now) ?: ended(note).copy(alarm = AlarmState.RANG, snoozedTo = 0)
 
     /** Alarm ekranında "Bitti". Tekrarlı notta yalnızca bu seferi biter. */
-    fun finished(note: Note, now: Long) = again(note, now) ?: stopped(note, now).copy(done = true, doneAt = now)
+    fun finished(note: Note, now: Long) = if (note.steps.isNotEmpty()) Chain.finished(note, now) else again(note, now) ?: stopped(note, now).copy(done = true, doneAt = now)
 
-    fun missed(note: Note, now: Long) = again(note, now) ?: ended(note).copy(alarm = AlarmState.MISSED, snoozedTo = 0)
+    fun missed(note: Note, now: Long) = if (note.steps.isNotEmpty()) Chain.stopped(note, now, AlarmState.MISSED) else again(note, now) ?: ended(note).copy(alarm = AlarmState.MISSED, snoozedTo = 0)
 
     private fun again(note: Note, now: Long): Note? = note.repeat?.nextOrEnd(note.alarmAt, now)?.let {
         note.copy(alarmAt = it, alarm = AlarmState.WAITING, snoozedTo = 0)
@@ -68,12 +68,14 @@ object Rules {
     /** İşaretlenen notun alarmı (ertelenmişse o da) iptal olur; geri açılınca saati geçmediyse yeniden kurulur. */
     fun toggled(note: Note, now: Long): Note = when {
         !note.done -> note.copy(done = true, doneAt = now, alarm = if (note.waiting) AlarmState.NONE else note.alarm, snoozedTo = 0)
+        note.steps.isNotEmpty() -> Chain.reopened(note, now)
         note.repeat != null -> stopped(note, now).copy(done = false, doneAt = 0)
         note.kind == Kind.ALARM && note.alarmAt > now -> note.copy(done = false, doneAt = 0, alarm = AlarmState.WAITING)
         else -> note.copy(done = false, doneAt = 0)
     }
 
     fun edited(note: Note, text: String, alarmAt: Long, repeat: Repeat?, now: Long): Note {
+        if (note.steps.isNotEmpty()) return note // zincir kendi adımlarından değişir
         val changed = note.copy(text = text)
         return when {
             note.kind == Kind.IDEA -> changed
@@ -122,7 +124,7 @@ object Rules {
     /** Fikir ile yapılacak arasında taşıma. Fikrin alarmı olmaz. */
     fun moved(note: Note): Note =
         if (note.kind == Kind.IDEA) note.copy(kind = Kind.TODO)
-        else note.copy(kind = Kind.IDEA, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false, doneAt = 0, silent = false)
+        else note.copy(kind = Kind.IDEA, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false, doneAt = 0, silent = false, steps = emptyList(), step = 0, from = 0, rung = false)
 
     /** "Geri al": eski haline dönen notun saati bu arada geçtiyse alarm yeniden çalmaz. */
     fun restored(old: Note, now: Long): Note = if (old.waiting && old.dueAt <= now) stopped(old, now) else old
