@@ -22,6 +22,7 @@ object Chain {
 
     /** Sıradaki alarmı kurar. Saati geçmiş adım çalmaz, yapılacak iş olarak durur. */
     private fun armed(note: Note, now: Long, over: AlarmState): Note {
+        if (note.done) return note.copy(alarm = if (note.waiting) AlarmState.NONE else note.alarm, snoozedTo = 0) // arşivdeki zincir çalmaz
         val next = times(note).firstOrNull { it > now }
         return when {
             next != null -> note.copy(kind = Kind.ALARM, alarmAt = next, alarm = AlarmState.WAITING, snoozedTo = 0)
@@ -51,7 +52,22 @@ object Chain {
         armed(note.copy(step = due(note), from = now, rung = true), now, over)
 
     /** Alarm ekranında "Bitti": çalan adım ve öncekiler tamamdır. */
-    fun finished(note: Note, now: Long): Note = advanced(note, now, due(note)).let { if (it.done) it.copy(alarm = AlarmState.RANG) else it }
+    fun finished(note: Note, now: Long): Note = advanced(note, now, if (rings(note, now)) due(note) else note.step).let { if (it.done) it.copy(alarm = AlarmState.RANG) else it }
+
+    /** Alarm şu an çalıyor mu? Bildirimle hatırlatılan adımda sonrakinin alarmı çoktan kurulmuştur. */
+    private fun rings(note: Note, now: Long) = note.waiting && note.dueAt <= now
+
+    /** Ertelenen adımın saati kayar, sonrakiler onu izler. */
+    fun snoozed(note: Note, until: Long, now: Long): Note {
+        if (rings(note, now) || !note.rung) return note.copy(alarm = AlarmState.WAITING, snoozedTo = until)
+        val step = note.steps[note.step]
+        val moved = if (step.wait > 0) note.copy(from = until - step.wait * 60_000)
+        else note.copy(steps = note.steps.mapIndexed { i, s -> if (i == note.step) s.copy(at = until) else s })
+        return armed(moved.copy(rung = false), now, AlarmState.NONE)
+    }
+
+    /** Yanlışlıkla bitirilen adıma dönüş. */
+    fun back(note: Note, k: Int, now: Long): Note = armed(note.copy(step = k, from = now, rung = false, done = false, doneAt = 0), now, AlarmState.NONE)
 
     /** Çalan adımdan önceki iş henüz bitti diye işaretlenmemiş ve süre ona bağlı. */
     fun late(note: Note): Boolean = note.steps.isNotEmpty() && due(note).let { it > note.step && note.steps[it].wait > 0 }
@@ -105,6 +121,19 @@ object Chain {
     fun span(minutes: Long): String {
         val parts = listOf(minutes / 1440 to "gün", minutes % 1440 / 60 to "saat", minutes % 60 to "dk")
         return parts.filter { it.first > 0 }.joinToString(" ") { "${it.first} ${it.second}" }
+    }
+
+    /** Şu an yapılacak adım biterse sıradaki ve onun saati: "topla 17:12". Son adımda null. */
+    fun after(note: Note, now: Long): String? {
+        val next = note.steps.getOrNull(due(note) + 1) ?: return null
+        val at = advanced(note, now, due(note)).let { if (it.waiting && due(it) == it.step) it.alarmAt else 0L }
+        return if (at > 0) "${next.text} ${formatClock(at)}" else next.text
+    }
+
+    /** Alarm ekranında ve bildirimde: "Sıradaki: topla, 2 saat sonra" */
+    fun following(note: Note): String {
+        val next = note.steps.getOrNull(due(note) + 1) ?: return "Son adım"
+        return "Sıradaki: ${next.text}" + waitText(next).let { if (it.isEmpty()) "" else ", $it" }
     }
 
     /** "1 saat sonra", "yarın 09:00", süresi yoksa boş */

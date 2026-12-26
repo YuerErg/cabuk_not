@@ -112,7 +112,7 @@ class SetupActivity : Activity() {
         val texts = skin.column(skin.label(15, 600, value = name))
         if (detail != null) texts.addView(skin.label(12, 500, skin.muted, detail))
         addView(texts, skin.size(0, WRAP, 1f, right = 12))
-        addView(skin.label(15, 700, skin.primary, value), skin.size(WRAP, WRAP))
+        addView(skin.label(15, 700, skin.link, value), skin.size(WRAP, WRAP))
         contentDescription = listOfNotNull(name, value, detail).joinToString(", ")
         setOnClickListener { onClick() }
     }
@@ -261,8 +261,8 @@ class SetupActivity : Activity() {
         return skin.row().apply {
             background = skin.ripple(skin.box(skin.card, 16))
             setPadding(skin.dp(16), skin.dp(14), skin.dp(16), skin.dp(14))
-            val mark = skin.icon(if (done) R.drawable.ic_done else R.drawable.ic_warning, if (done) skin.onPrimary else skin.amber)
-            if (done) mark.background = skin.circle(skin.primary)
+            val mark = skin.icon(if (done) R.drawable.ic_done else R.drawable.ic_warning, if (done) skin.onAccent else skin.amber)
+            if (done) mark.background = skin.circle(skin.accent)
             addView(mark, skin.size(26, 26, right = 14))
             addView(
                 skin.column(skin.label(16, 700, value = p.title), skin.label(13, 500, skin.muted, p.reason)),

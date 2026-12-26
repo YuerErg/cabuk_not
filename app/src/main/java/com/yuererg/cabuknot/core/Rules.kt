@@ -48,6 +48,7 @@ object Rules {
 
     /** Uzun erteleme tekrarlı alarmın sıradaki gününü atlatmaz. */
     fun snoozed(note: Note, until: Long, now: Long): Note {
+        if (note.steps.isNotEmpty()) return Chain.snoozed(note, until, now)
         val next = note.repeat?.nextOrEnd(note.alarmAt, now) ?: Long.MAX_VALUE
         return if (next <= until) stopped(note, now) else note.copy(alarm = AlarmState.WAITING, snoozedTo = until)
     }

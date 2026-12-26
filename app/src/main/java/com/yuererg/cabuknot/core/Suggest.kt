@@ -1,11 +1,13 @@
 package com.yuererg.cabuknot.core
 
 /** Emin olunmayan yerde kutunun altında çıkan tek dokunuşluk öneri. Dokunulmazsa hiçbir şey değişmez. */
-enum class Suggestion { SILENT, IDEA, TODO }
+enum class Suggestion { SILENT, IDEA, TODO, /** Uzun nottaki saate alarm. */ ALARM, /** Emin olunmayan zincir. */ SPLIT }
 
 object Suggest {
     /** @return Bu cümle için gösterilecek öneri; çoğu cümlede yoktur, çünkü yersiz öneri bıktırır. */
     fun of(text: String, entry: Entry): Suggestion? {
+        if (entry.later > 0) return Suggestion.ALARM
+        if (entry.steps.isNotEmpty()) return null
         val f = fold(text.trim())
         return when (entry.kind) {
             Kind.ALARM -> Suggestion.SILENT.takeIf { !entry.silent && !entry.wantsAlarm && entry.repeat?.until.let { it == null || it == 0L } && light(f, entry) }

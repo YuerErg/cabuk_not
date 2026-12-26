@@ -65,5 +65,5 @@
         android:contentDescription="Not ekle"
         android:padding="12dp"
         android:src="@drawable/ic_add"
-        android:tint="@color/on_brand" />
+        android:tint="@color/on_action" />
 </LinearLayout>

@@ -19,6 +19,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Log
 import com.yuererg.cabuknot.R
+import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.data.NoteStore
@@ -60,6 +61,7 @@ class AlarmService : Service() {
         when (intent?.action) {
             ACTION_STOP -> finish { Rules.stopped(it, now) }
             ACTION_DONE -> finish { Rules.finished(it, now) }
+            ACTION_RESTART -> finish { if (it.steps.isEmpty()) it else Chain.restarted(it, now) }
             ACTION_SNOOZE -> {
                 val until = maxOf(intent.getLongExtra(EXTRA_UNTIL, 0), now + Rules.SNOOZE_MS)
                 finish { Rules.snoozed(it, until, now) }
@@ -192,6 +194,9 @@ class AlarmService : Service() {
         const val ACTION_RING = "com.yuererg.cabuknot.BASLAT"
         const val ACTION_STOP = "com.yuererg.cabuknot.DURDUR"
         const val ACTION_DONE = "com.yuererg.cabuknot.BITTI"
+
+        /** Zincirde "Şimdi attım": önceki iş yeni bitti, çalan adımın süresi baştan başlar. */
+        const val ACTION_RESTART = "com.yuererg.cabuknot.BASTAN"
 
         /** Ertelenen an; verilmezse 5 dakika sonrası. */
         const val EXTRA_UNTIL = "ne_zaman"

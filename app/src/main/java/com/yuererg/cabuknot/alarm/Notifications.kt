@@ -14,9 +14,11 @@ import android.provider.Settings
 import com.yuererg.cabuknot.AlarmActivity
 import com.yuererg.cabuknot.MainActivity
 import com.yuererg.cabuknot.R
+import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.formatWhen
+import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
 
 object Notifications {
@@ -69,8 +71,8 @@ object Notifications {
         val open = PendingIntent.getActivity(
             context, 3, Intent(context, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), Alarms.FLAGS,
         )
-        val title = if (notes.size > 1) "${notes.size} hatırlatma" else notes.firstOrNull()?.text ?: "Alarm"
-        val body = if (notes.size > 1) notes.joinToString("\n") { it.text } else "Alarm çalıyor"
+        val title = if (notes.size > 1) "${notes.size} hatırlatma" else notes.firstOrNull()?.title ?: "Alarm"
+        val body = if (notes.size > 1) notes.joinToString("\n") { it.title } else notes.firstOrNull()?.takeIf { it.steps.isNotEmpty() }?.let(Chain::following) ?: "Alarm çalıyor"
         return Notification.Builder(context, ALARM)
             .setSmallIcon(R.drawable.ic_alarm)
             .setColor(context.getColor(R.color.brand))
@@ -104,8 +106,8 @@ object Notifications {
             .setSmallIcon(R.drawable.ic_alarm)
             .setColor(context.getColor(R.color.brand))
             .setContentTitle("Alarm")
-            .setContentText(notes.joinToString(", ") { it.text })
-            .setStyle(Notification.BigTextStyle().bigText(notes.joinToString("\n") { it.text }))
+            .setContentText(notes.joinToString(", ") { it.title })
+            .setStyle(Notification.BigTextStyle().bigText(notes.joinToString("\n") { it.title }))
             .setCategory(Notification.CATEGORY_ALARM)
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
@@ -124,9 +126,9 @@ object Notifications {
             Notification.Builder(context, REMIND)
                 .setSmallIcon(R.drawable.ic_alarm)
                 .setColor(context.getColor(R.color.brand))
-                .setContentTitle(note.text)
+                .setContentTitle(note.title)
                 .setContentText(formatWhen(note.dueAt).capitalizeTr())
-                .setStyle(Notification.BigTextStyle().bigText(note.text))
+                .setStyle(Notification.BigTextStyle().bigText(if (note.steps.isEmpty()) note.text else Chain.following(note)))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(openApp(context))
@@ -163,7 +165,7 @@ object Notifications {
             Notification.Builder(context, MISSED)
                 .setSmallIcon(R.drawable.ic_alarm)
                 .setColor(context.getColor(R.color.brand))
-                .setContentTitle("Kaçırılan alarm: ${note.text}")
+                .setContentTitle("Kaçırılan alarm: ${note.title}")
                 .setContentText(formatWhen(note.dueAt))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(openApp(context))

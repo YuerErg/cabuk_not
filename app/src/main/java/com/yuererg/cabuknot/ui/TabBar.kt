@@ -71,7 +71,7 @@ class TabBar(context: Context, private val skin: Skin, onPick: (Tab) -> Unit) : 
             part.icon.imageTintList = ColorStateList.valueOf(
                 when {
                     !on -> skin.muted
-                    part.tab == Tab.ALARM -> skin.primary
+                    part.tab == Tab.ALARM -> skin.link
                     part.tab == Tab.IDEA -> skin.amber
                     else -> skin.text
                 }

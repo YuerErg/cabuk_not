@@ -9,6 +9,7 @@ import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
+import com.yuererg.cabuknot.core.Say
 import com.yuererg.cabuknot.core.Step
 import com.yuererg.cabuknot.core.Talk
 import com.yuererg.cabuknot.data.NoteJson
@@ -129,12 +130,32 @@ class ChainsTest {
         assertEquals(AlarmState.MISSED, Rules.missed(m, m.alarmAt + 20 * min).alarm)
     }
 
+    /** Yalnızca bildirimde sonraki adımın alarmı, düğmeye basılmadan önce kurulmuştur. */
+    @Test fun `bildirimdeki dugmeler hatirlatilan adima uyar`() {
+        val at = now + 60 * min
+        val told = Rules.stopped(laundry().copy(silent = true), at)
+        val done = Rules.finished(told, at + 5 * min)
+        assertEquals(2, done.step)
+        assertEquals(at + 125 * min, done.alarmAt)
+        val later = Rules.snoozed(told, at + 30 * min, at)
+        assertEquals(1, later.step)
+        assertEquals(at + 30 * min, later.dueAt)
+        assertEquals(at + 150 * min, Rules.stopped(later, later.dueAt).alarmAt)
+        assertEquals(0, Chain.back(done, 0, at).step)
+    }
+
+    @Test fun `kisa turkce sozler`() {
+        assertEquals(listOf("attım", "yıkadım", "koydum", "pişirdim", "ettim", "açtım", null), listOf("çamaşırı at", "yıka", "fırına koy", "pişir", "servis et", "kapağı aç", "fırın").map(Say::did))
+        assertEquals(listOf("16:12'de", "17:40'ta", "16:00'da", "20:00'de", "09:05'te", "00:00'da"), listOf("16:12", "17:40", "16:00", "20:00", "09:05", "00:00").map(Say::at))
+    }
+
     @Test fun `butun zincir birden biter ve geri gelir`() {
         val n = Chain.advanced(laundry(), now)
         val done = Rules.toggled(n, now + min)
         assertTrue(done.done && !done.waiting)
         assertEquals(n.alarmAt, Rules.toggled(done, now + 2 * min).alarmAt)
         assertEquals(n, Rules.restored(n, now + min))
+        assertEquals(false, Chain.changed(done, 2, Step("topla", 30), now).waiting)
     }
 
     @Test fun `belli saatli adim gectiyse calmaz`() {

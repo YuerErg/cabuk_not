@@ -23,29 +23,36 @@ import android.widget.TextView
 const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
-/** Renkler, yazı tipi ve ortak görünüm parçaları. Renkler Video Küçültücü ile aynıdır. */
+/** Renkler, yazı tipi ve ortak görünüm parçaları. Üç ana renk: kırık gri, koyu arduvaz, adaçayı. */
 class Skin(private val context: Context) {
     private val dark =
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     private fun pick(light: Long, night: Long) = (if (dark) night else light).toInt()
 
-    val background = pick(0xFFF3F6F2, 0xFF0E1310)
-    val card = pick(0xFFFFFFFF, 0xFF181F1B)
-    val raised = pick(0xFFE6ECE6, 0xFF252E28)
-    val text = pick(0xFF141B17, 0xFFE6ECE7)
-    val muted = pick(0xFF56625B, 0xFF9DAAA2)
-    val outline = pick(0xFFB9C5BC, 0xFF4A564F)
-    val primary = pick(0xFF0B6E47, 0xFF5CD69B)
-    val onPrimary = pick(0xFFFFFFFF, 0xFF00301C)
-    val primaryContainer = pick(0xFFCBEBD9, 0xFF14432E)
-    val onPrimaryContainer = pick(0xFF05311F, 0xFFC6F3DA)
+    val background = pick(0xFFF4F6F4, 0xFF161E22)
+    val card = pick(0xFFFFFFFF, 0xFF1F2A2F)
+    val raised = pick(0xFFE3E9E5, 0xFF2F3E46)
+    val text = pick(0xFF2F3E46, 0xFFF4F6F4)
+    val muted = pick(0xFF5A6A72, 0xFFA3B1B6)
+    val outline = pick(0xFFB4C0BB, 0xFF4E626B)
+    /** Ana düğmelerin dolgusu. */
+    val primary = pick(0xFF2F3E46, 0xFF6B9080)
+    val onPrimary = pick(0xFFF4F6F4, 0xFF0F1719)
+    /** Doluluk ve işaret: biten adım, açık anahtar, onay dairesi. Yazıda kullanılmaz, [link] daha okunaklıdır. */
+    val accent = pick(0xFF6B9080, 0xFF6B9080)
+    val onAccent = pick(0xFFFFFFFF, 0xFF0F1719)
+    /** Yeşil yazı ve simge. */
+    val link = pick(0xFF46695A, 0xFF9CC2B1)
+    val primaryContainer = pick(0xFFD3E2DA, 0xFF35524A)
+    val onPrimaryContainer = pick(0xFF2F3E46, 0xFFD3E7DD)
     val amber = pick(0xFF8A5A00, 0xFFF0B94A)
-    val amberContainer = pick(0xFFF8E8C6, 0xFF41321A)
-    val error = pick(0xFFB3261E, 0xFFFFB4AB)
+    val amberContainer = pick(0xFFF4E8CC, 0xFF43361D)
+    val onAmber = pick(0xFF5A4210, 0xFFF6DDA8)
+    val error = pick(0xFFA63A30, 0xFFFFB4AB)
     val onError = pick(0xFFFFFFFF, 0xFF5A0E09)
     /** Sekme çubuğunda seçili parça. */
-    val picked = pick(0xFFFFFFFF, 0xFF3D4A42)
+    val picked = pick(0xFFFFFFFF, 0xFF4A5E67)
 
     fun dp(v: Number): Int = Math.round(v.toFloat() * context.resources.displayMetrics.density)
 
@@ -91,7 +98,7 @@ class Skin(private val context: Context) {
     }
 
     /** Yalnızca yazıdan oluşan düğme. */
-    fun textButton(value: String, ink: Int = primary, onClick: () -> Unit): TextView = label(14, 700, ink, value).apply {
+    fun textButton(value: String, ink: Int = link, onClick: () -> Unit): TextView = label(14, 700, ink, value).apply {
         gravity = Gravity.CENTER
         minHeight = dp(48)
         setPadding(dp(12), 0, dp(12), 0)
@@ -131,8 +138,8 @@ class Skin(private val context: Context) {
     /** Başlık, açıklama ve anahtar; satırın her yerine dokunulabilir. */
     fun switchRow(title: String, detail: TextView, onChange: (Boolean) -> Unit): Pair<LinearLayout, Switch> {
         val toggle = Switch(context).apply {
-            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(primary, outline))
-            trackTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(primary, muted))
+            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, outline))
+            trackTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, muted))
             contentDescription = title
             // Yalnızca kullanıcının dokunuşu bildirilir; koddan değiştirmek bildirmez.
             setOnClickListener { onChange(isChecked) }

@@ -26,6 +26,7 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
@@ -92,9 +93,14 @@ class NoteSheet(
     private lateinit var nightSwitch: Switch
     private lateinit var endRepeat: View
     private lateinit var moveButton: TextView
+    private lateinit var steps: StepList
+    private lateinit var stepsSilent: Switch
+    private lateinit var stepsPart: View
 
     private var before: Note? = null
     private var touched = false
+    /** Yazı kutusunda notun kendisi var; zincirde kutu gizlidir. */
+    private var filled = true
     private var dialog: Dialog? = null
     /** Tekrarsız alarm aralıklıya çevrilince ilk çalma o alarmın saati olarak kalır. */
     private var firstRing = 0L
@@ -144,6 +150,7 @@ class NoteSheet(
         // Yalnızca kapatır: değişiklikler zaten uygulandı. Notu tamamlamak listedeki yuvarlaktadır.
         val okButton = skin.button("Tamam", skin.primary, skin.onPrimary) { close() }
         moveButton = skin.textButton("") { edit { Rules.moved(it) } }
+        stepsPart = buildSteps()
 
         val body = skin.column().apply {
             setPadding(skin.dp(20), 0, skin.dp(20), skin.dp(4))
@@ -151,6 +158,7 @@ class NoteSheet(
             addView(problem, skin.size(MATCH, WRAP, top = 8))
             addView(alarmPart, skin.size(MATCH, WRAP, top = 16))
             addView(moveButton, skin.size(WRAP, 48, top = 8))
+            addView(stepsPart, skin.size(MATCH, WRAP))
         }
         scroll.addView(body)
         val buttons = skin.row().apply {
@@ -162,6 +170,23 @@ class NoteSheet(
         // Yer yetmezse yalnızca orta bölüm kayar, düğmeler hep görünür.
         panel.addView(scroll, skin.size(MATCH, 0, 1f))
         panel.addView(buttons, skin.size(MATCH, WRAP))
+    }
+
+    /** Zincir notta yazı kutusunun ve alarm bölümünün yerine adımlar durur. */
+    private fun buildSteps(): View {
+        steps = StepList(activity, skin, ::note, edit = ::edit, tell = ::tell, finished = ::close)
+        val (row, toggle) = skin.switchRow(
+            "Yalnızca bildirim", skin.label(13, 500, skin.muted, "Alarm çalmaz, her adımda bildirim gelir"),
+        ) { on -> edit { it.copy(silent = on) } }
+        stepsSilent = toggle
+        val actions = skin.row(
+            skin.textButton("Adım ekle") { steps.askNew() }.apply { setPadding(0, 0, skin.dp(20), 0) },
+            skin.textButton("Tek nota çevir") {
+                steps.flush()
+                edit(Chain::joined)
+            }.apply { setPadding(0, 0, skin.dp(12), 0) },
+        )
+        return skin.column(steps, actions, row)
     }
 
     private fun buildAlarm(): View {
@@ -251,9 +276,9 @@ class NoteSheet(
         textWaits = false
         wheelWaits = false
         firstRing = 0
-        input.setText(note.text)
-        input.setSelection(note.text.length)
+        fill(note)
         tell(null)
+        steps.reset()
         isOpen = true
         refresh()
         scroll.scrollTo(0, 0)
@@ -270,9 +295,17 @@ class NoteSheet(
         requestApplyInsets()
     }
 
+    private fun fill(note: Note) {
+        input.setText(note.text)
+        input.setSelection(note.text.length)
+        handler.removeCallbacks(saveText)
+        textWaits = false
+        filled = note.steps.isEmpty()
+    }
+
     fun close() {
         if (!isOpen) return
-        if (input.text.isBlank()) Toast.makeText(context, "Not boş olamaz, eski yazı duruyor", Toast.LENGTH_SHORT).show()
+        if (filled && input.text.isBlank()) Toast.makeText(context, "Not boş olamaz, eski yazı duruyor", Toast.LENGTH_SHORT).show()
         flush()
         hide()
         onClosed(before.takeIf { touched })
@@ -282,7 +315,9 @@ class NoteSheet(
         isOpen = false
         handler.removeCallbacksAndMessages(null)
         dialog?.dismiss()
+        steps.release()
         input.clearFocus()
+        steps.clearFocus()
         context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken, 0)
         shade.animate().alpha(0f).setDuration(160).start()
         panel.animate().translationY(panel.height.toFloat()).setDuration(160).withEndAction { if (!isOpen) show(false) }.start()
@@ -296,9 +331,11 @@ class NoteSheet(
         handler.removeCallbacks(saveEvery)
         if (textWaits) applyText()
         if (wheelWaits) applyWheels()
+        steps.flush()
     }
 
     fun release() {
+        steps.release()
         handler.removeCallbacksAndMessages(null)
         dialog?.dismiss()
     }
@@ -325,7 +362,17 @@ class NoteSheet(
     fun refresh() {
         if (!isOpen) return
         val note = note() ?: return hide()
-        alarmPart.show(note.kind != Kind.IDEA)
+        val chain = note.steps.isNotEmpty()
+        stepsPart.show(chain)
+        input.show(!chain)
+        moveButton.show(!chain)
+        alarmPart.show(!chain && note.kind != Kind.IDEA)
+        if (chain) {
+            filled = false
+            stepsSilent.isChecked = note.silent
+            return steps.show(note)
+        }
+        if (!filled) fill(note) // zincir tek nota döndü
         moveButton.text = if (note.kind == Kind.IDEA) "Yapılacaklara taşı" else "Fikirlere taşı"
         val rule = note.repeat
         val has = note.alarmAt > 0
@@ -395,6 +442,7 @@ class NoteSheet(
 
     private fun applyText() {
         textWaits = false
+        if (!filled) return
         val text = input.text.toString().trim()
         if (text.isEmpty()) tell("Not boş olamaz, eski yazı duruyor") else edit { it.copy(text = text) }
     }

@@ -1,10 +1,15 @@
 package com.yuererg.cabuknot.ui
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.os.SystemClock
+import android.text.SpannableStringBuilder
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.StrikethroughSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.yuererg.cabuknot.R
 import com.yuererg.cabuknot.core.AlarmState
+import com.yuererg.cabuknot.core.Chain
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.capitalizeTr
@@ -25,12 +31,33 @@ import com.yuererg.cabuknot.core.formatWhen
 
 class NoteAdapter(
     private val skin: Skin,
+    /** Baştaki yuvarlak: not biter, zincirde yalnızca sıradaki adım. */
+    private val onMark: (Note) -> Unit,
     private val onToggle: (Note) -> Unit,
     private val onOpen: (Note) -> Unit,
 ) : BaseAdapter() {
     /** Satırlar: not ya da Arşiv'de gün başlığı. */
     private var rows: List<Any> = emptyList()
     private var archive = false
+    /** Az önce biten adımlar; yayları dolarak çizilir. */
+    private val fills = HashMap<Long, Long>()
+
+    fun fill(id: Long) {
+        fills[id] = SystemClock.uptimeMillis()
+    }
+
+    /** Bitirilen notun dairesi dolar. Satır listeden birazdan kalkacağı için yalnızca görünümü değişir. */
+    fun fillMark(view: View, note: Note) {
+        val mark = (view.tag as? Row)?.mark ?: return
+        if (note.steps.isNotEmpty()) return mark.setImageDrawable(Ring(skin, note.steps.size, note.steps.size, SystemClock.uptimeMillis()))
+        mark.setPadding(0, 0, 0, 0)
+        mark.setImageResource(R.drawable.ic_done)
+        mark.imageTintList = ColorStateList.valueOf(skin.onAccent)
+        mark.background = skin.circle(skin.accent)
+        mark.scaleX = 0.6f
+        mark.scaleY = 0.6f
+        mark.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
+    }
 
     /** @param archive Notlar gün gün kartlara ayrılır; işaret yerine türünün simgesi ve geri getirme düğmesi durur. */
     fun show(notes: List<Note>, archive: Boolean) {
@@ -79,7 +106,9 @@ class NoteAdapter(
     private fun pastView(position: Int, note: Note, convertView: View?, parent: ViewGroup): View {
         val view = convertView ?: createPast(parent)
         val row = view.tag as Past
+        view.animate().cancel()
         view.translationX = 0f
+        view.translationY = 0f
         val first = rows.getOrNull(position - 1) !is Note
         val last = rows.getOrNull(position + 1) !is Note
         val r = skin.dp(CARD_RADIUS).toFloat()
@@ -99,9 +128,9 @@ class NoteAdapter(
             Kind.IDEA -> Triple(R.drawable.ic_idea, skin.amberContainer, skin.amber)
         }
         row.tile.setImageResource(picture)
-        row.tile.imageTintList = android.content.res.ColorStateList.valueOf(ink)
+        row.tile.imageTintList = ColorStateList.valueOf(ink)
         row.tile.background = skin.box(fill, 12)
-        row.text.text = note.text
+        row.text.text = if (note.steps.isEmpty()) note.text else stepsLine(note, whole = true)
         // Eski sürümde bitenlerin yalnızca eklendiği an bilinir.
         val what = if (note.doneAt <= 0) "Eklendi" else if (note.kind == Kind.IDEA) "Arşivlendi" else "Bitti"
         row.info.text = "$what, ${formatClock(note.archivedAt)}"
@@ -123,6 +152,28 @@ class NoteAdapter(
             addView(back, skin.size(48, 48))
             tag = Past(tile, text, info, back)
         }
+    }
+
+    /**
+     * "Çamaşırı at › as › topla": biten üstü çizili, sıradaki kalın. Uzun zincirde yalnızca bir önceki ve bir sonraki görünür.
+     * @param whole Arşivde bütün adımlar düz yazılır.
+     */
+    private fun stepsLine(note: Note, whole: Boolean): CharSequence {
+        val steps = note.steps
+        if (whole) return steps.joinToString(" › ") { it.text }.capitalizeTr()
+        val shown = if (steps.size <= 3) steps.indices else maxOf(0, note.step - 1)..minOf(steps.lastIndex, note.step + 1)
+        val line = SpannableStringBuilder()
+        for (k in shown) {
+            val from = line.length
+            line.append(if (k == shown.first) steps[k].text.capitalizeTr() else steps[k].text)
+            if (k < note.step) line.setSpan(StrikethroughSpan(), from, line.length, 0)
+            val to = line.length
+            if (k < steps.lastIndex) line.append("  ›  ")
+            val now = k == note.step
+            line.setSpan(Weight(skin.font(if (now) 800 else 500)), from, line.length, 0)
+            line.setSpan(ForegroundColorSpan(skin.muted), if (now) to else from, line.length, 0)
+        }
+        return line
     }
 
     private fun noteText() = skin.label(16, 700).apply {
@@ -148,9 +199,14 @@ class NoteAdapter(
         val view = convertView ?: create(parent)
         val row = view.tag as Row
         val faded = note.done // yalnızca Tümü'nde ararken çıkar
-        view.translationX = 0f // kaydırılıp giden satırın görünümü yeniden kullanılıyor olabilir
+        // Kaydırılıp ya da biterek giden satırın görünümü yeniden kullanılıyor olabilir.
+        view.animate().cancel()
+        view.translationX = 0f
+        view.translationY = 0f
+        view.alpha = 1f
 
-        row.text.text = note.text
+        val chain = note.steps.isNotEmpty() && !note.done
+        row.text.text = if (note.steps.isEmpty()) note.text else stepsLine(note, whole = note.done)
         row.text.setTextColor(if (faded) skin.muted else skin.text)
         row.text.paintFlags = row.text.paintFlags.let {
             if (faded) it or Paint.STRIKE_THRU_TEXT_FLAG else it and Paint.STRIKE_THRU_TEXT_FLAG.inv()
@@ -161,26 +217,37 @@ class NoteAdapter(
 
         val inside = skin.dp(if (note.kind == Kind.IDEA && !note.done) 5 else 0)
         row.mark.setPadding(inside, inside, inside, inside)
-        if (note.kind == Kind.IDEA && !note.done) {
+        row.mark.animate().cancel()
+        row.mark.scaleX = 1f
+        row.mark.scaleY = 1f
+        val wide = skin.dp(if (chain) 30 else 26)
+        if (row.mark.layoutParams.width != wide) row.mark.layoutParams = FrameLayout.LayoutParams(wide, wide, Gravity.CENTER)
+        if (chain) {
+            row.mark.imageTintList = null
+            row.mark.background = null
+            row.mark.setImageDrawable(Ring(skin, note.steps.size, note.step, fills[note.id] ?: 0))
+            row.markArea.contentDescription = "Adım bitti: ${note.steps[note.step].text}"
+            row.markArea.setOnClickListener { onMark(note) }
+        } else if (note.kind == Kind.IDEA && !note.done) {
             // Fikir de işaretlenir; dairenin içindeki ampul "Tümü"nde ayırt edilsin diye durur.
             row.mark.setImageResource(R.drawable.ic_idea)
-            row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.amber)
+            row.mark.imageTintList = ColorStateList.valueOf(skin.amber)
             row.mark.background = skin.circle(Color.TRANSPARENT, skin.amber)
             row.markArea.contentDescription = "Fikir, arşivle"
-            row.markArea.setOnClickListener { onToggle(note) }
+            row.markArea.setOnClickListener { onMark(note) }
         } else if (note.repeat != null && !note.done) {
             // Tekrarlı not listede işaretlenmez: yanlış dokunuş bütün alarmları kapatmasın.
             row.mark.setImageResource(R.drawable.ic_repeat)
-            row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.primary)
+            row.mark.imageTintList = ColorStateList.valueOf(skin.link)
             row.mark.background = null
             row.markArea.contentDescription = "Tekrarlı alarm"
             row.markArea.setOnClickListener { onOpen(note) }
         } else {
             row.mark.setImageResource(if (note.done) R.drawable.ic_done else 0)
-            row.mark.imageTintList = android.content.res.ColorStateList.valueOf(skin.onPrimary)
-            row.mark.background = if (note.done) skin.circle(skin.primary) else skin.circle(Color.TRANSPARENT, skin.outline)
+            row.mark.imageTintList = ColorStateList.valueOf(skin.onAccent)
+            row.mark.background = if (note.done) skin.circle(skin.accent) else skin.circle(Color.TRANSPARENT, skin.outline)
             row.markArea.contentDescription = if (note.done) "Bitti, listeye geri getir" else "Bitti, arşivle"
-            row.markArea.setOnClickListener { onToggle(note) }
+            row.markArea.setOnClickListener { onMark(note) }
         }
         row.more.contentDescription = "Düzenle: ${note.text}"
         row.more.setOnClickListener { onOpen(note) }
@@ -189,7 +256,7 @@ class NoteAdapter(
     }
 
     private fun create(parent: ViewGroup): View {
-        val mark = skin.icon(0, skin.onPrimary)
+        val mark = skin.icon(0, skin.onAccent)
         val area = FrameLayout(parent.context).apply {
             addView(mark, FrameLayout.LayoutParams(skin.dp(26), skin.dp(26), Gravity.CENTER))
             background = skin.ripple(null, 24)
@@ -210,14 +277,28 @@ class NoteAdapter(
     }
 }
 
+/** "Adım 2/3, alarm bugün 15:12"; sıradaki adımın kendisi çalmayacaksa "sıradaki alarm". */
+private fun describeChain(skin: Skin, note: Note, name: String): Pair<String, Int> {
+    val step = "Adım ${minOf(note.step + 1, note.steps.size)}/${note.steps.size}"
+    return when {
+        note.waiting && note.snoozedTo > 0 -> "$step ertelendi, ${formatWhen(note.dueAt)}" to skin.link
+        note.waiting && note.rung -> "$step ${if (note.silent) "hatırlatıldı" else "çaldı"}, sıradaki $name ${formatWhen(note.alarmAt)}" to skin.link
+        note.waiting -> "$step, ${if (Chain.due(note) == note.step) "" else "sıradaki "}$name ${formatWhen(note.alarmAt)}" to skin.link
+        note.alarm == AlarmState.MISSED -> "$step kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
+        note.alarm == AlarmState.RANG && note.rung -> "$step ${if (note.silent) "hatırlatıldı" else "çaldı"}, ${formatWhen(note.alarmAt)}" to skin.muted
+        else -> step to skin.muted
+    }
+}
+
 /** Notun alt satırı: alarmın durumu, alarm yoksa kayıt zamanı. */
 fun describe(skin: Skin, note: Note): Pair<String, Int> {
     val name = if (note.silent) "Bildirim" else "Alarm"
+    if (note.steps.isNotEmpty()) return describeChain(skin, note, name.lowercase())
     return when {
-        note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.primary
+        note.waiting && note.snoozedTo > 0 -> "Ertelendi, ${formatWhen(note.dueAt)}" to skin.link
         note.waiting && note.repeat != null -> note.repeat.label.capitalizeTr() + (if (note.repeat.night) ", gece de" else "") +
-            (if (note.silent) ", yalnızca bildirim" else "") + ", sıradaki ${formatWhen(note.alarmAt)}" to skin.primary
-        note.waiting -> "$name ${formatWhen(note.alarmAt)}" to skin.primary
+            (if (note.silent) ", yalnızca bildirim" else "") + ", sıradaki ${formatWhen(note.alarmAt)}" to skin.link
+        note.waiting -> "$name ${formatWhen(note.alarmAt)}" to skin.link
         note.alarm == AlarmState.MISSED -> "Kaçırıldı, ${formatWhen(note.alarmAt)}" to skin.error
         note.alarm == AlarmState.RANG -> (if (note.silent) "Hatırlatıldı" else "Çaldı") + ", ${formatWhen(note.alarmAt)}" to skin.muted
         note.alarmAt > 0 -> "$name kapalı, ${formatWhen(note.alarmAt)}" to skin.muted

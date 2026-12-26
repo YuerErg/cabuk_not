@@ -21,6 +21,7 @@ import com.yuererg.cabuknot.core.Rules
 import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatDay
+import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
 import java.time.LocalDate
 import java.time.ZoneId
@@ -59,7 +60,7 @@ class NextAlarmWidget : AppWidgetProvider() {
                 setViewVisibility(R.id.clock, if (next == null) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.clock, next?.let { formatClock(it.dueAt) }.orEmpty())
                 setTextViewText(R.id.day, next?.let { formatDay(it.dueAt).capitalizeTr() } ?: "Alarm yok")
-                setTextViewText(R.id.text, next?.text ?: "Not eklemek için artıya dokun")
+                setTextViewText(R.id.text, next?.title ?: "Not eklemek için artıya dokun")
                 val speaks = MainActivity.canSpeak(context)
                 val room = width - if (speaks) 48 else 0
                 setViewVisibility(R.id.text, if (room >= 230) View.VISIBLE else View.GONE)

@@ -26,9 +26,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
+import com.yuererg.cabuknot.alarm.Notifications
 import com.yuererg.cabuknot.alarm.Permission
 import com.yuererg.cabuknot.alarm.Ringing
 import com.yuererg.cabuknot.core.AlarmState
+import com.yuererg.cabuknot.core.Chain
+import com.yuererg.cabuknot.core.Chains
 import com.yuererg.cabuknot.core.Entry
 import com.yuererg.cabuknot.core.EntryParser
 import com.yuererg.cabuknot.core.Kind
@@ -37,13 +40,16 @@ import com.yuererg.cabuknot.core.MyDay
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Quiet
 import com.yuererg.cabuknot.core.Rules
+import com.yuererg.cabuknot.core.Step
 import com.yuererg.cabuknot.core.Suggest
 import com.yuererg.cabuknot.core.Suggestion
 import com.yuererg.cabuknot.core.Tab
+import com.yuererg.cabuknot.core.capitalizeTr
 import com.yuererg.cabuknot.core.fold
 import com.yuererg.cabuknot.core.formatClock
 import com.yuererg.cabuknot.core.formatDay
 import com.yuererg.cabuknot.core.formatWhen
+import com.yuererg.cabuknot.core.title
 import com.yuererg.cabuknot.data.NoteStore
 import com.yuererg.cabuknot.ui.AskSheet
 import com.yuererg.cabuknot.ui.MATCH
@@ -80,6 +86,7 @@ class MainActivity : Activity() {
     private lateinit var choices: android.widget.LinearLayout
     private lateinit var choicesRow: View
     private var choicesFor: Entry? = null
+    private var first = Entry(Kind.TODO, "")
     private lateinit var notice: View
     private lateinit var noticeTitle: TextView
     private lateinit var noticeText: TextView
@@ -91,6 +98,9 @@ class MainActivity : Activity() {
     private lateinit var undoMore: TextView
     private lateinit var suggestChip: TextView
     private lateinit var suggestRow: View
+    private lateinit var draft: android.widget.LinearLayout
+    private lateinit var joinRow: View
+    private lateinit var chipsRow: View
     private lateinit var ideaChip: TextView
     private lateinit var tabRow: View
     private lateinit var tabBar: TabBar
@@ -110,6 +120,13 @@ class MainActivity : Activity() {
     private var silentNow = false
     /** "Fikir mi?" ya da "Yapılacak yap" düğmesine basıldıysa cümlenin gideceği yer. */
     private var kindChoice: Kind? = null
+    /** Zincir: "Bölme, tek not olsun" ise false, önerilen bölme kabul edildiyse true. */
+    private var splitChoice: Boolean? = null
+    /** Uzun nottaki saate önerilen alarm kabul edildi. */
+    private var laterChoice = false
+    private var draftFor: List<Step> = emptyList()
+    /** Listedeki değişiklik kullanıcının dokunuşundan geldi; satırlar yerlerine kayarak oturur. */
+    private var soft = false
     /** Eklenmek üzere olan cümlenin önerisi ve düğmede görüneni. Öneri, yazmaya ara verilince çıkar. */
     private var suggested: Suggestion? = null
     private var offered: Suggestion? = null
@@ -146,7 +163,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         skin = Skin(this)
-        adapter = NoteAdapter(skin, ::toggle, ::open)
+        adapter = NoteAdapter(skin, ::mark, ::toggle, ::open)
         sheet = NoteSheet(
             this, skin,
             change = { id, transform -> store(NoteStore.change(setOf(id), transform)) },
@@ -207,6 +224,8 @@ class MainActivity : Activity() {
             input.setText(s.getString("yazi"))
             input.setSelection(input.text.length)
             withoutAlarm = s.getBoolean("alarmsiz")
+            if (s.containsKey("bol")) splitChoice = s.getBoolean("bol")
+            laterChoice = s.getBoolean("sonra")
             if (s.containsKey("sessiz")) silentChoice = s.getBoolean("sessiz")
             kindChoice = s.getString("tur")?.let { name -> Kind.entries.firstOrNull { it.name == name } }
             s.getString("arama")?.let { q ->
@@ -332,12 +351,15 @@ class MainActivity : Activity() {
             imeOptions = EditorInfo.IME_ACTION_DONE
             // Uzun not satır satır görünür ama klavyedeki tuş "Bitti" olarak kalır.
             setHorizontallyScrolling(false)
+            transformationMethod = null // tek satırlık kutu satır sonlarını boşluk gösterirdi
             maxLines = 4
             addTextChangedListener(onChange {
                 if (text.isBlank()) {
                     withoutAlarm = false
                     silentChoice = null
                     kindChoice = null
+                    splitChoice = null
+                    laterChoice = false
                 }
                 refreshPreview()
             })
@@ -349,7 +371,7 @@ class MainActivity : Activity() {
         }
         // Kutu boşken mikrofon, yazı varken artı.
         addButton = skin.iconButton(R.drawable.ic_add, "Ekle", skin.onPrimary) { if (speaking) listen() else add() }.apply {
-            // Dokunma alanı 56 dp, görünen yeşil 44 dp: üstte, altta ve sağda 6 dp boşluk kalır, köşesi (12) kutununkine (18) paraleldir.
+            // Dokunma alanı 56 dp, görünen düğme 44 dp: üstte, altta ve sağda 6 dp boşluk kalır, köşesi (12) kutununkine (18) paraleldir.
             background = skin.ripple(InsetDrawable(skin.box(skin.primary, 12), skin.dp(6)))
             setPadding(skin.dp(16), skin.dp(16), skin.dp(16), skin.dp(16))
         }
@@ -362,7 +384,7 @@ class MainActivity : Activity() {
 
     /** Yazarken görünen bölüm: cümleden ne anlaşıldığı ve hazır süreler. */
     private fun buildHelper(): View {
-        preview = skin.label(14, 700, skin.primary)
+        preview = skin.label(14, 700, skin.link)
         alarmSwitch = skin.textButton("Alarmsız") {
             withoutAlarm = !withoutAlarm
             refreshPreview()
@@ -390,6 +412,20 @@ class MainActivity : Activity() {
             addView(suggestChip, skin.size(WRAP, 44))
             show(false)
         }
+        chipsRow = sideways(chips)
+        draft = skin.column().apply {
+            background = skin.box(skin.card, 18)
+            setPadding(skin.dp(16), skin.dp(4), skin.dp(16), skin.dp(4))
+            show(false)
+        }
+        joinRow = skin.row().apply {
+            setPadding(skin.dp(20), 0, skin.dp(20), 0)
+            addView(skin.chip("Bölme, tek not olsun") {
+                splitChoice = false
+                refreshPreview()
+            }, skin.size(WRAP, 44))
+            show(false)
+        }
         return skin.column().apply {
             addView(skin.row().apply {
                 minimumHeight = skin.dp(48)
@@ -398,8 +434,10 @@ class MainActivity : Activity() {
                 addView(alarmSwitch, skin.size(WRAP, 48))
             }, skin.size(MATCH, WRAP))
             addView(choicesRow, skin.size(MATCH, WRAP))
+            addView(draft, skin.size(MATCH, WRAP, left = 20, right = 20, bottom = 8))
+            addView(joinRow, skin.size(MATCH, WRAP))
             addView(suggestRow, skin.size(MATCH, WRAP))
-            addView(sideways(chips), skin.size(MATCH, WRAP))
+            addView(chipsRow, skin.size(MATCH, WRAP))
         }
     }
 
@@ -506,7 +544,8 @@ class MainActivity : Activity() {
             ACTION_COMPOSE, ACTION_SPEAK -> ""
             else -> null
         } ?: return
-        val text = shared.toString().replace(Regex("\\s+"), " ").trim().take(2000)
+        // Satırlar korunur: paylaşılan uzun not okunur kalsın.
+        val text = shared.toString().replace(Regex("[^\\S\\n]+"), " ").replace(Regex(" ?\\n ?"), "\n").replace(Regex("\\n{3,}"), "\n\n").trim().take(20_000)
         if (searchOpen) closeSearch()
         leaveArchive()
         sheet.close()
@@ -559,6 +598,8 @@ class MainActivity : Activity() {
         out.putBoolean("arsiv", archive)
         out.putString("yazi", input.text.toString())
         out.putBoolean("alarmsiz", withoutAlarm)
+        splitChoice?.let { out.putBoolean("bol", it) }
+        out.putBoolean("sonra", laterChoice)
         silentChoice?.let { out.putBoolean("sessiz", it) }
         kindChoice?.let { out.putString("tur", it.name) }
         if (searchOpen) out.putString("arama", search.text.toString())
@@ -587,18 +628,36 @@ class MainActivity : Activity() {
     /** Çoğu cümleden bir, "9.00 ve 21.00 ilaç"tan iki sonuç çıkar. */
     private fun read(): List<Entry> {
         val raw = input.text.toString()
-        val parsed = EntryParser().parseAll(raw)
+        val now = System.currentTimeMillis()
+        val parser = EntryParser(chains = splitChoice != false)
+        val offer = if (splitChoice == false) null else parser.offer(raw, now)
+        val parsed = if (splitChoice == true && offer != null) listOf(chained(raw, offer, now))
+        else parser.parseAll(raw, now).map { if (laterChoice && it.later > now) it.copy(kind = Kind.ALARM, alarmAt = it.later, wantsAlarm = true) else it }
         // Seçimini yapmış kullanıcıya bir daha sorulmaz.
         suggested = if (withoutAlarm || silentChoice != null || kindChoice != null) null
-        else Suggest.of(raw, parsed.first())?.takeUnless { passed(it, raw) >= 2 }
+        else suggest(raw, parsed.first(), offer.takeIf { splitChoice == null })
         val entries = parsed.map { e ->
             if (e.kind == Kind.ALARM) e.copy(silent = silentChoice ?: e.silent)
-            else kindChoice?.let { Entry(it, e.text) } ?: e
+            else kindChoice?.takeIf { it != e.kind }?.let { Entry(it, e.text) } ?: e
         }
         alarmFound = entries.first().kind == Kind.ALARM
         silentNow = entries.first().silent
         return if (withoutAlarm && alarmFound) listOf(Entry(kindChoice ?: Kind.TODO, raw.trim())) else entries
     }
+
+    private fun suggest(raw: String, first: Entry, offer: List<Step>?): Suggestion? =
+        (if (offer != null) Suggestion.SPLIT.takeIf { passed(it, raw) < 2 } else null) ?: Suggest.of(raw, first)?.takeUnless { passed(it, raw) >= 2 }
+
+    private fun chained(raw: String, steps: List<Step>, now: Long): Entry {
+        val at = Chains.plan(steps, now).firstOrNull { it > now } ?: 0
+        return Entry(if (at > 0) Kind.ALARM else Kind.TODO, raw.trim(), at, steps = steps)
+    }
+
+    private fun splitText(count: Int) = "$count adıma böl"
+
+    /** "Zincir, 3 adım. İlk alarm bugün 15:24" */
+    private fun chainText(steps: List<Step>, at: Long, silent: Boolean) =
+        "Zincir, ${steps.size} adım" + if (at > 0) ". İlk ${if (silent) "bildirim" else "alarm"} ${formatWhen(at)}" else ""
 
     private fun add() {
         if (input.text.isBlank()) return
@@ -608,7 +667,8 @@ class MainActivity : Activity() {
         input.setText("")
         val added = insert(entries)
         val first = added.first()
-        val message = if (first.waiting) (if (first.silent) "Yalnızca bildirim: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) } else null
+        val message = if (first.steps.isNotEmpty()) chainText(first.steps, if (first.waiting) first.alarmAt else 0, first.silent)
+        else if (first.waiting) (if (first.silent) "Yalnızca bildirim: " else "Alarm: ") + added.joinToString(", ") { formatWhen(it.alarmAt) } else null
         // Silinen not hâlâ geri alınabiliyorsa o çubuğun yeri alınmaz.
         if (suggestion != null && deleted.isEmpty()) {
             pass(suggestion, raw, passed(suggestion, raw) + 1)
@@ -616,12 +676,29 @@ class MainActivity : Activity() {
                 Suggestion.SILENT -> "Alarm kuruldu" to "Yalnızca bildirim"
                 Suggestion.IDEA -> "Yapılacaklara eklendi" to "Fikir yap"
                 Suggestion.TODO -> "Fikirlere eklendi" to "Yapılacak yap"
+                Suggestion.ALARM -> "Eklendi" to alarmText(entries.first())
+                Suggestion.SPLIT -> "Yapılacaklara eklendi" to splitText(EntryParser().offer(raw)?.size ?: 2)
             }
             offerUndo(message ?: where, button) {
                 pass(suggestion, raw, 0)
-                store(NoteStore.change(added.mapTo(HashSet()) { it.id }) { if (suggestion == Suggestion.SILENT) it.copy(silent = true) else Rules.moved(it) })
+                follow(suggestion, added, raw, entries.first())
             }
         } else if (message != null) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun alarmText(entry: Entry) = "Alarm: ${formatWhen(entry.later)}"
+
+    /** Eklendikten sonra kabul edilen öneri notun kendisine uygulanır. */
+    private fun follow(what: Suggestion, added: List<Note>, raw: String, entry: Entry) {
+        val now = System.currentTimeMillis()
+        store(NoteStore.change(added.mapTo(HashSet()) { it.id }) {
+            when (what) {
+                Suggestion.SILENT -> it.copy(silent = true)
+                Suggestion.IDEA, Suggestion.TODO -> Rules.moved(it)
+                Suggestion.ALARM -> Rules.edited(it, it.text, entry.later, null, now)
+                Suggestion.SPLIT -> EntryParser().offer(raw, now)?.let { steps -> Chain.split(it, steps, now) } ?: it
+            }
+        })
     }
 
     private fun insert(entries: List<Entry>): List<Note> {
@@ -631,12 +708,13 @@ class MainActivity : Activity() {
             Note(
                 firstId + i, entry.kind, entry.text, now, entry.alarmAt,
                 alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
-            )
+            ).let { if (entry.steps.isEmpty()) it else Chain.split(it, entry.steps, now) }
         }
         leaveArchive()
         // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
         if (tab != Tab.ALL && tab.kind != added.first().kind) tab = Tab.ALL
         if (searchOpen) closeSearch()
+        soft = true
         store(NoteStore.save(NoteStore.notes + added))
         return added
     }
@@ -659,15 +737,41 @@ class MainActivity : Activity() {
             Suggestion.SILENT -> silentChoice = true
             Suggestion.IDEA -> kindChoice = Kind.IDEA
             Suggestion.TODO -> kindChoice = Kind.TODO
+            Suggestion.ALARM -> laterChoice = true
+            Suggestion.SPLIT -> splitChoice = true
         }
         refreshPreview()
     }
 
+    /** Listedeki yuvarlak. Not hemen kaydedilir, satır dairesi dolunca kalkar. */
+    private fun mark(note: Note) {
+        if (list.isLeaving(note.id)) return
+        if (note.steps.isNotEmpty() && note.step < note.steps.lastIndex) return advance(note)
+        list.leave(note.id, { adapter.fillMark(it, note) }) { soft = true; refresh() }
+        toggle(note)
+    }
+
+    /** Zincirde yalnızca sıradaki adım biter. */
+    private fun advance(note: Note) {
+        val now = System.currentTimeMillis()
+        adapter.fill(note.id)
+        Notifications.dropReminder(this, note.id)
+        store(NoteStore.change(setOf(note.id)) { Chain.advanced(it, now) })
+        deleted = emptyList()
+        val next = NoteStore.find(note.id)
+        val name = if (note.silent) "bildirim" else "alarm"
+        offerUndo("“${note.steps[note.step].text.capitalizeTr()}” bitti." + if (next?.waiting == true) " Sıradaki $name ${formatWhen(next.alarmAt)}" else "") {
+            store(NoteStore.change(setOf(note.id)) { Rules.restored(note, System.currentTimeMillis()) })
+        }
+    }
+
     private fun toggle(note: Note) {
         val now = System.currentTimeMillis()
+        soft = true
         store(NoteStore.change(setOf(note.id)) { Rules.toggled(it, now) })
         deleted = emptyList()
-        offerUndo(if (note.done) "Listeye geri geldi" else if (note.waiting) "Arşive gitti, alarmı kapandı" else "Arşive gitti") {
+        offerUndo(if (note.done) "Listeye geri geldi" else if (note.steps.isNotEmpty()) "Zincir bitti, arşive gitti" else if (note.waiting) "Arşive gitti, alarmı kapandı" else "Arşive gitti") {
+            soft = true
             store(NoteStore.change(setOf(note.id)) { Rules.restored(note, System.currentTimeMillis()) })
         }
     }
@@ -683,8 +787,8 @@ class MainActivity : Activity() {
         if (before == null) return
         val now = NoteStore.find(before.id) ?: return
         val message = when {
-            now.done && !before.done -> if (before.repeat != null) "Tekrar bitti, arşive gitti" else "Arşive gitti"
-            now.kind != before.kind -> if (now.kind == Kind.IDEA) "Fikirlere taşındı" else "Yapılacaklara taşındı"
+            now.done && !before.done -> if (before.repeat != null) "Tekrar bitti, arşive gitti" else if (before.steps.isNotEmpty()) "Zincir bitti, arşive gitti" else "Arşive gitti"
+            now.kind != before.kind && before.steps.isEmpty() -> if (now.kind == Kind.IDEA) "Fikirlere taşındı" else "Yapılacaklara taşındı"
             else -> "Kaydedildi"
         }
         deleted = emptyList()
@@ -696,10 +800,12 @@ class MainActivity : Activity() {
         val ids = notes.mapTo(HashSet()) { it.id }
         // Peş peşe silinenler birlikte geri alınabilir.
         deleted = deleted + NoteStore.notes.filter { it.id in ids }
+        soft = true
         store(NoteStore.save(NoteStore.notes.filter { it.id !in ids }))
         val back = deleted
         offerUndo(if (back.size == 1) "Not silindi" else "${back.size} not silindi") {
             val now = System.currentTimeMillis()
+            soft = true
             store(NoteStore.save(NoteStore.notes + back.filter { NoteStore.find(it.id) == null }.map { Rules.restored(it, now) }))
         }
     }
@@ -755,9 +861,11 @@ class MainActivity : Activity() {
      * Saati anlaşılmayan not yine de eklenir, "Saat seç" onu saat düğmeleriyle birlikte kutuya getirir.
      */
     private fun addSpoken(said: String) {
-        val entries = EntryParser().parseAll(said)
+        val parser = EntryParser()
+        val offer = parser.offer(said)
+        val entries = parser.parseAll(said)
         val first = entries.first()
-        val suggestion = Suggest.of(said, first)?.takeUnless { passed(it, said) >= 2 }
+        val suggestion = suggest(said, first, offer)
         val added = insert(entries)
         val ids = added.mapTo(HashSet()) { it.id }
         fun takeBack() = store(NoteStore.save(NoteStore.notes.filter { it.id !in ids }))
@@ -772,21 +880,24 @@ class MainActivity : Activity() {
         val more: Pair<String, () -> Unit>? = when {
             first.needsPlace -> "Şehir seç" to ::toInput
             unclear -> "Saat seç" to ::toInput
+            first.steps.isNotEmpty() -> "Tek not yap" to { takeBack(); insert(EntryParser(chains = false).parseAll(said)) }
             suggestion != null -> {
                 pass(suggestion, said, passed(suggestion, said) + 1)
                 val name = when (suggestion) {
                     Suggestion.SILENT -> "Yalnızca bildirim yap"
                     Suggestion.IDEA -> "Fikir yap"
                     Suggestion.TODO -> "Yapılacak yap"
+                    Suggestion.ALARM -> alarmText(first)
+                    Suggestion.SPLIT -> splitText(offer?.size ?: 2)
                 }
                 name to {
                     pass(suggestion, said, 0)
-                    store(NoteStore.change(ids) { if (suggestion == Suggestion.SILENT) it.copy(silent = true) else Rules.moved(it) })
+                    follow(suggestion, added, said, first)
                 }
             }
             else -> null
         }
-        val where = when (first.kind) {
+        val where = if (first.steps.isNotEmpty()) chainText(first.steps, first.alarmAt, first.silent) else when (first.kind) {
             Kind.ALARM -> listOfNotNull(describe(entries), first.hint).joinToString("\n")
             Kind.TODO -> "Yapılacaklara eklendi"
             Kind.IDEA -> "Fikirlere eklendi"
@@ -811,8 +922,13 @@ class MainActivity : Activity() {
         // Arşivde tek tür varsa süzecek bir şey yoktur.
         val kinds = if (archive) all.filter { it.done }.distinctBy { it.kind }.size else 0
         if (archive && kinds < 2) tab = Tab.ALL
-        adapter.show(Rules.visible(all, tab, query, archive), archive)
-        list.cards = archive
+        // Biten satır kalkarken liste yerinde durur; hareket bitince yeniden çağrılır.
+        if (!list.busy) {
+            val change = { adapter.show(Rules.visible(all, tab, query, archive), archive) }
+            if (soft) list.settle(change) else change()
+            soft = false
+            list.cards = archive
+        }
         tabRow.show(!archive || kinds > 1)
         archiveButton.show(!archive)
         tabBar.show(tab, if (archive) "Hepsi" else "Tümü") { Rules.count(all, it, archive) }
@@ -838,7 +954,7 @@ class MainActivity : Activity() {
         val next = Rules.nextAlarm(all, emptySet())
         nextTitle.text = if (next == null) "Çabuk Not" else "Sıradaki alarm, ${formatDay(next.dueAt)}"
         nextClock.text = if (next == null) "Alarm yok" else formatClock(next.dueAt)
-        nextText.text = next?.text.orEmpty()
+        nextText.text = next?.title.orEmpty()
         nextText.show(next != null)
         sheet.refresh()
         showParts()
@@ -859,15 +975,17 @@ class MainActivity : Activity() {
         addButton.contentDescription = if (speaking) "Sesle not" else "Ekle"
         val entries = read()
         val entry = entries.first()
-        preview.setTextColor(if (entry.hint != null) skin.amber else skin.primary)
+        preview.setTextColor(if (entry.hint != null) skin.amber else skin.link)
         preview.text = when {
             input.text.isBlank() -> "Saat yazarsan alarm kurulur"
+            entry.steps.isNotEmpty() -> chainText(entry.steps, entry.alarmAt, entry.silent)
             entry.kind == Kind.ALARM -> listOfNotNull(describe(entries), entry.hint).joinToString("\n")
             entry.kind == Kind.IDEA -> "Fikirlere eklenecek"
             else -> entry.hint ?: "Yapılacaklara eklenecek"
         }
         showChoices(entry)
-        alarmSwitch.show(alarmFound)
+        showDraft(entry.steps)
+        alarmSwitch.show(alarmFound && (entry.steps.isEmpty() || withoutAlarm))
         // Yazarken düğme yanıp sönmesin: öneri kalkınca hemen gider, yenisi kısa bir duraklamada gelir.
         handler.removeCallbacks(offerSuggestion)
         if (suggested != offered) {
@@ -875,6 +993,7 @@ class MainActivity : Activity() {
             if (suggested != null) handler.postDelayed(offerSuggestion, 400)
         }
         ideaChip.text = if (entry.kind == Kind.IDEA) "Yapılacak yap" else "Fikir"
+        first = entry
         paintSuggestion()
         skin.paintChip(silentSwitch, silentNow)
         alarmSwitch.text = if (withoutAlarm) "Alarm kur" else "Alarmsız"
@@ -889,9 +1008,41 @@ class MainActivity : Activity() {
             Suggestion.SILENT -> "Yalnızca bildirim olsun mu?"
             Suggestion.IDEA -> "Fikir mi?"
             Suggestion.TODO -> "Yapılacak yap"
+            Suggestion.ALARM -> alarmText(first)
+            Suggestion.SPLIT -> splitText(EntryParser().offer(input.text.toString())?.size ?: 2)
         }
         silentSwitch.show(alarmFound && !withoutAlarm && now != Suggestion.SILENT)
         ideaChip.show(input.text.isNotBlank() && !(alarmFound && !withoutAlarm) && now != Suggestion.IDEA && now != Suggestion.TODO)
+    }
+
+    /** Zincirin adımları yazarken de görünür; saatler cümle eklendiği andan sayılır. */
+    private fun showDraft(steps: List<Step>) {
+        val on = steps.isNotEmpty()
+        joinRow.show(on)
+        chipsRow.show(!on)
+        draft.show(on)
+        if (!on) return
+        val times = Chains.plan(steps, System.currentTimeMillis())
+        val shown = minOf(steps.size, if (steps.size > 5) 4 else 5)
+        val rows = shown + if (steps.size > shown) 1 else 0
+        if (draftFor.map { it.text } != steps.map { it.text } || draft.childCount != rows) {
+            draft.removeAllViews()
+            for (k in 0 until shown) draft.addView(skin.row().apply {
+                minimumHeight = skin.dp(40)
+                addView(skin.label(13, 800, skin.onPrimaryContainer, "${k + 1}").apply {
+                    gravity = Gravity.CENTER
+                    background = skin.circle(skin.primaryContainer)
+                }, skin.size(24, 24, right = 12))
+                addView(skin.label(15, 700, value = steps[k].text.capitalizeTr()).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }, skin.size(0, WRAP, 1f, right = 8))
+                addView(skin.label(13, 700), skin.size(WRAP, WRAP))
+            }, skin.size(MATCH, WRAP))
+            if (steps.size > shown) draft.addView(skin.label(13, 700, skin.muted, "ve ${steps.size - shown} adım daha").apply { gravity = Gravity.CENTER_VERTICAL; minHeight = skin.dp(36) })
+        }
+        draftFor = steps
+        for (k in 0 until shown) ((draft.getChildAt(k) as android.widget.LinearLayout).getChildAt(2) as TextView).run {
+            text = if (times[k] > 0) formatWhen(times[k]).removePrefix("bugün ") else if (k == 0) "şimdi" else "ardından"
+            setTextColor(if (times[k] > 0) skin.link else skin.muted)
+        }
     }
 
     /** Saat belli değilse önerilen saatler, şehir gerekiyorsa seçme düğmesi. */
@@ -941,6 +1092,7 @@ class MainActivity : Activity() {
     private fun setInput(value: String) {
         leaveArchive()
         withoutAlarm = false
+        splitChoice = null
         input.setText(value)
         input.setSelection(input.text.length)
         input.requestFocus()
