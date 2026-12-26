@@ -28,7 +28,7 @@ object NoteJson {
                     if (n.auto) put("turuModelden", true)
                     if (n.head.isNotEmpty()) put("baslik", n.head)
                     if (n.guess.isNotEmpty()) put("baslikTahmini", n.guess)
-                    if (n.raw.isNotEmpty()) put("onceki", n.raw).put("oncekiBaslik", n.rawHead)
+                    if (n.raw.isNotEmpty()) put("onceki", n.raw).put("oncekiBaslik", n.rawHead).put("duzenli", n.arranged)
                     if (n.added.isNotEmpty()) put("ekler", JSONArray().apply { n.added.forEach { put(JSONObject().put("an", it.at).put("metin", it.text)) } })
                     n.repeat?.let {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
@@ -110,7 +110,7 @@ object NoteJson {
         val list = o.optJSONArray("ekler") ?: JSONArray()
         return note.copy(
             page = o.optBoolean("sayfa") && note.steps.isEmpty(), auto = o.optBoolean("turuModelden"), head = o.optString("baslik"), guess = o.optString("baslikTahmini"),
-            raw = o.optString("onceki"), rawHead = o.optString("oncekiBaslik"),
+            raw = o.optString("onceki"), rawHead = o.optString("oncekiBaslik"), arranged = o.optBoolean("duzenli"),
             added = (0 until list.length()).mapNotNull { i -> list.optJSONObject(i)?.takeIf { it.optString("metin").isNotBlank() }?.let { Added(it.optLong("an"), it.optString("metin")) } },
         )
     }

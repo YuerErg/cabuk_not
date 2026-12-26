@@ -31,6 +31,7 @@ class PageBody(context: Context, private val skin: Skin, private val onEdit: () 
     private var ready = false
     private var fixing = false
     private var touched = -1
+    private var last = 0
     private var downX = 0f
     private var downY = 0f
 
@@ -45,7 +46,10 @@ class PageBody(context: Context, private val skin: Skin, private val onEdit: () 
             private var start = 0
             private var gone = 0
             private var came = 0
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            private var erased = ' '
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                erased = if (count == 1 && s != null) s[start] else ' '
+            }
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 this.start = start
                 gone = before
@@ -57,7 +61,7 @@ class PageBody(context: Context, private val skin: Skin, private val onEdit: () 
                 val at = start
                 val end = start + came
                 val entered = came - gone == 1 && end > 0 && s[end - 1] == '\n'
-                val fix = if (entered) Page.entered(s, end - 1) else if (gone == 1 && came == 0) Page.erased(s, at) else null
+                val fix = if (entered) Page.entered(s, end - 1) else if (gone == 1 && came == 0) Page.erased(s, at, erased) else null
                 fix?.let { put(it) }
                 paint(at, minOf(s.length, end + (fix?.text?.length ?: 0)))
                 onEdit()
@@ -116,14 +120,16 @@ class PageBody(context: Context, private val skin: Skin, private val onEdit: () 
         }
     }
 
-    /** İmleç kutunun soluna geçmez; yoksa yazılan işaretin önüne düşerdi. */
+    /** İmleç işaretin soluna girmez, sola giderken üst satıra atlar; yoksa yazılan işaretin önüne düşerdi. */
     override fun onSelectionChanged(from: Int, to: Int) {
         super.onSelectionChanged(from, to)
         if (!ready || fixing || from != to) return
+        val before = last
+        last = from
         val all = text ?: return
         val start = Page.lineStart(all, from)
         if (from >= start + 2 || start + 2 > all.length) return
-        if (Page.row(all.subSequence(start, start + 2)) != Page.Row.TEXT) setSelection(start + 2)
+        if (Page.row(all.subSequence(start, start + 2)) != Page.Row.TEXT) setSelection(if (before == start + 2 && start > 0) start - 1 else start + 2)
     }
 
     /** Başka yerden kopyalanan yazının rengi ve boyutu gelmez. */

@@ -4,7 +4,7 @@ package com.yuererg.cabuknot.core
 data class Added(val at: Long, val text: String)
 
 /** Uzun notun tek konusu: başlığı ve parçaları. */
-data class Topic(val title: String, val parts: List<String>)
+data class Topic(val title: String, val parts: List<String>, /** Başlığı kullanıcı yazdı. */ val own: Boolean = false)
 
 /**
  * Uzun notun yazısı düz metindir; maddeler ve ara başlıklar satır başındaki işaretten anlaşılır.
@@ -66,9 +66,9 @@ object Page {
     }
 
     /** İşaretin boşluğu silindi: işaretin kendisi de kalkar, satır düz yazı olur. */
-    fun erased(text: CharSequence, at: Int): Fix? {
+    fun erased(text: CharSequence, at: Int, gone: Char = ' '): Fix? {
         val start = lineStart(text, at)
-        if (at != start + 1 || start >= text.length) return null
+        if (gone != ' ' || at != start + 1 || start >= text.length) return null
         return if (Row.entries.any { it != Row.TEXT && it.mark[0] == text[start] }) Fix(start, start + 1, "") else null
     }
 
@@ -111,13 +111,13 @@ object Page {
 
     /** Konular yazıya dökülür. Tek konuda ara başlık olmaz; bitmiş maddeler bitmiş kalır. */
     fun written(topics: List<Topic>, kind: Kind, old: String = ""): String {
-        val done = old.lineSequence().filter { row(it) == Row.DONE }.map { words(it).trim() }.toSet()
+        val done = old.lineSequence().filter { row(it) == Row.DONE }.flatMap { words(it).split(SENTENCE) }.map(::bare).toSet()
         val mark = if (kind == Kind.TODO) Row.OPEN else Row.DOT
         return topics.joinToString("\n\n") { topic ->
             // Parça zaten başlığın kendisiyse iki kez yazılmaz.
             val parts = topic.parts.filter { topics.size == 1 || fold(it.trim(' ', '.', ':')) != fold(topic.title) }
             (listOf(Row.HEAD.mark + topic.title).filter { topics.size > 1 } +
-                parts.map { (if (it.trim() in done) Row.DONE.mark else mark.mark) + it.trim().capitalizeTr() }).joinToString("\n")
+                parts.map { (if (bare(it) in done) Row.DONE.mark else mark.mark) + it.trim().capitalizeTr() }).joinToString("\n")
         }
     }
 
@@ -162,5 +162,7 @@ object Page {
         if (note.head.isEmpty() && note.guess.isEmpty() && note.added.isEmpty()) note.text
         else (listOf(note.head, note.guess, note.text) + note.added.map { it.text }).joinToString("\n")
 
+    private fun bare(s: String) = fold(s.trim(' ', '.', ',', '!', '?', ':', ';'))
+    private val SENTENCE = Regex("[.!?]+\\s+")
     private const val LONG = 140
 }

@@ -77,7 +77,10 @@ class Arrange(
     }
 
     /** Boş bırakılan başlık eski haline döner. */
-    private fun edited() = topics.mapIndexed { i, t -> t.copy(title = fields[i].text.toString().replace('\n', ' ').trim().ifEmpty { t.title }) }
+    private fun edited() = topics.mapIndexed { i, t -> 
+        val title = fields[i].text.toString().replace('\n', ' ').trim()
+        if (title.isEmpty() || title == t.title.capitalizeTr()) t else t.copy(title = title, own = true)
+    }
 
     private fun fill() {
         said.text = (if (topics.size > 1) "${topics.size} konu bulundu." else "Tek konu, ${topics.first().parts.size} madde.") + " Kabul edene kadar notun değişmez."

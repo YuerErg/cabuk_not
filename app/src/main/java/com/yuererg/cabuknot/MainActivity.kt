@@ -613,6 +613,11 @@ class MainActivity : Activity() {
             handler.post { listen() }
             return
         }
+        if (tab == Tab.IDEA) {
+            // Fikir sekmesinde yazma kutusu gizlidir.
+            tab = Tab.ALL
+            refresh()
+        }
         input.requestFocus()
         if (intent.action == ACTION_COMPOSE) {
             // Klavye ancak pencere öne geldikten sonra açılabilir.
@@ -685,13 +690,13 @@ class MainActivity : Activity() {
     // ---------------- Not işlemleri ----------------
 
     /** Çoğu cümleden bir, "9.00 ve 21.00 ilaç"tan iki sonuç çıkar. */
-    private fun read(): List<Entry> {
+    private fun read(exact: Boolean = false): List<Entry> {
         val raw = input.text.toString()
         val now = System.currentTimeMillis()
         val parser = EntryParser(chains = splitChoice != false)
         val offer = if (splitChoice == false) null else parser.offer(raw, now)
         val parsed = if (splitChoice == true && offer != null) listOf(chained(raw, offer, now))
-        else judged(raw, parser.parseAll(raw, now)).map { if (laterChoice && it.later > now) it.copy(kind = Kind.ALARM, alarmAt = it.later, wantsAlarm = true) else it }
+        else judged(raw, parser.parseAll(raw, now), exact).map { if (laterChoice && it.later > now) it.copy(kind = Kind.ALARM, alarmAt = it.later, wantsAlarm = true) else it }
         // Seçimini yapmış kullanıcıya bir daha sorulmaz.
         suggested = if (withoutAlarm || calmed || silentChoice != null || kindChoice != null) null
         else suggest(raw, parsed.first(), offer.takeIf { splitChoice == null })
@@ -705,9 +710,9 @@ class MainActivity : Activity() {
     }
 
     /** Uzunca cümlede son söz modelindir: alarm değilse saat kurulmaz ve sorulmaz, yazı olduğu gibi kalır. */
-    private fun judged(raw: String, found: List<Entry>): List<Entry> {
+    private fun judged(raw: String, found: List<Entry>, exact: Boolean = false): List<Entry> {
         calmed = false
-        val said = sense?.takeIf { raw.length >= LENGTHY && (raw.startsWith(senseFor) || senseFor.startsWith(raw)) } ?: return found
+        val said = sense?.takeIf { raw.length >= LENGTHY && (senseFor == raw || !exact && (raw.startsWith(senseFor) || senseFor.startsWith(raw))) } ?: return found
         val first = found.first()
         // "Fikir:" diye başlayan ya da saatsiz zincir olan cümle çekirdeğin okuduğu gibidir.
         if (insisted || first.kind == Kind.IDEA || said.alarm >= CALM || first.steps.isNotEmpty() && said.todo > said.idea) return found
@@ -741,7 +746,7 @@ class MainActivity : Activity() {
     private fun add() {
         if (input.text.isBlank()) return
         judgeNow(input.text.toString())
-        val entries = read()
+        val entries = read(exact = true)
         val suggestion = suggested
         val raw = input.text.toString()
         input.setText("")
@@ -788,7 +793,7 @@ class MainActivity : Activity() {
             Note(
                 firstId + i, entry.kind, entry.text, now, entry.alarmAt,
                 alarm = if (entry.kind == Kind.ALARM) AlarmState.WAITING else AlarmState.NONE, repeat = entry.repeat, silent = entry.silent,
-            ).let { if (it.isPage) it.copy(page = true, auto = kindChoice == null) else it }.let { if (entry.steps.isEmpty()) it else Chain.split(it, entry.steps, now) }
+            ).let { if (it.isPage) it.copy(page = true, auto = kindChoice == null && it.kind == Kind.TODO) else it }.let { if (entry.steps.isEmpty()) it else Chain.split(it, entry.steps, now) }
         }
         leaveArchive()
         // Yeni not görünmeyen bir sekmeye düşüp kaybolmuş gibi durmasın.
@@ -950,7 +955,7 @@ class MainActivity : Activity() {
         val offer = parser.offer(said)
         insisted = false
         judgeNow(said)
-        val entries = judged(said, parser.parseAll(said))
+        val entries = judged(said, parser.parseAll(said), exact = true)
         val quiet = calmed
         val first = entries.first()
         val suggestion = if (quiet) null else suggest(said, first, offer)

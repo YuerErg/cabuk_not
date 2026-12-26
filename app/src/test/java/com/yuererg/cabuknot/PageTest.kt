@@ -41,6 +41,7 @@ class PageTest {
         assertEquals("a\nsüt", "a\n☐süt".with(Page.erased("a\n☐süt", 3)))
         assertNull(Page.erased("a\nsüt", 3))
         assertNull(Page.erased("a\n☐ süt", 5))
+        assertNull(Page.erased("#", 1, 'a'))
     }
 
     @Test fun `kutu işaretlenir ve geri alınır`() {
@@ -80,6 +81,12 @@ class PageTest {
         assertEquals(note.text, back.text)
         assertEquals("", back.head)
         assertEquals(one.text, Rules.swapped(back).text)
+        val again = Rules.arranged(one, listOf(Topic("Yeni ad", listOf("a yap"), own = true)))
+        assertEquals(note.text, again.raw)
+        assertEquals("Yeni ad", again.title)
+        assertEquals(one.text, Rules.arranged(back, listOf(Topic("İşler", listOf("a yap")))).let { back.raw })
+        assertEquals(note.text, Rules.arranged(back, listOf(Topic("İşler", listOf("a yap")))).raw)
+        assertEquals("☑ Süt al.\n☑ Ekmek al\n☐ Yağ", Rules.arranged(page("☑ Süt al. Ekmek al\n☐ Yağ", Kind.TODO), listOf(Topic("M", listOf("Süt al.", "Ekmek al", "Yağ")))).text)
         val two = Rules.arranged(note, listOf(Topic("A", listOf("a yap")), Topic("B", listOf("b yap"))))
         assertEquals("# A\n☐ A yap\n\n# B\n☐ B yap", two.text)
         assertEquals(listOf("A", "B"), Rules.apart(note, listOf(Topic("A", listOf("a yap")), Topic("B", listOf("b yap"))), 5, now).map { it.title })

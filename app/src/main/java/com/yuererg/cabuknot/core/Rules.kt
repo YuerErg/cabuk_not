@@ -120,7 +120,7 @@ object Rules {
 
     /** Uzun nota hatırlatma. Fikir fikir olarak kalır, [at] 0 ise alarm kalkar. */
     fun reminded(note: Note, at: Long): Note =
-        if (at <= 0) note.copy(alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE)
+        if (at <= 0) note.copy(kind = if (note.kind == Kind.ALARM) Kind.TODO else note.kind, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE)
         else note.copy(page = true, alarmAt = at, snoozedTo = 0, alarm = AlarmState.WAITING, done = false, doneAt = 0)
 
     /** Uzun notun türü değişir; alarmı ve yazdıkları yerinde kalır. */
@@ -128,19 +128,20 @@ object Rules {
 
     /** "Düzenle" kabul edildi; önceki hali saklanır. */
     fun arranged(note: Note, topics: List<Topic>): Note {
-        val one = topics.singleOrNull()?.title.orEmpty()
+        val one = topics.singleOrNull()
         return note.copy(
-            page = true, text = Page.written(topics, note.kind, note.text), raw = note.text, rawHead = note.head,
-            head = note.head.ifBlank { if (one != note.guess) one else "" },
+            page = true, text = Page.written(topics, note.kind, note.text), arranged = true,
+            raw = if (note.arranged) note.raw else note.text, rawHead = if (note.arranged) note.rawHead else note.head,
+            head = if (one != null && one.own) one.title else note.head, guess = if (one != null && !one.own) one.title else note.guess,
         )
     }
 
     /** Düzenlenmiş hal ile önceki hal yer değiştirir; ikisi de kaybolmaz. */
-    fun swapped(note: Note): Note = if (note.raw.isEmpty()) note else note.copy(text = note.raw, head = note.rawHead, raw = note.text, rawHead = note.head)
+    fun swapped(note: Note): Note = if (note.raw.isEmpty()) note else note.copy(text = note.raw, head = note.rawHead, raw = note.text, rawHead = note.head, arranged = !note.arranged)
 
     /** Her konu kendi notu olur. */
     fun apart(note: Note, topics: List<Topic>, firstId: Long, now: Long): List<Note> = topics.mapIndexed { i, t ->
-        Note(firstId + i, note.kind, Page.written(listOf(t), note.kind, note.text), now, page = true, guess = t.title)
+        Note(firstId + i, note.kind, Page.written(listOf(t), note.kind, note.text), now, page = true, head = if (t.own) t.title else "", guess = if (t.own) "" else t.title)
     }
 
     /** Sekmenin notu mu: alarmı kurulu uzun not hem kendi sekmesinde hem Alarm'da durur. */
@@ -148,8 +149,8 @@ object Rules {
 
     /** Fikir ile yapılacak arasında taşıma. Fikrin alarmı olmaz. */
     fun moved(note: Note): Note =
-        if (note.kind == Kind.IDEA) note.copy(kind = Kind.TODO)
-        else note.copy(kind = Kind.IDEA, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false, doneAt = 0, silent = false, steps = emptyList(), step = 0, from = 0, rung = false)
+        if (note.kind == Kind.IDEA) note.copy(kind = Kind.TODO, auto = false)
+        else note.copy(kind = Kind.IDEA, auto = false, alarmAt = 0, snoozedTo = 0, alarm = AlarmState.NONE, repeat = null, done = false, doneAt = 0, silent = false, steps = emptyList(), step = 0, from = 0, rung = false)
 
     /** "Geri al": eski haline dönen notun saati bu arada geçtiyse alarm yeniden çalmaz. */
     fun restored(old: Note, now: Long): Note = if (old.waiting && old.dueAt <= now) stopped(old, now) else old

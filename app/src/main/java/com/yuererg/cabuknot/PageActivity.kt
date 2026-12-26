@@ -29,6 +29,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.yuererg.cabuknot.alarm.Alarms
 import com.yuererg.cabuknot.core.Added
+import com.yuererg.cabuknot.core.AlarmState
 import com.yuererg.cabuknot.core.Kind
 import com.yuererg.cabuknot.core.Note
 import com.yuererg.cabuknot.core.Page
@@ -121,6 +122,7 @@ class PageActivity : Activity() {
                 think()
             } else type(body)
         }
+        state?.getString(MORE_TEXT)?.let(more::setText)
         paintParts()
         NoteStore.listeners += onStore
     }
@@ -129,6 +131,7 @@ class PageActivity : Activity() {
         super.onSaveInstanceState(out)
         out.putLong(ID, id)
         out.putBoolean(FRESH, fresh)
+        out.putString(MORE_TEXT, more.text.toString())
     }
 
     override fun onResume() {
@@ -138,6 +141,8 @@ class PageActivity : Activity() {
 
     override fun onPause() {
         save()
+        // Kutuda yazılıp artıya basılmadan çıkılan da kaybolmaz.
+        if (isFinishing && id != 0L) addMore(more.text.toString())
         if (isFinishing && fresh && blank() && id != 0L) {
             store(NoteStore.save(NoteStore.notes.filter { it.id != id }))
             id = 0
@@ -221,7 +226,10 @@ class PageActivity : Activity() {
                 keyboard = typing
                 handler.post {
                     paintParts()
-                    if (!typing) think() else if (body.hasFocus()) body.bringPointIntoView(body.selectionEnd)
+                    if (!typing) {
+                        paintGuess()
+                        think()
+                    } else if (body.hasFocus()) body.bringPointIntoView(body.selectionEnd)
                 }
             }
         }
@@ -244,7 +252,7 @@ class PageActivity : Activity() {
             setPadding(skin.dp(8), 0, skin.dp(8), 0)
             addView(skin.iconButton(R.drawable.ic_back, "Geri") { finish() }, skin.size(48, 48))
             addView(View(this@PageActivity), skin.size(0, 1, 1f))
-            addView(pick, skin.size(210, WRAP))
+            addView(pick, skin.size(minOf(210, resources.configuration.screenWidthDp - 120), WRAP))
             addView(View(this@PageActivity), skin.size(0, 1, 1f))
             lateinit var button: View
             button = skin.iconButton(R.drawable.ic_more, "Diğer") { menu(button) }
@@ -254,14 +262,17 @@ class PageActivity : Activity() {
 
     private fun buildTools(): View = skin.row().apply {
         setPadding(skin.dp(12), skin.dp(6), skin.dp(12), skin.dp(6))
+        // Dar ekranda ya da büyük yazıda simge yazının üstüne çıkar, hiçbiri kesilmez.
+        val tall = resources.configuration.run { screenWidthDp < 390 || fontScale > 1.05f }
         fun tool(icon: Int, name: String, strong: Boolean = false, onClick: () -> Unit) = addView(skin.row().apply {
             gravity = Gravity.CENTER
+            if (tall) orientation = LinearLayout.VERTICAL
             background = skin.ripple(if (strong) skin.box(skin.primaryContainer, 12) else null, 12)
-            addView(skin.icon(icon, if (strong) skin.onPrimaryContainer else skin.link), skin.size(19, 19, right = 5))
-            addView(skin.label(14, 700, if (strong) skin.onPrimaryContainer else skin.text, name).apply { setSingleLine() }, skin.size(WRAP, WRAP))
+            addView(skin.icon(icon, if (strong) skin.onPrimaryContainer else skin.link), skin.size(19, 19, right = if (tall) 0 else 5))
+            addView(skin.label(if (tall) 12 else 14, 700, if (strong) skin.onPrimaryContainer else skin.text, name).apply { setSingleLine() }, skin.size(WRAP, WRAP))
             contentDescription = name
             asButton(onClick)
-        }, skin.size(0, 48, 1f, left = 3, right = 3))
+        }, skin.size(0, if (tall) 54 else 48, 1f, left = 3, right = 3))
         tool(R.drawable.ic_box, "Madde") { item() }
         if (canSpeak) tool(R.drawable.ic_mic, "Sesle") { listen(BODY) }
         tool(R.drawable.ic_alarm, "Alarm") { if ((NoteStore.find(this@PageActivity.id)?.alarmAt ?: 0L) > 0) alarmMenu() else pickAlarm() }
@@ -323,7 +334,12 @@ class PageActivity : Activity() {
     private fun paintState(note: Note) {
         val on = note.waiting
         alarmChip.show(note.alarmAt > 0)
-        alarmChip.text = if (on) "Alarm ${formatWhen(note.dueAt)}" else "Alarm çaldı, ${formatWhen(note.alarmAt)}"
+        alarmChip.text = when {
+            on -> "Alarm ${formatWhen(note.dueAt)}"
+            note.alarm == AlarmState.MISSED -> "Alarm kaçırıldı, ${formatWhen(note.alarmAt)}"
+            note.alarm == AlarmState.RANG -> "Alarm çaldı, ${formatWhen(note.alarmAt)}"
+            else -> "Alarm kapalı, ${formatWhen(note.alarmAt)}"
+        }
         skin.paintChip(alarmChip, on)
     }
 
@@ -396,7 +412,8 @@ class PageActivity : Activity() {
 
     // ---------------- Kayıt ----------------
 
-    private fun blank() = title.text.isBlank() && body.text.isBlank() && extrasNow().isEmpty()
+    /** Yalnızca tahmin edilen başlık kaldıysa da not boştur. */
+    private fun blank() = (title.text.isBlank() || title.text.toString() == shown) && body.text.isBlank() && extrasNow().isEmpty()
 
     private fun changed() {
         dirty = true
@@ -449,6 +466,7 @@ class PageActivity : Activity() {
         val at = note.id
         Mind.ask(this, { it.title(text) to it.sort(text) }) { found ->
             val (name, sort) = found ?: return@ask
+            if (!isDestroyed) save()
             NoteStore.change(setOf(at)) {
                 if (Page.plain(it.text) != text) return@change it // bu arada yazı değişti, yeniden okunacak
                 val guessed = if (sort.idea >= sort.todo) Kind.IDEA else Kind.TODO
@@ -457,17 +475,21 @@ class PageActivity : Activity() {
             }
             if (isDestroyed) return@ask
             val now = NoteStore.find(at) ?: return@ask
-            if (keyboard || dirty) return@ask
-            filling = true
-            if (now.head.isEmpty()) {
-                shown = now.guess
-                title.setText(now.guess)
-            }
-            if (now.text != body.text.toString().trimEnd()) body.show(now.text)
-            filling = false
-            if (auto) kind = now.kind
+            if (now.text != body.text.toString().trimEnd()) keepCursor { body.show(now.text) }
+            if (auto && now.kind != Kind.ALARM) kind = now.kind
             paintKind()
+            // Yazarken başlık yerinden oynamaz; klavye kapanınca yenilenir.
+            if (!keyboard) paintGuess()
         }
+    }
+
+    private fun paintGuess() {
+        val note = NoteStore.find(id) ?: return
+        if (note.head.isNotEmpty() || dirty || note.guess == shown && title.text.isNotEmpty()) return
+        filling = true
+        shown = note.guess
+        title.setText(note.guess)
+        filling = false
     }
 
     private fun choose(picked: Kind) {
@@ -498,7 +520,9 @@ class PageActivity : Activity() {
         val text = Page.plain(note.text)
         Mind.ask(this, { it.organize(text) }) { topics ->
             working = false
-            if (isDestroyed) return@ask
+            if (isDestroyed || isFinishing) return@ask
+            // Model okurken yazılanlar dışarıda kalmasın: yeni haliyle bir daha okunur.
+            if (saved()?.let { Page.plain(it.text) } != text) return@ask organize()
             if (topics == null) return@ask tell("Bu telefonda düzenleme çalışmadı. Notun olduğu gibi duruyor.")
             if (topics.size == 1 && topics[0].parts.size < 2) return@ask tell("Bölünecek bir şey bulamadım, notun olduğu gibi kaldı")
             hideKeyboard()
@@ -646,6 +670,7 @@ class PageActivity : Activity() {
         const val TOGGLE = "arsiv"
         private const val FRESH = "yeni"
         private const val KIND = "tur"
+        private const val MORE_TEXT = "eklenecek"
         private const val TEXT = "yazi"
         private const val BODY = 1
         private const val MORE = 2

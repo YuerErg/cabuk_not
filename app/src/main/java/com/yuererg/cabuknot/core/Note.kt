@@ -45,6 +45,8 @@ data class Note(
     /** "Düzenle"den önceki yazı ve başlık; geri dönülebilsin diye saklanır. */
     val raw: String = "",
     val rawHead: String = "",
+    /** Şu anki yazı düzenlenmiş hal; ikinci kez düzenlenince ilk yazılan hal ezilmesin. */
+    val arranged: Boolean = false,
 ) {
     /** 1.9 öncesinin uzun notları da sayfada açılır. */
     val isPage get() = page || steps.isEmpty() && alarmAt == 0L && repeat == null && Page.long(text)
