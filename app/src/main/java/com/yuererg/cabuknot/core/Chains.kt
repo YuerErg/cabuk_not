@@ -38,7 +38,14 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
         // "duvarı zımparala, sonra boya" zincirdir; "boyamadan önce zımparala", "perdeleri yıkayıp as" tek iş de olabilir.
         val sure = parts.drop(1).any { it.linked } && !(turned != null && BEFORE.containsMatchIn(fold(said)) && parts.size == 2)
         if (!sure && parts.size < 3 && !scan.soft && turned == null) return null
-        return steps(text, m, parts, nowMs)?.let { Found(it, sure) }
+        val steps = steps(text, m, parts, nowMs) ?: return null
+        if (!scan.listed && !real(steps)) return null
+        // "çocukları okula bırakınca pazara geç": bir olaya bağlı tek iş de olabilir; saati sorulur, bölmek önerilir.
+        val event = steps.size == 2 && scan.event && steps[1].wait == 0L && steps[1].at == 0L
+        if (event && steps[0].text.none { it == ' ' }) return null
+        // Öneri de yerinde olmalı: "bandını çıkarıp batikonla sil" saatli tek iştir.
+        if (!sure && (steps.any { !does(it.text) } || steps.size == 2 && steps.any { it.at > 0 || it.wait > 0 })) return null
+        return Found(steps, sure && !event)
     }
 
     /**
@@ -69,6 +76,25 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
         return head + said(rest) + " sonra " + text.substring(job.first, job.last + 1)
     }
 
+    /** İlk adımda bir iş olmalı: "hocam (20 dk sonra ara)", "alarm kur (25 dk sonra)", "15.00te dersteyim (notları incele)" zincir değildir. */
+    private fun real(steps: List<Step>): Boolean {
+        if (steps.any { it.text == "Hatırlatma" }) return false
+        return does(steps[0].text)
+    }
+
+    /** Söz bir iş mi anlatıyor: içinde bilinen bir fiil var, durum ya da hatırlatma sözü değil. */
+    private fun does(step: String): Boolean {
+        val words = WORD.findAll(fold(step)).map { it.value }.toList()
+        if (words.any { STATE.matches(it) && it.dropLast(4).let { b -> b !in VERBS && b.dropLast(1) !in VERBS } } || REMINDS.containsMatchIn(fold(step))) return false
+        if (words.any { THIRD.matches(it) }) return false
+        return words.indices.any { k ->
+            val x = words[k]
+            if (x in NOT_DOING) return@any false
+            stem(x) in VERBS || OWN.matches(x) && x !in NOT_OWN || NEED.matches(x) || CAUSE.find(x)?.let { x.removeRange(it.range) in VERBS } == true ||
+                k == words.lastIndex && k > 0 && ACCUSATIVE.containsMatchIn(words[k - 1]) || x.length > 3 && x.endsWith("t") && x.dropLast(1) in VERBS || MADE.matches(x)
+        }
+    }
+
     private class Scan(val s: String) {
         val words = WORD.findAll(s).map { it.range }.toList()
         val out = ArrayList<Part>()
@@ -77,6 +103,7 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
         var cut = 0 // son sözcükten atılacak ek: "yıkayıp" → "yıka"
         var wait = 0L
         var linked = false
+        var event = false // "-ince", "-dikten": önceki söz iş gibi okundu
         var soft = false // "-ip": iki iş de olabilir, tek iş de
         var own = 0L // işin kendi süresi sonrakine geçer: "10 dk haşla, süz"
         val listed = FIRST.containsMatchIn(s) || THEN.findAll(s).count() > 1
@@ -177,8 +204,9 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
                 if (cur.isEmpty() && out.isNotEmpty() && word in ON_LEAVING) { link(0); i++; continue }
                 // "kuruyunca", "gelir gelmez", "bitince"
                 if (WHEN.containsMatchIn(word) && word !in NOT_WHEN) {
+                    if (cur.size == 1 && out.isEmpty()) event = true
                     if (word != "bitince" && !job && cur.isNotEmpty() && stem(word) in VERBS && stem(word) !in INTRANSITIVE && hasObject(i)) {
-                        cur += words[i]; cut = word.length - stem(word).length; job = true
+                        cur += words[i]; cut = word.length - stem(word).length; job = true; event = true
                     } else if (!settle(true)) return null
                     if (cur.isEmpty() && out.isEmpty()) return null
                     link(0); i++; continue
@@ -257,7 +285,7 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
             if (base !in VERBS || base in INTRANSITIVE || cur.size < 2) return false
             if (!hasObject(i)) return false
             cut = word.length - base.length
-            job = true
+            job = true; event = true
             return true
         }
 
@@ -376,6 +404,10 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
         private val NOW = Regex("(?i)(?:^|(?<=\\s))(?:şimdi|simdi|birazdan)\\s+")
         /** "asacağım", "asıcam", "asayım", "asalım", "asarım", "asıyorum", "asmalıyım" */
         private val OWN = Regex("[a-z]{1,}(?:[ae]ca[gk][iu]m|[ae]ce[gk][iu]m|[iu]?c[ae]m|[ae]y[iu]m|[ae]l[iu]m|[aeiu]r[iu]m|[iu]yorum|m[ae]l[iu]y[iu]m)")
+        private val STATE = Regex("[a-z]{2,}(?:[dt][ae]y[iu]m|[dt][ae]y[iu]z)|ol[a-z]*")
+        private val NOT_DOING = setOf("umarim", "hocam", "istemiyorum", "gozden", "kuru")
+        private val THIRD = Regex("[a-z]{2,}[iu]yor(?:lar)?")
+        private val REMINDS = Regex("$L(?:al[ae]?rm|hatirlat|uyar|bildir|haber\\s+ver|en\\s+gec|soyle(?:\\s+b[iı]r?)?$)")
         private val NOT_OWN = setOf("yarim", "bakim", "adim", "karim", "yerim", "birim", "verim", "tarim", "yarisim", "arim", "elim", "dilim", "salim", "alim", "halim", "yayim", "uyum", "durum", "yorum", "kurum", "oturum", "bilim", "iklim", "resim", "selim", "ekim", "krem", "cam", "onarim", "gerilim", "tasarim", "yatirim", "indirim", "bildirim", "akim", "yapim", "bolum", "islem", "dolabim", "sutyenim")
         private val BUT_FIRST = Regex("^(.+?)[\\s,]+(?:ama|fakat|lakin)\\s+((?=(?:.*\\s)?(?:simdi|(?<![dt][ae]n\\s)(?<!saat\\s)(?<!dk\\s)(?<!dakika\\s)(?<!gun\\s)once)$R).+)$")
         /** "1 saat sonra as, şimdi makineyi çalıştır", "kuruyunca at, ilk katı şimdi sür" */
@@ -406,7 +438,7 @@ internal class Chains(private val zone: ZoneId, private val read: (String) -> En
         private val UNSURE = setOf("yaz", "ara", "at", "ek", "kes", "dal", "yuz", "don", "kir", "gec", "bas", "sar", "tut", "kur", "as", "ac", "it", "or", "sor", "ov", "kaz", "kazi", "bak", "kos", "dik", "tara", "sat", "bol", "koy", "tak", "gom", "ez", "sik", "cek", "yor", "ic", "bic", "sal", "kap", "tani", "ye", "kuru", "soguk", "gozden", "bulasik", "servis", "kis", "git", "gel", "cak", "sok", "yik", "buda", "dizle", "sev", "coz", "ser", "soy", "marine")
         private val TIMED = Regex("\\d{1,2}[.:]\\d{2}|\\d'?\\s?[dt][ae]$R|${L}saat\\s+\\S|$L(?:sabah|oglen|ogle|ogleden|ikindi|aksam|aksamdan|aksamustu|gece|yarin|pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|haftaya|birde|ikide|ucte|dortte|beste|altida|yedide|sekizde|dokuzda|onda)$R|$L\\d{1,2}\\s+(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)")
         private val OWN_DAY = Regex("$L(?:yarin|bugun|pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|haftaya|obur\\s+gun|\\d{1,2}\\s+(?:ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik))")
-        private val NEVER = Regex("$L(?:her|hafta\\s?ici|saatte|dakikada|gunde|haftada|dedi|dediler|demis|demisti|degil|pardon|iptal|fikir|keske|olsa)$R")
+        private val NEVER = Regex("$L(?:her|arayla|hafta\\s?ici|saatte|dakikada|gunde|haftada|dedi|dediler|demis|demisti|degil|pardon|iptal|fikir|keske|olsa)$R")
         private val SUFFIX = Regex("(?:y?[iu]nc[ae]|y?[iu]p|[dt][iu]kt[ae]n)$")
 
         /** "yıkayıp" → "yıka", "edip" → "et". Uzunluk değişmeyecek biçimde: "ed" ile "et" aynı boydadır. */

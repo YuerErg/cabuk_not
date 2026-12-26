@@ -1,0 +1,218 @@
+çamaşırı at 1 saat sonra as|Z|çamaşırı at@-;as@+60
+1 saat sonra çamaşırları as ama önce makineyi şimdi çalıştır|Z|makineyi çalıştır@-;çamaşırları as@+60
+perdeleri yıkayıp as|O|perdeleri yıka@-;as@-
+bulasik makinesini calistir bitince bosalt|Z|bulasik makinesini calistir@-;bosalt@-
+1 saat sonra çamaşırı as|B|-
+toplantıdan sonra ahmeti ara|B|-
+arabayı yıkat ardından lastik havalarına baktır|Z|arabayı yıkat@-;lastik havalarına baktır@-
+ilaci ic yarim saat sonra kahvalti yap|Z|ilaci ic@-;kahvalti yap@+30
+hamuru yoğur 45 dk mayalansın sonra şekil ver yarım saat daha dinlensin fırına at|Z|hamuru yoğur@-;şekil ver@+45;fırına at@+30
+9da annemi ara 11de eczaneye ugra|B|-
+dolmayı sar tencereye diz kısık ateşte 50 dakika pişir altını kapat|O|dolmayı sar@-;tencereye diz@-;kısık ateşte 50 dakika pişir@-;altını kapat@+50
+sonra ararım seni|B|-
+saksıları sulayınca altlıklardaki suyu 20 dk sonra dök|Z|saksıları sula@-;altlıklardaki suyu 20 dk sonra dök@+20
+maç bitince köpeği gezdir|B|-
+yerleri sildikten sonra paspası yıkayıp as|Z|yerleri sil@-;paspası yıka@-;as@-
+once lavaboya kirec cozucu dok 15 dk beklet sonra fircala|Z|lavaboya kirec cozucu dok@-;fircala@+15
+Makarnanın suyunu koy kaynayınca makarnayı at 9 dakika sonra süz|Z|Makarnanın suyunu koy@-;makarnayı at@-;süz@+9
+projeyi derle testleri çalıştır geçerse pushla|O|projeyi derle@-;testleri çalıştır@-;geçerse pushla@-
+aksam 8de firini ac 15 dk isinsin borek tepsisini koy 35 dk sonra cikar|Z|firini ac@25.12 20.00;borek tepsisini koy@+15;cikar@+35
+halıyı sil kuruması için 4 saat bekle yerine ser|Z|halıyı sil@-;yerine ser@+240
+sobayi temizle sonra borulari tak en son yak|Z|sobayi temizle@-;borulari tak@-;yak@-
+ders biter bitmez kütüphaneye kitabı iade et|B|-
+camları silicem sonra da balkonu yıkıcam|Z|camları silicem@-;balkonu yıkıcam@-
+kireç sökücüyü kettle a koy 1 saat dursun dök iki kere durula|Z|kireç sökücüyü kettle a koy@-;dök@+60;iki kere durula@-
+pazartesi faturayı öde salı noterden randevu al|B|-
+antibiyotigi simdi ic 12 saat sonra bir daha ic|Z|antibiyotigi ic@-;bir daha ic@+720
+saçımı boyayacağım 35 dakika bekleyip durulayacağım|Z|saçımı boyayacağım@-;durulayacağım@+35
+fidani dik can suyunu ver 2 gun sonra tekrar sula|Z|fidani dik@-;can suyunu ver@-;tekrar sula@+2880
+kahve molasından sonra kodu incele|B|-
+yazıcıdan dilekçeyi çıkar imzala kaymakamlığa götür|O|yazıcıdan dilekçeyi çıkar@-;imzala@-;kaymakamlığa götür@-
+10 dk ip atla ardından 5 dk esne|Z|10 dk ip atla@-;5 dk esne@+10
+duştan çıkınca saçını kurutmayı unutma|B|-
+Çamaşırı at bir buçuk saat sonra kurutmaya al sonra da katla|Z|Çamaşırı at@-;kurutmaya al@+90;katla@-
+dişçiden sonra eczaneden ağrı kesici al|B|-
+matkapla delikleri ac dubelleri cak rafi vidala|O|matkapla delikleri ac@-;dubelleri cak@-;rafi vidala@-
+pilavın altını kapatınca 15 dk demlensin sofraya al|Z|pilavın altını kapat@-;sofraya al@+15
+önceden aradım sonra yine aradım açmadı|B|-
+suyu kapat muslugu sok contayi degistir geri tak suyu ac|O|suyu kapat@-;muslugu sok@-;contayi degistir@-;geri tak@-;suyu ac@-
+2 saat sonra fırından güveci çıkar|B|-
+guveci firina koy 2 saat sonra cikar|Z|guveci firina koy@-;cikar@+120
+telefonu şarja tak dolunca fişten çek|Z|telefonu şarja tak@-;fişten çek@-
+ocağı kapat 10 dk sonra da tencereyi dolaba koy|Z|ocağı kapat@-;tencereyi dolaba koy@+10
+kira elektrik su aidat yatacak|B|-
+yogurdu mayala 4 saat ellemeden dursun buzdolabina kaldir|Z|yogurdu mayala@-;buzdolabina kaldir@+240
+yağmur dinince arabayı yıka|B|-
+çizmeleri boyayacağım kuruyunca fırçalayacağım|Z|çizmeleri boyayacağım@-;fırçalayacağım@-
+sunumu hazırla peşine Elife gönder|Z|sunumu hazırla@-;Elife gönder@-
+14te toplantı 16da servis 18de spor|B|-
+derin dondurucudan eti cikar 5 saat sonra dogra|Z|derin dondurucudan eti cikar@-;dogra@+300
+markete gidince pil almayı unutma|B|-
+sonra bakarız şu musluk işine|B|-
+matematik calis 50 dk sonra 10 dk mola ver sonra fizige gec|Z|matematik calis@-;10 dk mola ver@+50;fizige gec@+10
+ilkin kabloları sök akabinde kasayı temizle daha sonra termal macunu yenile|Z|ilkin kabloları sök@-;kasayı temizle@-;termal macunu yenile@-
+leke çıkarıcıyı sık 10 dk sonra makineye at 2 saat sonra da as|Z|leke çıkarıcıyı sık@-;makineye at@+10;as@+120
+servis kombiye baktıktan sonra peteklerin havasını al|B|-
+peteklerin havasini al ardindan kombinin basincini kontrol et|Z|peteklerin havasini al@-;kombinin basincini kontrol et@-
+bebeğin mamasını ısıt ılıyınca ver|Z|bebeğin mamasını ısıt@-;ver@-
+akşam eve gidince çiçekleri sula|B|-
+Akşam 7de mercimeği koy yarım saat sonra blenderdan geçir|Z|mercimeği koy@25.12 19.00;blenderdan geçir@+30
+yarin sabah arabanin muayenesine git cikista kaskoyu yenile|Z|arabanin muayenesine git@26.12 09.00;kaskoyu yenile@-
+dün çamaşırı atıp asmayı unutmuşum|B|-
+dosyalari yedekle bitince bilgisayara format at sonra driverlari kur|Z|dosyalari yedekle@-;bilgisayara format at@-;driverlari kur@-
+marulu sirkeli suya koy 10 dk beklet yıkayıp salata yap|Z|marulu sirkeli suya koy@-;yıka@+10;salata yap@-
+agda yaptiktan 1 gun sonra kese yap|Z|agda yap@-;kese yap@+1440
+merdiveni kur ampulü değiştir merdiveni kaldır|O|merdiveni kur@-;ampulü değiştir@-;merdiveni kaldır@-
+3te kuaför 5te veli toplantısı|B|-
+tezgahı silikonla 24 saat su değdirme sonra ilk bulaşığı yıka|Z|tezgahı silikonla@-;ilk bulaşığı yıka@+1440
+kedinin yarasina merhemi sur 8 saat sonra yine sur yarin sabah veterineri ara|Z|kedinin yarasina merhemi sur@-;yine sur@+480;veterineri ara@26.12 09.00
+ya yemek yedikten sonra uyku bastırıyor|B|-
+yemekten sonra tansiyon ilacını al|B|-
+ekmek makinesine malzemeleri koy 3 saat sonra ekmegi al sogusun 1 saat sonra dilimle|Z|ekmek makinesine malzemeleri koy@-;ekmegi al@+180;dilimle@+60
+taslağı yaz bir gün dinlensin sonra düzelt|Z|taslağı yaz@-;düzelt@+1440
+motor yağını boşalt filtreyi değiştir yeni yağı koy 5 dk çalıştırıp seviyeye bak|O|motor yağını boşalt@-;filtreyi değiştir@-;yeni yağı koy@-;5 dk çalıştır@-;seviyeye bak@+5
+kızım okuldan gelince ödevine bak|B|-
+saat 11de sunucuyu kapat diski değiştir aç|O|sunucuyu kapat@25.12 11.00;diski değiştir@-;aç@-
+1 saat sonra ocağın altını kıs yarım saat sonra da kapat|Z|ocağın altını kıs@+60;kapat@+30
+duşakabini temizle sonrasında gideri aç|Z|duşakabini temizle@-;gideri aç@-
+bisikletin zincirini temizleyip yagla|O|bisikletin zincirini temizle@-;yagla@-
+pasta kekini pişir tamamen soğuyunca kremayı sür buzdolabında 4 saat beklet süsle|Z|pasta kekini pişir@-;kremayı sür@-;süsle@+240
+sınavdan 2 gün sonra notlara bak|B|-
+akvaryum filtresini yıka 2 gün sonra suyunu değiştir|Z|akvaryum filtresini yıka@-;suyunu değiştir@+2880
+camaşırı as kuruyunca topla utule dolaba yerlestir|Z|camaşırı as@-;topla@-;utule@-;dolaba yerlestir@-
+kopege hapini ver 1 saat sonra mamasini ver|Z|kopege hapini ver@-;mamasini ver@+60
+çayı koy|B|-
+çayı koy demlenince altını kapat|Z|çayı koy@-;altını kapat@-
+git araci al sonra annemleri havalimanindan al en son eve birak|Z|git araci al@-;annemleri havalimanindan al@-;eve birak@-
+akşamüstü fırını temizleme programına al bittikten 30 dk sonra içini sil|Z|fırını temizleme programına al@25.12 18.00;içini sil@+30
+ÇAMAŞIRLARI AYIR SONRA BEYAZLARI YIKA|Z|ÇAMAŞIRLARI AYIR@-;BEYAZLARI YIKA@-
+cilayı sür 20 dakika sonra parlat|Z|cilayı sür@-;parlat@+20
+kahvaltıdan sonra ilaç öğle yemeğinden sonra vitamin|B|-
+ilac saat 10da 2de 6da|B|-
+tırnak cilasını sür kuruyana kadar bekle sonra üst katı geç|Z|tırnak cilasını sür@-;üst katı geç@-
+toplantı notlarını temize çek ardından ekibe yolla en son takvime yeni tarih ekle|Z|toplantı notlarını temize çek@-;ekibe yolla@-;takvime yeni tarih ekle@-
+köfte harcını yoğurup yarım saat buzdolabında dinlendirip kızartacağım|Z|köfte harcını yoğur@-;kızartacağım@+30
+esyalari ort sonra boyaciyi ara|Z|esyalari ort@-;boyaciyi ara@-
+dişlerimi fırçalayıp yatıcam|O|dişlerimi fırçala@-;yatıcam@-
+kurabiye hamurunu yoğur 1 saat dolapta kalsın kes 12 dk pişir çıkarıp tel üstünde soğut|Z|kurabiye hamurunu yoğur@-;kes@+60;12 dk pişir@-;çıkar@+12;tel üstünde soğut@-
+kedi kumunu dök kabı yıka 2 saat güneşte kurusun yeni kum doldur|Z|kedi kumunu dök@-;kabı yıka@-;yeni kum doldur@+120
+servise araci birak 3 saat sonra ustayi ara aksam 6da teslim al|Z|servise araci birak@-;ustayi ara@+180;teslim al@25.12 18.00
+dün servise bıraktık bugün alacakmışız|B|-
+git kargoyu teslim al icini kontrol et bozuksa iade talebi ac|O|git kargoyu teslim al@-;icini kontrol et@-;bozuksa iade talebi ac@-
+dosyayı indir kurulum bitince yeniden başlat|Z|dosyayı indir@-;yeniden başlat@-
+Kıymayı kavur sonra domatesi ekle 20 dakika sonra altını kapat|Z|Kıymayı kavur@-;domatesi ekle@-;altını kapat@+20
+indirme bitince haber ver|B|-
+pazar günü 11de halıları balkona çıkar 2 saat havalansın döv içeri al|Z|halıları balkona çıkar@27.12 11.00;döv@+120;içeri al@-
+pazar kahvaltısı için sucuk yumurta simit|B|-
+kireçlenmiş duş başlığını sirkeye yatır sabaha kadar kalsın sabah 8de ovala tak|Z|kireçlenmiş duş başlığını sirkeye yatır@-;ovala@26.12 08.00;tak@-
+once faturayi ode sonra kirayi gonder en son aidati yatir|Z|faturayi ode@-;kirayi gonder@-;aidati yatir@-
+maasim yatinca kirayi gonder|B|-
+birazdan ütüyü fişe tak gömleği ütüle sonra fişi çek unutma|Z|ütüyü fişe tak@-;gömleği ütüle@-;fişi çek@-
+ütüyü fişte unutma|B|-
+receli 40 dk kaynat kavanozlara doldur ters cevir 1 gun sonra duzeltip kilere kaldir|Z|receli 40 dk kaynat@-;kavanozlara doldur@+40;ters cevir@-;duzelt@+1440;kilere kaldir@-
+reçel yapmayı bi ara deneyelim|B|-
+halıyı yıkamaya ver 3 gün sonra gidip al|Z|halıyı yıkamaya ver@-;gidip al@+4320
+mangalı yak köz olunca etleri diz|Z|mangalı yak@-;etleri diz@-
+hocadan onay alınca tezi bastır|B|-
+tezin çıktısını al ciltçiye bırak 2 gün sonra gidip al enstitüye teslim et|Z|tezin çıktısını al@-;ciltçiye bırak@-;gidip al@+2880;enstitüye teslim et@-
+20 dk sonra bulgurun altini kapat 10 dk demlensin karistir|Z|bulgurun altini kapat@+20;karistir@+10
+işten sonra kuru temizlemeye uğra|B|-
+çorbayı blenderdan geçirince tekrar 5 dk kaynat sonra servis et|Z|çorbayı blenderdan geçir@-;tekrar 5 dk kaynat@-;servis et@+5
+Bebeği yıka arkasından masaj yap sonra uyut|Z|Bebeği yıka@-;masaj yap@-;uyut@-
+banyodan sonra bebeğin kremini sür|B|-
+lastikleri soktur kisliklari taktir yazliklari bodruma indir|O|lastikleri soktur@-;kisliklari taktir@-;yazliklari bodruma indir@-
+yarın 2de arabayı servise bırak 2 saat sonra al|Z|arabayı servise bırak@26.12 14.00;al@+120
+fotosentez sunumu yarın mitoz ödevi cumaya|B|-
+saclara yag sur 2 saat sonra yika|Z|saclara yag sur@-;yika@+120
+saclarimi yikayip fon cekicem|O|saclarimi yika@-;fon cekicem@-
+dışarı çıkmadan köpeğin suyunu tazele|B|-
+kopegi gezdir donunce patilerini sil mamasini koy|Z|kopegi gezdir@-;patilerini sil@-;mamasini koy@-
+e imzayı yenile başvuruyu imzalayıp gönder 3 gün sonra durumunu sorgula|Z|e imzayı yenile@-;başvuruyu imzala@-;gönder@-;durumunu sorgula@+4320
+nüfus müdürlüğü vergi dairesi muhtarlık|B|-
+muhtardan ikametgah al sonra okula kayit yaptir|Z|muhtardan ikametgah al@-;okula kayit yaptir@-
+pr onaylanınca mergele|B|-
+ayakkabıları boya 15 dk sonra fırçala en son dolaba kaldır|Z|ayakkabıları boya@-;fırçala@+15;dolaba kaldır@-
+sunucuyu güncelle 5 dk sonra ayakta mı diye kontrol et|Z|sunucuyu güncelle@-;ayakta mı diye kontrol et@+5
+güncelleme sonrası yavaşladı bu telefon|B|-
+Fasulyeyi akşamdan ıslatayım sabah düdüklüye koyayım 25 dakika sonra altını kapatayım|Z|Fasulyeyi ıslatayım@25.12 19.00;düdüklüye koyayım@26.12 09.00;altını kapatayım@+25
+çamaşır suyu yumuşatıcı tablet bitmiş alınacak|B|-
+beyazları çamaşır suyuna bas 1 saat beklettikten sonra makineye at|Z|beyazları çamaşır suyuna bas@-;makineye at@+60
+makine durunca çamaşırları as|B|-
+buzlugu bosalt fisi cek buzlar eriyince icini sil 2 saat acik kalsin fisi tak|Z|buzlugu bosalt@-;fisi cek@-;icini sil@-;fisi tak@+120
+domates fidelerini saksıya aktar peşinden can suyu ver|Z|domates fidelerini saksıya aktar@-;can suyu ver@-
+yarin sabah 8de ac karnina kan ver ardindan kahvalti yap ogleden sonra sonuclara bak|Z|ac karnina kan ver@26.12 08.00;kahvalti yap@-;sonuclara bak@26.12 15.00
+tahlil sonuçları çıkınca doktora göster|B|-
+30 dk yürü peşine 15 dk mekik çek sonra duş al|Z|30 dk yürü@-;15 dk mekik çek@+30;duş al@+15
+orkideyi suya daldır 15 dk kalsın süzdür yerine koy|Z|orkideyi suya daldır@-;süzdür@+15;yerine koy@-
+gubreyi suya karistir bi gece beklesin yarin 10da domateslere dok|Z|gubreyi suya karistir@-;domateslere dok@26.12 10.00
+domatesleri sularken aklıma geldi gübre lazım|B|-
+saat 2de balığı al gelir gelmez temizleyip dolaba koy|Z|balığı al@25.12 14.00;temizle@-;dolaba koy@-
+aidati yatirdiktan sonra yoneticiye dekont at|O|aidati yatir@-;yoneticiye dekont at@-
+seminerden çıkınca annemi geri ara|B|-
+annemi ara sonra teyzemi en son da halami|Z|annemi ara@-;teyzemi@-;halami@-
+sonra konuşuruz şimdi çamaşır asıyorum|B|-
+önce mutfak sonra banyo en son salonu temizleyeceğim|Z|mutfak@-;banyo@-;salonu temizleyeceğim@-
+10 dk sonra yumurtayı ocaktan al soğuk suya tut soy|O|yumurtayı ocaktan al@+10;soğuk suya tut@-;soy@-
+turşu için salatalığı yıka bidona diz salamurayı dök 3 hafta beklet tadına bak|Z|turşu için salatalığı yıka@-;bidona diz@-;salamurayı dök@-;tadına bak@+30240
+alciyi karistir delige doldur yarim saat sonra spatulayla duzelt|Z|alciyi karistir@-;delige doldur@-;spatulayla duzelt@+30
+köpeği yıkayıp kurulayacağım sonra tırnaklarını keseceğim|Z|köpeği yıka@-;kurulayacağım@-;tırnaklarını keseceğim@-
+faturayı ödedim sonra dekont gelmedi|B|-
+pencereleri aç 15 dk sonra kapat kaloriferi yak|Z|pencereleri aç@-;kapat@+15;kaloriferi yak@-
+Fırını 200 dereceye ayarla ısınınca patatesleri sür yarım saat sonra çevir 15 dakika daha pişir çıkar|Z|Fırını 200 dereceye ayarla@-;patatesleri sür@-;çevir@+30;çıkar@+15
+annemin ilacini 8de ver 2 saat sonra tansiyonunu olc|Z|annemin ilacini ver@25.12 20.00;tansiyonunu olc@+120
+annemin ilacı 8de tansiyonu 10da|B|-
+önce markete uğra ordan çiçekçiye geç|Z|markete uğra@-;çiçekçiye geç@-
+yarin sabah 10da ehliyet icin fotograf cektir sonra saglik raporu al en son nufusa basvur|Z|ehliyet icin fotograf cektir@26.12 10.00;saglik raporu al@-;nufusa basvur@-
+dilekçeyi yaz imzalat 1 hafta sonra cevabını sor|Z|dilekçeyi yaz@-;imzalat@-;cevabını sor@+10080
+3te toplantıyı yap bitince notları paylaş|Z|toplantıyı yap@25.12 15.00;notları paylaş@-
+veritabanının yedeğini al migrasyonu çalıştır 10 dk izle sorun yoksa duyur|O|veritabanının yedeğini al@-;migrasyonu çalıştır@-;10 dk izle@-;sorun yoksa duyur@+10
+model egitimini baslat 6 saat sonra sonuclara bak|Z|model egitimini baslat@-;sonuclara bak@+360
+apk yı derle telefona atıp dene|O|apk yı derle@-;telefona at@-;dene@-
+balkonu yıka kuruyunca sandalyeleri çıkar akşam 7de mangalı kur|Z|balkonu yıka@-;sandalyeleri çıkar@-;mangalı kur@25.12 19.00
+krem karameli pişir soğusun 3 saat buzdolabında beklesin ters çevirip servis et|Z|krem karameli pişir@-;ters çevir@+180;servis et@-
+ameliyattan 2 gün sonra pansuman|B|-
+saat 4te camasirlari topla katla dolaplara yerlestir|O|camasirlari topla@25.12 16.00;katla@-;dolaplara yerlestir@-
+gömlekleri ütüleyip asarım sonra ayakkabıları boyarım|Z|gömlekleri ütüle@-;asarım@-;ayakkabıları boyarım@-
+kek yaptım sonra yedik çok güzeldi|B|-
+uyanınca ilaç içmeyi unutma|B|-
+ilacı aç karnına iç 45 dk hiçbir şey yeme sonra kahvaltını yap|Z|ilacı aç karnına iç@-;kahvaltını yap@+45
+damlayi gozune damlat 5 dk sonra merhemi sur 4 saat sonra damlayi tekrarla|Z|damlayi gozune damlat@-;merhemi sur@+5;damlayi tekrarla@+240
+oglum uyuyunca faturalari ode|B|-
+oğlumu uyut sonra faturaları öde|Z|oğlumu uyut@-;faturaları öde@-
+Kuru fasulyeyi ocağa koy iki saat sonra altına bak|Z|Kuru fasulyeyi ocağa koy@-;altına bak@+120
+kuşun kafesini temizleyince yemini suyunu koy|O|kafesini temizle@-;yemini suyunu koy@-
+zemini sil cilayi cek 1 gun kimse basmasin sonra halilari ser|Z|zemini sil@-;cilayi cek@-;halilari ser@+1440
+derz dolgusu silikon sünger mala|B|-
+ehliyet yenileme fotoğraf çektirmeyle başlıyor sonra nüfusa gidiliyormuş|B|-
+kahveyi demle 4 dk sonra süz termosa doldur|Z|kahveyi demle@-;süz@+4;termosa doldur@-
+misafirler gidince bulaşık|B|-
+cimleri bic kesilenleri torbala sonra sulamayi ac 20 dk sonra kapat|Z|cimleri bic@-;kesilenleri torbala@-;sulamayi ac@-;kapat@+20
+ağaçları buda dalları bağla belediyeyi ara alsınlar|O|ağaçları buda@-;dalları bağla@-;belediyeyi ara@-
+15 dk sonra ara beni|B|-
+kredi kartı ekstresine bak sonra borcu öde|Z|kredi kartı ekstresine bak@-;borcu öde@-
+ekstre kesildikten sonra öde|B|-
+formu doldur islak imza attir 2 gun sonra ogrenci islerinden belgeyi al|Z|formu doldur@-;islak imza attir@-;ogrenci islerinden belgeyi al@+2880
+deney raporunu yaz çıktı al yarın 9da hocanın odasına bırak|O|deney raporunu yaz@-;çıktı al@-;hocanın odasına bırak@26.12 09.00
+lehimi yap soğuyunca multimetreyle kontrol et|Z|lehimi yap@-;multimetreyle kontrol et@-
+kalorifer peteği boyandı kokusu 2 gün sonra geçer|B|-
+mayayı ılık suya koy 10 dk beklet köpürünce unu ekle yoğur|Z|mayayı ılık suya koy@-;unu ekle@+10;yoğur@-
+aşureyi pişir kaselere paylaştır soğuyunca süsle komşulara dağıt|Z|aşureyi pişir@-;kaselere paylaştır@-;süsle@-;komşulara dağıt@-
+1 saat sonra evden çık|B|-
+ocakta süt var 5 dakikaya bak|B|-
+camasir makinesinin filtresini temizle sonra bos programda sirkeyle calistir bitince kapagi acik birak|Z|camasir makinesinin filtresini temizle@-;bos programda sirkeyle calistir@-;kapagi acik birak@-
+yemlikleri yıka kurut yem doldur balkona as|O|yemlikleri yıka@-;kurut@-;yem doldur@-;balkona as@-
+kışlıkları indirip havalandır 1 gün balkonda kalsın dolaba as|Z|kışlıkları indir@-;havalandır@-;dolaba as@+1440
+perşembe yorgan al cuma halı ver|B|-
+bitince haber ver ben de sonra uğrarım|B|-
+cuma namazından sonra bankaya git|B|-
+bankadan dekont al sonra onu emlakciya gotur anahtari teslim al|Z|bankadan dekont al@-;onu emlakciya gotur@-;anahtari teslim al@-
+emlakçı aradı yarın gelin sonra bakarız dedi|B|-
+çekyatı sök taşı yeni evde kur|O|çekyatı sök@-;taşı@-;yeni evde kur@-
+buzdolabini tasidiktan 4 saat sonra fise tak|Z|buzdolabini tasi@-;fise tak@+240
+taşınmadan sonra adres değişikliği|B|-
+antrenmandan sonra protein|B|-
+hocam 20 dk sonra murat beyi ara|B|-
+alrm kur 25 dk sonra çayı süz|B|-
+15.05te kütüphanedeyim tık çıkmasın notları indir|B|-
+boya kuruyunca ikinci katı at|B|-
+umarım gece 23.00ten sonra gürültü kesilir|B|-

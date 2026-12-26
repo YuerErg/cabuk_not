@@ -2713,7 +2713,7 @@ daily her hafta içi 9.45te 5 dk önceden dürt beni|A|28.12 09.40|H12345|-|dail
 11de code review var|A|25.12 11.00|-|-|code review var|-
 v2.15 release notlarını yaz|Y|-|-|-|v2.15 release notlarını yaz|-
 45 dakikada bir ayağa kalk bel gitti|A|25.12 10.45|D45|-|ayağa kalk bel gitti|-
-toplantı 15.00ten 16.30a alındı ona göre haber ver|A|25.12 16.30|-|-|toplantı 15.00ten alındı ona göre haber ver|-
+toplantı 15.00ten 16.30a alındı ona göre haber ver|A|25.12 16.30|-|-|toplantı alındı ona göre haber ver|-
 side project: commit mesajlarından otomatik haftalık rapor çıkaran bi araç|F|-|-|-|side project: commit mesajlarından otomatik haftalık rapor çıkaran bi araç|-
 bugün 17den önce izin formunu İK ya yolla yoksa yıl sonu yanıcak|A|25.12 16.30|-|-|izin formunu İK ya yolla yoksa yıl sonu yanıcak|-
 localhost 8080de hata veriyor bi bak|Y|-|-|-|localhost 8080de hata veriyor bi bak|-
@@ -2838,7 +2838,7 @@ pilavda ölçü 1e 1.5 unutma|Y|-|-|-|pilavda ölçü 1e 1.5 unutma|-
 telefonu 15.2 sürümüne güncellemek lazım|Y|-|-|-|telefonu 15.2 sürümüne güncellemek lazım|-
 uygulamanın 2.15 sürümünü gece 1de yayına al|A|26.12 01.00|-|-|uygulamanın 2.15 sürümünü yayına al|-
 daire 12ye yanlışlıkla gelen faturayı bırak|Y|-|-|-|daire 12ye yanlışlıkla gelen faturayı bırak|-
-daire 5teki teyzeye 5te anahtarı bırak|A|25.12 17.00|-|-|daire teyzeye 5te anahtarı bırak|-
+daire 5teki teyzeye 5te anahtarı bırak|A|25.12 17.00|-|-|daire 5teki teyzeye anahtarı bırak|-
 kitapta 145. sayfada kalmışım ayraç koy|Y|-|-|-|kitapta 145. sayfada kalmışım ayraç koy|-
 sayfa 19 ile 23 arasını 20.00de oku|A|25.12 20.00|-|-|sayfa 19 ile 23 arasını oku|SESSIZ
 çocuk odasına gece lambası alınacak|Y|-|-|-|çocuk odasına gece lambası alınacak|-
@@ -3150,16 +3150,16 @@ yarın değil öbür gün sabah 9 buçukta servise arabayı bırak|A|27.12 09.30
 öbür cumartesi 13te düğün|A|02.01 13.00|-|-|düğün|-
 iki gün sonrası için sabah koşusu kur|A|27.12 09.00|-|-|için koşusu kur|-
 pazartesi 10da müdürle görüşme, 15 dk önce ve tam saatinde çalsın|A|28.12 09.45;28.12 10.00|-|-|müdürle görüşme çalsın|-
-akşam 7de fırını aç 20 dakika sonra börekleri at|A|25.12 19.00;25.12 19.20|-|-|fırını aç|-
+akşam 7de fırını aç 20 dakika sonra börekleri at|A|25.12 19.00|-|-|akşam 7de fırını aç 20 dakika sonra börekleri at|-
 bugün 5te çık, trafik varsa diye yarım saat erken haber ver|A|25.12 16.30|-|-|5te çık, trafik varsa diye|-
 akşam 6 ile 8 arasında kurye gelecek evde ol|A|25.12 18.00|-|-|akşam 6 ile 8 arasında kurye gelecek evde ol|-
 yarın 14-16 arası internet kurulumu|A|26.12 14.00|-|-|14-16 arası internet kurulumu|-
 28 aralık 2 ocak arası her gün 9.00da komşunun kedisini besle|A|28.12 09.00|H1234567>02.01|-|komşunun kedisini besle|-
 yılbaşından sonraki ilk iş günü 9da sigorta poliçesini yenile|A|04.01 09.00|-|-|sigorta poliçesini yenile|-
 alarm çalmasın sadece yazıyla 16.20de fırındaki keki hatırlat|A|25.12 16.20|-|S|yazıyla fırındaki keki|-
-önce 3te bankaya git sonra da eve dönerken ekmek al|A|25.12 15.00|-|-|önce bankaya git sonra da eve dönerken ekmek al|-
+önce 3te bankaya git sonra da eve dönerken ekmek al|A|25.12 15.00|-|-|önce 3te bankaya git sonra da eve dönerken ekmek al|-
 ayın 28inde ve 30unda 11de tahsilat araması|A|28.12 11.00;30.12 11.00|-|-|tahsilat araması|-
-yarın değil haftaya cumartesi 12de nikah, iki saat önce hazırlanmaya başla diye çal|A|02.01 10.00|-|-|12de nikah, hazırlanmaya başla diye çal|-
+yarın değil haftaya cumartesi 12de nikah, iki saat önce hazırlanmaya başla diye çal|A|02.01 10.00|-|-|haftaya cumartesi 12de nikah, hazırlanmaya başla diye çal|-
 bugün öğleden sonra ikiyle üç arası bir ara değil tam ikide ara Nesrini|A|25.12 14.00|-|-|öğleden sonra ikiyle üç arası bir ara değil ara Nesrini|-
 salıları hariç her gün 10.45te bitkisel çay|A|25.12 10.45|H134567|-|bitkisel çay|SESSIZ
 ayda bir, ayın 3ünde saat 21de sayaç fotoğrafı çek|A|03.01 21.00|M3|-|sayaç fotoğrafı çek|SESSIZ
@@ -3169,7 +3169,7 @@ bir sonraki ayın ikinci salısı 14te apartman toplantısı|A|12.01 14.00|-|-|b
 yarım saat sonra değil yarım gün sonra ara beni|A|25.12 22.00|-|-|ara beni|-
 cumartesileri ve ayrıca çarşambaları 19.30da yüzme|A|26.12 19.30|H36|-|yüzme|-
 hergun 12ye ceyrek kala ogle yemegini isit|A|25.12 11.45|H1234567|-|ogle yemegini isit|-
-30u çarşamba akşam 8 buçukta, olmadı 31inde aynı saatte Tolgayla buluş|A|30.12 20.30|-|-|30u , olmadı 31inde aynı saatte Tolgayla buluş|-
+30u çarşamba akşam 8 buçukta, olmadı 31inde aynı saatte Tolgayla buluş|A|30.12 20.30;31.12 20.30|-|-|30u, olmadı Tolgayla buluş|-
 cuma namazından sonra babamı al|Y|-|-|-|cuma namazından sonra babamı al|-
 yarn 15,30da dişçiyi ara|A|26.12 15.30|-|-|dişçiyi ara|-
 ııı şey yarın sabah dokuzda muhasebeciyi aramam lazım hatırlatır mısın|A|26.12 09.00|-|-|ııı şey muhasebeciyi aramam lazım|-
@@ -3288,7 +3288,7 @@ Sabaha karşı beşte kalkmam gerekiyor yarın balığa gidiyoruz|A|26.12 05.00|
 gece yarsı 00.30da serumu kontrl|A|26.12 00.30|-|-|gece yarsı serumu kontrl|-
 bu akşam on buçukta kombiyi kısmayı hatırlat bana olur mu|A|25.12 22.30|-|-|kombiyi kısmayı|-
 tolantı 14.00te 15 dk önce haber vr|A|25.12 13.45|-|-|tolantı 14.00te haber vr|-
-Dersim üçte başlıyor bitince yani dört buçukta Emre'yi arayacağım|A|25.12 16.30|-|-|Dersim üçte başlıyor bitince yani Emre'yi arayacağım|-
+Dersim üçte başlıyor bitince yani dört buçukta Emre'yi arayacağım|A|25.12 16.30|-|-|Dersim başlıyor bitince Emre'yi arayacağım|-
 yarın akşam yemeği hazırlarken annemi aramayı hatırlat|Y|-|-|-|yarın akşam yemeği hazırlarken annemi aramayı hatırlat|-
 eve varınca klimyı aç|Y|-|-|-|eve varınca klimyı aç|-
 Hava düzelince halıları balkonda yıkayalım diye bir not düş|Y|-|-|-|Hava düzelince halıları balkonda yıkayalım diye bir not düş|-
@@ -3330,7 +3330,7 @@ on beş gün sonra saat on birde diş teli kontrolü varmış yaz bunu|A|09.01 1
 her akşm yatarken telefnu şarja tak|Y|-|-|-|her akşm yatarken telefnu şarja tak|-
 her sabah işe çıkmadan balık yemi vermeyi hatırlat saat sekizde|A|26.12 08.00|H1234567|-|sabah işe çıkmadan balık yemi vermeyi|-
 pazar hariç her gün 19.00 köpek yürüyüşü|A|25.12 19.00|H123456|-|köpek yürüyüşü|-
-ayda bir değil haftada bir pazartesi sabahı çöp konteynerini kapıya çıkaracağım|A|28.12 09.00|H1|-|ayda bir değil çöp konteynerini kapıya çıkaracağım|-
+ayda bir değil haftada bir pazartesi sabahı çöp konteynerini kapıya çıkaracağım|A|28.12 09.00|H1|-|çöp konteynerini kapıya çıkaracağım|-
 gün aşırı sabah 9da orkideye buz koy|A|26.12 09.00|D2880|-|orkideye buz koy|-
 akşama doğru gibi bir şeyler vardı ha evet altı gibi pide siparişi vereceğiz|A|25.12 18.00|-|-|akşama doğru gibi bir şeyler vardı ha evet pide siparişi vereceğiz|-
 saat15.30 da dğil 16.30da çıkş yap otelden|A|25.12 16.30|-|-|çıkş yap otelden|-
@@ -3544,7 +3544,7 @@ işten çıkmadan önce bilgisayarı güncellemeye bırak|A|25.12 17.30|-|-|bilg
 öğle arası bitince raporu gönder|A|25.12 13.00|-|-|raporu gönder|-
 her sabah uyanınca bir bardak su|A|26.12 09.00|H1234567|-|bir bardak su|-
 hafta içi öğle aralarında yürüyüşe çık|A|25.12 12.30|H12345|-|aralarında yürüyüşe çık|SESSIZ
-her gece yatmadan diş plağını tak|A|25.12 22.00|H1234567|-|yatmadan diş plağını tak|-
+her gece yatmadan diş plağını tak|Y|-|-|-|her gece yatmadan diş plağını tak|-
 salı günü akşam yemeğini hazırlarken mercimeği de ıslat|Y|-|-|-|salı günü akşam yemeğini hazırlarken mercimeği de ıslat|-
 yarın kahvaltıdan sonra pazara inilecek|Y|-|-|-|yarın kahvaltıdan sonra pazara inilecek|-
 maç bitince halısaha parasını topla|Y|-|-|-|maç bitince halısaha parasını topla|-
@@ -3729,7 +3729,7 @@ musteri 250 verdi 180 tuttu 70 borcum kaldi|Y|-|-|-|musteri 250 verdi 180 tuttu 
 lastikleri kisliga cevirmeyi haftaya birakma|Y|-|-|-|lastikleri kisliga cevirmeyi haftaya birakma|-
 2 saatte bir mola ver bel tutuldu|A|25.12 12.00|D120|-|mola ver bel tutuldu|SESSIZ
 durakta sırayı telefondan takip eden bir sistem kurulsa kavga biter|F|-|-|-|durakta sırayı telefondan takip eden bir sistem kurulsa kavga biter|-
-muayene 12 ocakta bitiyor bir hafta önce sabah hatırlat|A|05.01 09.00|-|-|muayene 12 ocakta bitiyor|-
+muayene 12 ocakta bitiyor bir hafta önce sabah hatırlat|A|05.01 09.00|-|-|muayene bitiyor|-
 28 aralık 09.45 asliye hukuk 3 duruşması|A|28.12 09.45|-|-|asliye hukuk 3 duruşması|-
 istinaf suresi 2 hafta, gerekceli karar teblig edilince baslayacak|Y|-|-|-|istinaf suresi 2 hafta, gerekceli karar teblig edilince baslayacak|-
 çarşamba günü saat on birde müvekkil Nermin Hanım ofise gelecek|A|30.12 11.00|-|-|müvekkil Nermin Hanım ofise gelecek|-
@@ -3941,9 +3941,9 @@ yıllık olarak 30 aralıkta 11.00de domain yenile|A|30.12 11.00|YIL|-|domain ye
 evlilik yıldönümümüz 8 haziran, her sene akşam 6da hatırlat|A|08.06 18.00|YIL|-|evlilik yıldönümümüz|-
 3 saatte bir su iç|A|25.12 13.00|D180|-|su iç|SESSIZ
 her 40 dakikada bir ayağa kalk|A|25.12 10.40|D40|-|ayağa kalk|-
-saat 5te ara dedim ya 6 olsun|A|25.12 18.00|-|-|ara|-
-yarın 8de kaldır, yok yok 8 buçukta kaldır|A|26.12 08.30|-|-|kaldır, yok yok 8 buçukta kaldır|-
-pazartesi toplantı 10da değil 11.30da olacak|A|28.12 11.30|-|-|toplantı olacak|-
+saat 5te ara dedim ya 6 olsun|A|25.12 18.00|-|-|ara ya|-
+yarın 8de kaldır, yok yok 8 buçukta kaldır|A|26.12 08.30|-|-|kaldır, kaldır|-
+pazartesi toplantı 10da değil 11.30da olacak|A|28.12 11.30|-|-|pazartesi toplantı olacak|-
 19.00da yemeğe çıkıyoruz, pardon 19.45|A|25.12 19.45|-|-|yemeğe çıkıyoruz|-
 yarın 14.00 iptal 16.00da buluşalım diye yazdı onu kur|A|26.12 16.00|-|-|buluşalım diye yazdı onu kur|-
 alarmı akşam yediye kur sekize değil|A|25.12 19.00|-|-|alarmı kur sekize değil|-
@@ -3974,7 +3974,7 @@ bugün 9da diziyi izle|A|25.12 21.00|-|-|diziyi izle|SESSIZ
 onu on geçe kahve molası|A|25.12 10.10|-|-|kahve molası|SESSIZ
 carsamba 13 te sgk ya gidilecek unutma|A|30.12 13.00|-|-|sgk ya gidilecek unutma|-
 ayın 31inde gece 12ye 5 kala piyango sonucuna bak|A|31.12 23.55|-|-|piyango sonucuna bak|-
-düğün 9 ocakta, iki gün önce saat 6da takım elbiseyi al|A|07.01 18.00|-|-|düğün 9 ocakta, takım elbiseyi al|-
+düğün 9 ocakta, iki gün önce saat 6da takım elbiseyi al|A|07.01 18.00|-|-|takım elbiseyi al|-
 yarın hem 10da hem 10 buçukta uyandır|A|26.12 10.00;26.12 10.30|-|-|uyandır|-
 28i ve 30u saat 17de fizik tedavi|A|28.12 17.00;30.12 17.00|-|-|fizik tedavi|-
 her sabah 8de ve her akşam 8de şeker ölç|A|25.12 20.00;26.12 08.00|H1234567|-|şeker ölç|-
@@ -4235,10 +4235,10 @@ dersteyim 14.20de ses yok sadece yazı: otobüs kartına bakiye|A|25.12 14.20|-|
 yarın 18.00de zırlamasın bildirim düşsün yeter kedinin maması|A|26.12 18.00|-|S|zırlamasın kedinin maması|-
 ev ahalisi uyanmasın diye 6.15te yalnız bildirimle haber ver, servise yetişmem lazım|A|26.12 06.15|-|S|ev ahalisi uyanmasın , servise yetişmem lazım|-
 toplantı bitince değil pazartesi öğle arasında tutanağı imzala|A|28.12 12.30|-|-|toplantı bitince değil tutanağı imzala|-
-banka 5te kapanıyor 4te çık diye hatırlat|A|25.12 16.00|-|-|banka 5te kapanıyor çık|-
+banka 5te kapanıyor 4te çık diye hatırlat|A|25.12 16.00|-|-|banka 5te kapanıyor çık diye|-
 eczane 7de kapanıyormuş, yarım saat önce uyar ilacı alayım|A|25.12 18.30|-|-|eczane 7de kapanıyormuş, uyar ilacı alayım|-
 maç 8de başlıyor 7 buçukta pizzayı söyle|A|25.12 19.30|-|-|maç 8de başlıyor pizzayı söyle|-
-toplantı 3te değil 4te, 4te hatırlat|A|25.12 16.00|-|-|toplantı , 4te|-
+toplantı 3te değil 4te, 4te hatırlat|A|25.12 16.00|-|-|toplantı 4te|-
 yarın 9da dişçi var, bir saat önce haber ver|A|26.12 08.00|-|-|yarın 9da dişçi var|-
 pazartesi 14.00te sunum var bir gün önceden akşam 8de hatırlat|A|27.12 20.00|-|-|sunum var|-
 uçak salı 06.40ta, 3 saat önce kaldır beni|A|29.12 03.40|-|-|uçak salı 06.40ta, kaldır beni|-
@@ -4246,8 +4246,8 @@ yarın değil pazar sabah 10da halı sahaya gideceğiz|A|27.12 10.00|-|-|halı s
 film 21.15te, 20 dakika önce patlamış mısır yap|A|25.12 20.55|-|-|film 21.15te, patlamış mısır yap|-
 cumartesi düğün 7de başlıyor, 5te hazırlanmaya başla|A|26.12 17.00|-|-|cumartesi düğün 7de başlıyor, hazırlanmaya başla|-
 çarşamba günü saat 11de kira, salı akşamı 9da parayı çek|A|29.12 21.00|-|-|çarşamba günü saat 11de kira, parayı çek|-
-sınav 30unda saat 10da, bir hafta önce değil 2 gün önce hatırlat|A|28.12 10.00|-|-|sınav , bir hafta önce değil|-
-yarin 3te degil 5te gelcekmis usta, 5te evde ol|A|26.12 17.00|-|-|gelcekmis usta, 5te evde ol|-
+sınav 30unda saat 10da, bir hafta önce değil 2 gün önce hatırlat|A|28.12 10.00|-|-|sınav|-
+yarin 3te degil 5te gelcekmis usta, 5te evde ol|A|26.12 17.00|-|-|5te gelcekmis usta, evde ol|-
 akşam 8 gibi babam gelecek ondan 1 saat önce yemeği ocağa koy|A|25.12 19.00|-|-|akşam 8 gibi babam gelecek yemeği ocağa koy|-
 her sabah 7de vitamin, 5 ocağa kadar|A|26.12 07.00|H1234567>05.01|-|vitamin|-
 pazartesiden cumaya her gün 8.30da servisi bekle|A|28.12 08.30|H12345|-|servisi bekle|-
@@ -4257,7 +4257,7 @@ yılbaşından bir gün önce öğlen 1de hindiyi fırına ver|A|31.12 13.00|-|-
 ayın 28inde saat 5te fatura son gün, 27sinde akşam 7de öde|A|27.12 19.00|-|-|ayın 28inde saat 5te fatura son gün, öde|-
 salı 3te randevu var 2 saat önceden söyle|A|29.12 13.00|-|-|salı 3te randevu var söyle|-
 yarın saat on beş otuzda veli toplantısı|A|26.12 15.30|-|-|veli toplantısı|-
-akşam yedi buçukta kursa gidecektim ama sekize alındı sekizde hatırlat|A|25.12 20.00|-|-|akşam yedi buçukta kursa gidecektim ama sekize alındı|-
+akşam yedi buçukta kursa gidecektim ama sekize alındı sekizde hatırlat|A|25.12 20.00|-|-|kursa gidecektim ama sekize alındı|-
 market 10da kapanıyor, kapanmadan 45 dakika önce süt al diye çal|A|25.12 21.15|-|-|market 10da kapanıyor, süt al diye çal|-
 9da kalkan otobüs için yarın 8e çeyrek kala evden çık|A|26.12 07.45|-|-|9da kalkan otobüs için evden çık|-
 perşembe öğlen 12de teslim, çarşamba gece 11de son kontrol yap|A|30.12 23.00|-|-|perşembe öğlen 12de teslim, son kontrol yap|-
@@ -4269,7 +4269,7 @@ yarın sabah 8de ve akşam 8de antibiyotik|A|26.12 08.00;26.12 20.00|-|-|antibiy
 28inden 31ine kadar her gün öğlen 1de kediyi besle|A|28.12 13.00|H1234567>31.12|-|kediyi besle|-
 4 ocaktan itibaren her pazartesi 18.00de ingilizce kursu|A|04.01 18.00|H1|-|ingilizce kursu|-
 her ayın 1inde sabah 10da aidat|A|01.01 10.00|M1|-|aidat|-
-doğum günü 2 ocakta, bir gün önce saat 6da pasta siparişini ver|A|01.01 18.00|-|-|doğum günü 2 ocakta, pasta siparişini ver|-
+doğum günü 2 ocakta, bir gün önce saat 6da pasta siparişini ver|A|01.01 18.00|-|-|pasta siparişini ver|-
 fırın 1 saat sonra bitecek, bitmeden 10 dk önce bak|A|25.12 10.50|-|-|fırın 1 saat sonra bitecek, bak|-
 40 dk sonra değil 25 dk sonra çayı kontrol et|A|25.12 10.25|-|-|çayı kontrol et|SESSIZ
 bir buçuk saat sonra toplantı var, 15 dakika kala uyar|A|25.12 11.15|-|-|bir buçuk saat sonra toplantı var|-
@@ -4294,7 +4294,7 @@ salıları ve perşembeleri 7 buçukta pilates, akşam olan|A|29.12 19.30|H24|-|
 her cumartesi 11de çiçekleri sula pazar günü değil|A|26.12 11.00|H6|-|çiçekleri sula pazar günü değil|SESSIZ
 pazar hariç her gün 10 buçukta dükkanın kepengini kontrol et|A|25.12 10.30|H123456|-|dükkanın kepengini kontrol et|-
 çarşamba dışında hafta içi 5te çocuğu etütten al|A|25.12 17.00|H1245|-|çocuğu etütten al|-
-önümüzdeki 10 gün her akşam 8de şurup|A|25.12 20.00|H1234567>03.01|-|önümüzdeki şurup|-
+önümüzdeki 10 gün her akşam 8de şurup|A|25.12 20.00|H1234567>03.01|-|şurup|-
 15 ocağa kadar iş günleri 8.45te kart bas|A|28.12 08.45|H12345>15.01|-|kart bas|-
 yarından sonraki gün sabah 8de oruç değil kahvaltı hazırla|A|27.12 08.00|-|-|oruç değil kahvaltı hazırla|-
 öbür gün 4te noterde ol|A|27.12 16.00|-|-|noterde ol|-
@@ -4303,7 +4303,7 @@ geçen salı kaçırdım, bu salı saat 1de aşıya git|A|29.12 13.00|-|-|geçen
 2 ocak cumartesi öğlen 12de taşınma, 1 ocakta akşam 6da kolileri bitir|A|01.01 18.00|-|-|2 ocak cumartesi öğlen 12de taşınma, kolileri bitir|-
 müdür 11de dedi sonra 11 buçuğa attı, ona göre kur|A|25.12 11.30|-|-|müdür 11de dedi sonra attı, ona göre kur|-
 yarın 2 ile 3 arası kurye gelecek, 2de hazır ol|A|26.12 14.00|-|-|2 ile 3 arası kurye gelecek, 2de hazır ol|-
-pazartesi sabah 7de uyanayım 6da değil|A|28.12 07.00|-|-|uyanayım 6da değil|-
+pazartesi sabah 7de uyanayım 6da değil|A|28.12 07.00|-|-|uyanayım|-
 bu gece 1de sunucuya bak|A|26.12 01.00|-|-|sunucuya bak|-
 cumayı cumartesiye bağlayan gece 2de maçı aç|A|26.12 02.00|-|-|cumartesiye bağlayan maçı aç|-
 saat 17.45 vapuru için 17.10da işten çık|A|25.12 17.10|-|-|saat 17.45 vapuru için işten çık|-
@@ -4323,21 +4323,21 @@ ayın son günü akşam 5te sayaç fotoğrafını at|A|31.12 17.00|-|-|sayaç fo
 her ayın 15inde 12de kredi taksiti, 14ünde değil|A|15.01 12.00|M15|-|kredi taksiti, 14ünde değil|-
 her yıl 3 martta sabah 9da annemlerin yıl dönümü|A|03.03 09.00|YIL|-|annemlerin yıl dönümü|-
 yarın 5te toplantı biter, 5 buçukta hocaya mail at|A|26.12 17.30|-|-|yarın 5te toplantı biter, hocaya mail at|-
-mesai 6da biter ama ben bugün 4te çıkacağım 4e on kala bilgisayarı kapat de|A|25.12 15.50|-|-|mesai 6da biter ama ben 4te çıkacağım bilgisayarı kapat de|-
-saat 9da açılan randevu sistemine girmek için 8.55te uyar, pazartesi|A|28.12 08.55|-|-|saat 9da açılan randevu sistemine girmek için|-
+mesai 6da biter ama ben bugün 4te çıkacağım 4e on kala bilgisayarı kapat de|A|25.12 15.50|-|-|mesai 6da biter ama ben bugün 4te çıkacağım bilgisayarı kapat de|-
+saat 9da açılan randevu sistemine girmek için 8.55te uyar, pazartesi|A|28.12 08.55|-|-|pazartesi saat 9da açılan randevu sistemine girmek için uyar|-
 e-devlet randevusu gece 00.00da açılıyor 23.58de hazır ol|A|25.12 23.58|-|-|e-devlet randevusu gece 00.00da açılıyor hazır ol|-
 pazar 3te halam geliyor pazar 12de evi süpür|A|27.12 12.00|-|-|pazar 3te halam geliyor evi süpür|-
 salı 4te diyetisyen perşembe 4te psikolog|A|29.12 16.00;31.12 16.00|-|-|diyetisyen|-
 hem bugün hem pazartesi 2de depoyu say|A|25.12 14.00;28.12 14.00|-|-|depoyu say|-
 toplantıdan 10 dk önce hatırlat, toplantı 15.20de|A|25.12 15.10|-|-|toplantıdan , toplantı 15.20de|-
 14.00 dersine 1 saat 20 dakika kala yola çık|A|25.12 12.40|-|-|14.00 dersine yola çık|-
-iftira değil gerçekten yarın 8de kalkacağım, alarm 07.45|A|26.12 07.45|-|-|iftira değil gerçekten 8de kalkacağım, alarm|-
+iftira değil gerçekten yarın 8de kalkacağım, alarm 07.45|A|26.12 07.45|-|-|iftira değil gerçekten yarın 8de kalkacağım, alarm|-
 son başvuru 31 aralık 17.00, ben 30unda 3te göndereyim|A|30.12 15.00|-|-|son başvuru 31 aralık 17.00, ben göndereyim|-
-başvuru 5 ocakta kapanıyor, kapanmadan iki gün önce sabah 10da bak|A|03.01 10.00|-|-|başvuru 5 ocakta kapanıyor, bak|-
+başvuru 5 ocakta kapanıyor, kapanmadan iki gün önce sabah 10da bak|A|03.01 10.00|-|-|bak|-
 kampanya pazar bitiyor cumartesi öğlen alayım montu|A|26.12 12.30|-|-|kampanya pazar bitiyor alayım montu|-
 yarın 4te maç var ama ben 3te arkadaşı alacağım|A|26.12 15.00|-|-|yarın 4te maç var ama ben arkadaşı alacağım|-
 sinema 9 seansı, 8i çeyrek geçe evden çık|A|25.12 20.15|-|-|sinema 9 seansı, evden çık|-
-salı gününün bir gün öncesinde 10 buçukta evrakları imzalat|A|28.12 10.30|-|-|salı gününün, evrakları imzalat|-
+salı gününün bir gün öncesinde 10 buçukta evrakları imzalat|A|28.12 10.30|-|-|gününün evrakları imzalat|-
 29u salı saat 11de elektrik kesintisi, yarım saat öncesinde telefonları şarj et|A|29.12 10.30|-|-|29u salı saat 11de elektrik kesintisi, telefonları şarj et|-
 yarınki 3 randevusu iptal, onun yerine pazartesi 3te git|A|28.12 15.00|-|-|yarınki 3 randevusu iptal, onun yerine git|-
 pilav 20 dakikada pişer 18 dakika sonra altını kapat|A|25.12 10.18|-|-|pilav 20 dakikada pişer altını kapat|-
@@ -4363,7 +4363,7 @@ pazartesi günü öğlen on ikiye beş kala yemek siparişi ver|A|28.12 11.55|-|
 ya salı mı demiştim çarşamba olacak çarşamba sabah sekizde kombi bakımı|A|30.12 08.00|-|-|ya salı mı demiştim çarşamba olacak kombi bakımı|-
 hmm akşam yedide yok pardon yedi buçukta fırını aç|A|25.12 19.30|-|-|hmm fırını aç|-
 iki buçukta hocanın odasına uğra, odası 4te kapanıyor|A|25.12 14.30|-|-|hocanın odasına uğra, odası 4te kapanıyor|-
-noter 12de öğle arasına giriyor 11de orada olmam lazım pazartesi|A|28.12 11.00|-|-|noter 12de öğle arasına giriyor orada olmam lazım|-
+noter 12de öğle arasına giriyor 11de orada olmam lazım pazartesi|A|28.12 11.00|-|-|noter pazartesi 12de öğle arasına giriyor orada olmam lazım|-
 her pazartesi 10daki toplantıdan 15 dakika önce kahve al|A|28.12 09.45|H1|-|kahve al|-
 her salı 8de çöp kamyonu geçiyor, pazartesi geceleri 11de çöpü çıkar|A|28.12 23.00|H1|-|her salı 8de çöp kamyonu geçiyor, çöpü çıkar|-
 ayın 1i tatil olduğu için aidatı 31inde 2de yatır|A|31.12 14.00|-|-|ayın 1i tatil olduğu için aidatı yatır|-
@@ -4376,20 +4376,20 @@ yarın uçağım 14.05te, check in için bugün 14.05te hatırlat|A|25.12 14.05|
 tam bir hafta sonra bu saatte filtreyi değiştir|A|01.01 10.00|-|-|filtreyi değiştir|-
 10 gün sonra akşam 6da kuru temizlemeyi al|A|04.01 18.00|-|-|kuru temizlemeyi al|-
 servis 7.10da geçiyor, hafta içi her gün 6.55te kapıda ol|A|28.12 06.55|H12345|-|servis 7.10da geçiyor, kapıda ol|-
-tren 23 50de kalkıyor 22 30da evden çıkayım|A|25.12 22.30|-|-|tren 23 50de kalkıyor evden çıkayım|-
+tren 23 50de kalkıyor 22 30da evden çıkayım|A|25.12 22.30|-|-|tren 23.50de kalkıyor evden çıkayım|-
 çarşambadan bir önceki akşam 9da matarayı doldur|A|29.12 21.00|-|-|matarayı doldur|-
-yarın değil öbür gün de değil pazartesi 5te kurs kaydı|A|28.12 17.00|-|-|yarın değil öbür gün de değil kurs kaydı|-
+yarın değil öbür gün de değil pazartesi 5te kurs kaydı|A|28.12 17.00|-|-|kurs kaydı|-
 yemek 1de ama rezervasyonu 11de teyit et|A|25.12 11.00|-|-|yemek 1de ama rezervasyonu teyit et|-
-11de yat 6da kalk bu gece için ikisini de kur|A|25.12 23.00;26.12 06.00|-|-|Hatırlatma|-
+11de yat 6da kalk bu gece için ikisini de kur|A|25.12 23.00;26.12 06.00|-|-|yat|-
 apartman toplantısı pazar 8de, akşam olan, ben 7 buçukta aidat makbuzunu hazırlayayım|A|27.12 19.30|-|-|apartman toplantısı pazar 8de, akşam olan, ben aidat makbuzunu hazırlayayım|-
 bu akşam değil yarın akşam 9da ablamla görüntülü konuşma|A|26.12 21.00|-|-|ablamla görüntülü konuşma|-
-perşembe 3te mülakat, bir gün evvel aynı saatte takımı ütüden al|A|30.12 15.00|-|-|perşembe 3te mülakat, aynı saatte takımı ütüden al|-
+perşembe 3te mülakat, bir gün evvel aynı saatte takımı ütüden al|A|30.12 15.00|-|-|aynı saatte takımı ütüden al|-
 saat 1de yemek 2de sunum, sunumdan yarım saat önce projektörü dene|A|25.12 13.30|-|-|saat 1de yemek 2de sunum, projektörü dene|-
 salıdan salıya değil her çarşamba 7de saksıları sula akşam|A|30.12 19.00|H3|-|salıdan salıya değil saksıları sula akşam|SESSIZ
 ayın 29u ile 2si arasında her akşam 6da komşunun balıklarını yemle|A|29.12 18.00|H1234567>02.01|-|komşunun balıklarını yemle|-
 yarından itibaren 3 gün boyunca öğlen 2de merhem sür|A|26.12 14.00|H1234567>28.12|-|merhem sür|-
 her akşam 10da diş teli lastiği, cumartesileri hariç|A|25.12 22.00|H123457|-|diş teli lastiği|-
-önce 3te eczaneye uğra, ondan bir saat sonra da okuldan kızı al|A|25.12 15.00;25.12 16.00|-|-|eczaneye uğra|-
+önce 3te eczaneye uğra, ondan bir saat sonra da okuldan kızı al|A|25.12 15.00|-|-|önce 3te eczaneye uğra, ondan bir saat sonra da okuldan kızı al|-
 davetiyede 19.00 yazıyor ama 20.00de gideriz, 19.15te giyinmeye başla|A|25.12 19.15|-|-|davetiyede 19.00 yazıyor ama 20.00de gideriz, giyinmeye başla|-
 kuru fasulyeyi akşam yapacağım, bu akşam 11de suya koy yarın için|A|25.12 23.00|-|-|kuru fasulyeyi akşam yapacağım, suya koy yarın için|-
 yarın 8de değil 8i çeyrek geçe okula bırakacağım, ondan 25 dk önce çocuğu kaldır|A|26.12 07.50|-|-|8de değil 8i çeyrek geçe okula bırakacağım, çocuğu kaldır|-
@@ -4584,15 +4584,15 @@ kayınpederi otogardan alacağım yarın 21.10da|A|26.12 21.10|-|-|kayınpederi 
 toplantı yarın 15.00te, 14.30da sunumu açmayı hatırlat|A|26.12 14.30|-|-|toplantı yarın 15.00te, sunumu açmayı|-
 uçak pazartesi 14.00te kalkıyor, 3 saat önce evden çıkmam lazım haber ver|A|28.12 11.00|-|-|uçak pazartesi 14.00te kalkıyor, evden çıkmam lazım haber ver|-
 yarin 9da degil 10da uyandir beni|A|26.12 10.00|-|-|uyandir beni|-
-salı günkü sınavdan bir gün önce akşam 8de notları tekrar etmemi hatırlat|A|28.12 20.00|-|-|salı günkü sınavdan, notları tekrar etmemi|-
+salı günkü sınavdan bir gün önce akşam 8de notları tekrar etmemi hatırlat|A|28.12 20.00|-|-|notları tekrar etmemi|-
 maç 21.45te, yarım saat önce çerez almaya çıkayım hatırlat|A|25.12 21.15|-|-|maç 21.45te, çerez almaya çıkayım hatırlat|-
 15.00teki randevu için 1 saat önce alarm|A|25.12 14.00|-|-|15.00teki randevu için alarm|-
 ahmet cuma 17de gelecek dedi ben perşembe akşam evi toplayayım|A|31.12 19.00|-|-|ahmet cuma 17de gelecek dedi ben evi toplayayım|SESSIZ
-annemin doğum günü 3 ocakta, bir hafta önce hediye siparişi vermeyi hatırlat saat 12de|A|27.12 12.00|-|-|annemin doğum günü hediye siparişi vermeyi|-
+annemin doğum günü 3 ocakta, bir hafta önce hediye siparişi vermeyi hatırlat saat 12de|A|27.12 12.00|-|-|hediye siparişi vermeyi|-
 yarin saat on bes otuzda kargocuyu ara|A|26.12 15.30|-|-|kargocuyu ara|-
 dersim 13.40ta bitiyor, 13.50de babamı arayayım|A|25.12 13.50|-|-|dersim 13.40ta bitiyor, babamı arayayım|-
 pazar günü kahvaltıya gideceğiz, cumartesi gece 11de arabaya benzin almayı hatırlat|A|26.12 23.00|-|-|pazar günü kahvaltıya gideceğiz, arabaya benzin almayı|-
-yarin sabah 7 bucukta servise yetismem lazim 6 45te kaldir|A|26.12 06.45|-|-|sabah 7 bucukta servise yetismem lazim kaldir|-
+yarin sabah 7 bucukta servise yetismem lazim 6 45te kaldir|A|26.12 06.45|-|-|yarin sabah 7 bucukta servise yetismem lazim kaldir|-
 firindaki kek 40 dakika pisecek 35 dakika sonra bak de|A|25.12 10.35|-|-|firindaki kek 40 dakika pisecek bak de|-
 bu akşam 8 de ve yarın sabah 8 de antibiyotik|A|25.12 20.00;26.12 08.00|-|-|antibiyotik|-
 pazartesi 9da faturayı öde 16da da bankaya uğra|A|28.12 09.00;28.12 16.00|-|-|faturayı öde|-
@@ -4611,8 +4611,8 @@ persembe 10da olan gorusme icin carsamba 18de cvyi yazicidan al|A|30.12 18.00|-|
 kira ayın 1inde ödeniyor bana 31inde akşam 6da para çekmeyi hatırlat|A|31.12 18.00|-|-|kira ayın 1inde ödeniyor para çekmeyi|-
 sabah 8 akşam 8 tansiyon ölç, her gün|A|25.12 20.00;26.12 08.00|H1234567|-|tansiyon ölç|-
 haftaya salı saat 2de ustayı ara, ustanın geleceği gün perşembe|A|29.12 14.00|-|-|ustayı ara, ustanın geleceği gün perşembe|-
-bugün 3te olan toplantıyı yarın 3e aldılar, yarın 2.45te hazır olmamı hatırlat|A|26.12 14.45|-|-|bugün 3te olan toplantıyı yarın 3e aldılar, hazır olmamı|-
-dugun 2 ocak cumartesi 19.00da, o gun 15te kuafore gidecegim|A|02.01 15.00|-|-|dugun 2 ocak cumartesi 19.00da, kuafore gidecegim|-
+bugün 3te olan toplantıyı yarın 3e aldılar, yarın 2.45te hazır olmamı hatırlat|A|26.12 14.45|-|-|olan toplantıyı yarın 3e aldılar, hazır olmamı|-
+dugun 2 ocak cumartesi 19.00da, o gun 15te kuafore gidecegim|A|02.01 15.00|-|-|dugun 2 ocak cumartesi 19.00da, o gun kuafore gidecegim|-
 cuma günü saat 3te değil perşembe 3te gidecekmişim noter işine, ona göre kur|A|31.12 15.00|-|-|gidecekmişim noter işine, ona göre kur|-
 misafirler 8de gelecek 6.30da yemeği ocağa koy de bana|A|25.12 18.30|-|-|misafirler 8de gelecek yemeği ocağa koy de bana|-
 yarın gece 2de uçak var bu gece 11de taksi ayarla|A|25.12 23.00|-|-|yarın gece 2de uçak var taksi ayarla|-
@@ -4628,10 +4628,10 @@ carsamba aksami degil persembe aksami 9 da halam aranacak|A|31.12 21.00|-|-|hala
 3 ocakta nikah var 2 ocak akşam 5te takım elbiseyi kuru temizlemeciden al|A|02.01 17.00|-|-|3 ocakta nikah var takım elbiseyi kuru temizlemeciden al|-
 14.00 - 16.00 arası elektrik kesilecekmiş 13.45te bilgisayarı kapat|A|25.12 13.45|-|-|14.00 - 16.00 arası elektrik kesilecekmiş bilgisayarı kapat|-
 kargo 13 ile 18 arasinda gelecekmis saat 1de evde ol|A|25.12 13.00|-|-|kargo 13 ile 18 arasinda gelecekmis saat 1de evde ol|-
-yarın 10daki kahvaltıyı 11e aldık, 10.30da fırından börek alayım|A|26.12 10.30|-|-|yarın 10daki kahvaltıyı 11e aldık, fırından börek alayım|-
+yarın 10daki kahvaltıyı 11e aldık, 10.30da fırından börek alayım|A|26.12 10.30|-|-|kahvaltıyı 11e aldık, fırından börek alayım|-
 gelecek hafta cuma saat 15.00teki sunum için çarşamba sabahı slaytları bitir|A|30.12 09.00|-|-|gelecek hafta cuma saat 15.00teki sunum için slaytları bitir|-
 yarin 8 bucuk gibi cikacagim, cikmadan 10 dakika once copu atmayi hatirlat|A|26.12 08.20|-|-|yarin 8 bucuk gibi cikacagim, copu atmayi hatirlat|-
-akşam değil iş çıkışı kütüphaneye kitabı bırak|A|25.12 18.00|-|-|akşam değil kütüphaneye kitabı bırak|-
+akşam değil iş çıkışı kütüphaneye kitabı bırak|A|25.12 18.00|-|-|kütüphaneye kitabı bırak|-
 öğle arasından hemen önce imza için müdüre uğra|A|25.12 12.15|-|-|imza için müdüre uğra|-
 öğle yemeğinden sonra pazartesi muhasebeye fişleri ver|A|28.12 13.00|-|-|muhasebeye fişleri ver|-
 24 saat sonra serum şişesini değiştir|A|26.12 10.00|-|-|serum şişesini değiştir|-
@@ -4646,9 +4646,9 @@ bir hafta boyunca her gece 11de merhem sür bu akşamdan itibaren|A|25.12 23.00|
 yarindan itibaren her sabah alti kirk beste kaldir|A|26.12 06.45|H1234567|-|kaldir|-
 15 ocağa kadar her cuma 16.00da haftalık raporu yolla|A|25.12 16.00|H5>15.01|-|haftalık raporu yolla|-
 6da kalkacagim yarin o yuzden bu aksam 10.30da telefonu birak de|A|25.12 22.30|-|-|6da kalkacagim yarin o yuzden telefonu birak de|SESSIZ
-perşembe nöbetim 08de bitiyor, bitince değil 08.30da eşimi arayayım|A|31.12 08.30|-|-|nöbetim 08de bitiyor, bitince değil eşimi arayayım|-
+perşembe nöbetim 08de bitiyor, bitince değil 08.30da eşimi arayayım|A|31.12 08.30|-|-|perşembe nöbetim 08de bitiyor, bitince değil eşimi arayayım|-
 toplantıdan 10 dk önce kahve al, toplantı 11.30da|A|25.12 11.20|-|-|toplantıdan kahve al, toplantı 11.30da|-
-yarınki 16.00 uçuşu için bugün aynı saatte online checkin yap|A|25.12 16.00|-|-|yarınki uçuşu için aynı saatte online checkin yap|-
+yarınki 16.00 uçuşu için bugün aynı saatte online checkin yap|A|25.12 16.00|-|-|yarınki 16.00 uçuşu için online checkin yap|-
 yarın ve pazartesi 10.15te fizik tedaviye git|A|26.12 10.15;28.12 10.15|-|-|fizik tedaviye git|-
 dun 5te gelen mail'e bugun 5te cevap yaz|A|25.12 17.00|-|-|dun 5te gelen mail'e cevap yaz|SESSIZ
 geçen hafta salı konuştuğumuz konuyu bu salı 11de hocaya sor|A|29.12 11.00|-|-|geçen hafta salı konuştuğumuz konuyu hocaya sor|-
@@ -4672,8 +4672,8 @@ haftaya bugün saat 10da kan sonucuna bak|A|01.01 10.00|-|-|kan sonucuna bak|-
 haftaya perşembe yerine bu pazar 5te buluşalım dedik, unutturma|A|27.12 17.00|-|-|haftaya perşembe yerine buluşalım dedik, unutturma|-
 yarin aksam yemege 8de bekliyorlar 7de hediye almaya cik|A|26.12 19.00|-|-|yarin aksam yemege 8de bekliyorlar hediye almaya cik|-
 8deki yemek için 7 buçukta evden çıkacaz haber ver|A|25.12 19.30|-|-|8deki yemek için evden çıkacaz haber ver|-
-otel girişi 14te çıkışı pazar 12de, pazar 11de valizi topla|A|27.12 11.00|-|-|otel girişi 14te çıkışı pazar 12de, valizi topla|SESSIZ
-ders 10.30-12.00 arası, 12.05te hocadan imza al pazartesi|A|28.12 12.05|-|-|ders 10.30-12.00 arası, hocadan imza al|-
+otel girişi 14te çıkışı pazar 12de, pazar 11de valizi topla|A|25.12 14.00;27.12 11.00|-|-|otel girişi|SESSIZ
+ders 10.30-12.00 arası, 12.05te hocadan imza al pazartesi|A|28.12 12.05|-|-|ders pazartesi 10.30-12.00 arası, hocadan imza al|-
 sabahki 6 alarmını boşver yarın 8de kaldır|A|26.12 08.00|-|-|sabahki 6 alarmını boşver kaldır|-
 yarin 5te kalkmam lazim|A|26.12 05.00|-|-|kalkmam lazim|-
 gece 1de maç var 00.45te uyandır|A|26.12 00.45|-|-|gece 1de maç var uyandır|-
@@ -4699,22 +4699,22 @@ yarım saatte bir ekrandan kalk, ilki 11de|A|25.12 11.00|D30|-|ekrandan kalk, il
 dört saatte bir ateşini ölç çocuğun|A|25.12 14.00|D240|-|ateşini ölç çocuğun|-
 1 ocakta herkes uyurken ben 10da fırından simit alacağım|A|01.01 10.00|-|-|herkes uyurken ben fırından simit alacağım|-
 yilbasi gecesi saat 12ye ceyrek kala babaannemi ara|A|31.12 23.45|-|-|babaannemi ara|-
-yarin 14 30 da hali yikamacilar gelecek 14 te salonu bosalt|A|26.12 14.00|-|-|yarin 14 30 da hali yikamacilar gelecek salonu bosalt|SESSIZ
+yarin 14 30 da hali yikamacilar gelecek 14 te salonu bosalt|A|26.12 14.00|-|-|yarin 14.30 da hali yikamacilar gelecek salonu bosalt|SESSIZ
 persembe 9da degil cuma 9da araci muayeneye gotur|A|01.01 09.00|-|-|araci muayeneye gotur|-
 sali gunu toplanti var pazartesi 16 da dosyalari cikar|A|28.12 16.00|-|-|sali gunu toplanti var dosyalari cikar|-
 haftaya carsamba saat 3 bucukta psikolog|A|30.12 15.30|-|-|psikolog|-
 pazar aksami pazartesi icin gomlek utule|A|27.12 19.00|-|-|pazartesi icin gomlek utule|-
 yarinki piknige sabah 11de gidecegiz bu aksam 9da mangal komurunu arabaya koy|A|25.12 21.00|-|-|yarinki piknige sabah 11de gidecegiz mangal komurunu arabaya koy|-
 aslında yarın sabah aramam gerekiyordu ama ustayla konuştum, pazartesi öğleden sonra 3te arayacağım onu|A|28.12 15.00|-|-|aslında yarın sabah aramam gerekiyordu ama ustayla konuştum, arayacağım onu|-
-toplantı saat ikide başlayacakmış ama sen bana bir buçukta hatırlat ki projeksiyonu kurabileyim|A|25.12 13.30|-|-|toplantı saat ikide başlayacakmış ama sen ki projeksiyonu kurabileyim|-
+toplantı saat ikide başlayacakmış ama sen bana bir buçukta hatırlat ki projeksiyonu kurabileyim|A|25.12 13.30|-|-|toplantı saat ikide başlayacakmış ama sen bana ki projeksiyonu kurabileyim|-
 kardeşim pazar günü 18.20 uçağıyla geliyor, onu karşılamak için 17.00de evden çıkmam gerek|A|27.12 17.00|-|-|kardeşim pazar günü 18.20 uçağıyla geliyor, onu karşılamak için evden çıkmam gerek|-
 iki gün sonra öğlen 1de boyacıdan fiyat iste|A|27.12 13.00|-|-|boyacıdan fiyat iste|-
 3 hafta sonra bugün saat 5te diyetisyen|A|15.01 17.00|-|-|bugün diyetisyen|-
 1 ay sonra diş temizliği için kliniği ara|A|25.01 10.00|-|-|diş temizliği için kliniği ara|-
 yarın 11 ile 12 arası arayacaklar, 10.55te telefonu sesliye al|A|26.12 10.55|-|-|11 ile 12 arası arayacaklar, telefonu sesliye al|-
 stajin bittigi 8 ocaga kadar hafta ici 17.45te defteri imzalat|A|25.12 17.45|H12345>08.01|-|stajin bittigi defteri imzalat|-
-bayan ayşe 4te gelecek dedi sonra 5e erteledi, 4.50de kapıyı açık bırak|A|25.12 16.50|-|-|bayan ayşe 4te gelecek dedi sonra 5e erteledi, kapıyı açık bırak|-
-ilk ders 8.40, servis 7.55te, ben 7de kalkayım pazartesi|A|28.12 07.00|-|-|ilk ders 8.40, servis 7.55te, ben kalkayım|-
+bayan ayşe 4te gelecek dedi sonra 5e erteledi, 4.50de kapıyı açık bırak|A|25.12 16.50|-|-|bayan ayşe gelecek dedi sonra 5e erteledi, kapıyı açık bırak|-
+ilk ders 8.40, servis 7.55te, ben 7de kalkayım pazartesi|A|28.12 07.00|-|-|ilk ders pazartesi 8.40, servis 7.55te, ben kalkayım|-
 yarın hem 9da hem 21de balıklara yem|A|26.12 09.00;26.12 21.00|-|-|balıklara yem|-
 29unda ve 30unda saat 18.00de depoyu say|A|29.12 18.00;30.12 18.00|-|-|depoyu say|-
 mülakat çarşamba 11de ama ben salı akşamı 9da kıyafeti hazır edeyim|A|29.12 21.00|-|-|mülakat çarşamba 11de ama ben kıyafeti hazır edeyim|-
@@ -4731,3 +4731,1017 @@ bugün 5teki servis iptalmiş, 5 buçuktakine yetişeyim diye 5i çeyrek geçe h
 3 gün sonra pazartesi oluyor, o gün 8.45te ikametgah almaya git|A|28.12 08.45|-|-|pazartesi oluyor, o gün ikametgah almaya git|-
 yarın 8de 8 buçukta ve 9da üç kere kaldır beni|A|26.12 08.00;26.12 08.30;26.12 09.00|-|-|üç kere kaldır beni|-
 sali 2 de degil 4 te, hocanin ofisine ugra|A|29.12 16.00|-|-|hocanin ofisine ugra|-
+düğün 7de, 5te hazırlanmaya başla|A|25.12 17.00|-|-|düğün 7de, hazırlanmaya başla|-
+toplantı 15.00te ama ben 14.15te salonu açacağım|A|25.12 14.15|-|-|toplantı 15.00te ama ben salonu açacağım|-
+maç 9da başlıyor 8de pizzayı söyle|A|25.12 20.00|-|-|maç 9da başlıyor pizzayı söyle|-
+eczane 7ye kadar acikmis 6 gibi ugrayayim|A|25.12 18.00|-|-|eczane 7ye kadar acikmis ugrayayim|-
+yarın nikah 2de, 12de kuaförde olmam lazım|A|26.12 12.00|-|-|yarın nikah 2de, kuaförde olmam lazım|-
+vapur 6.15te 5.30da evden cik|A|25.12 17.30|-|-|vapur 6.15te evden cik|-
+annem 4te evde olacakmış ben 3te pastayı alayım|A|25.12 15.00|-|-|annem 4te evde olacakmış ben pastayı alayım|-
+noter 5te kapanıyor, 3te orada olayım|A|25.12 15.00|-|-|noter 5te kapanıyor, orada olayım|-
+dun 6da yatirdigim parayi bugun 2de kontrol et|A|25.12 14.00|-|-|dun 6da yatirdigim parayi kontrol et|-
+daire 5teki teyzeye 4te anahtarı ver|A|25.12 16.00|-|-|daire 5teki teyzeye anahtarı ver|-
+ucak yarin 11.40ta, 8de havaalanina dogru cik|A|26.12 08.00|-|-|ucak yarin 11.40ta, havaalanina dogru cik|-
+pazartesi sınav 10da, pazar akşam 9da formüllere bak|A|27.12 21.00|-|-|pazartesi sınav 10da, formüllere bak|-
+market 22de kapaniyor 21.15te sut almaya in|A|25.12 21.15|-|-|market 22de kapaniyor sut almaya in|-
+yarın düğün akşam 7de, 3te takım elbiseyi terziden al|A|26.12 15.00|-|-|yarın düğün akşam 7de, takım elbiseyi terziden al|-
+film 21.45te 20.30da duşa gir|A|25.12 20.30|-|-|film 21.45te duşa gir|-
+salı günü dişçi 11de, pazartesi akşam 8de randevuyu teyit et|A|28.12 20.00|-|-|salı günü dişçi 11de, randevuyu teyit et|-
+misafirler 7 bucukta gelecek 6da firini yak|A|25.12 18.00|-|-|misafirler 7 bucukta gelecek firini yak|-
+3 kişilik masa için 1de restoranı ara|A|25.12 13.00|-|-|3 kişilik masa için restoranı ara|-
+okul 3.20de dağılıyor 3te arabayı çalıştır|A|25.12 15.00|-|-|okul 3.20de dağılıyor arabayı çalıştır|-
+kargo 12-6 arası gelirmiş, 11.45te kapıcıya haber ver|A|25.12 11.45|-|-|kargo 12-6 arası gelirmiş, kapıcıya haber ver|-
+banka 17.00de kapanıyor ben 16.00da çıkarım diye hatırlat|A|25.12 16.00|-|-|banka 17.00de kapanıyor ben çıkarım diye|-
+derya 6da nobete giriyor, 5.30da kahve gotur|A|25.12 17.30|-|-|derya 6da nobete giriyor, kahve gotur|-
+saat 4te seminer var 3.30da projeksiyonu kur|A|25.12 15.30|-|-|saat 4te seminer var projeksiyonu kur|-
+yarın saat on dörtte mülakat var on ikide gömleği ütüle|A|26.12 12.00|-|-|yarın saat on dörtte mülakat var gömleği ütüle|-
+kuaför 7de kapatıyo 5te orda ol|A|25.12 17.00|-|-|kuaför 7de kapatıyo orda ol|-
+sirket yemegi 8de ama 6da hediyeyi paketlemem lazim|A|25.12 18.00|-|-|sirket yemegi 8de ama hediyeyi paketlemem lazim|-
+pazar 1de piknik, cumartesi 5te köfteyi yoğur|A|26.12 17.00|-|-|pazar 1de piknik, köfteyi yoğur|-
+babam 9 ucagiyla iniyor 7.45te evden cikayim yarin|A|26.12 07.45|-|-|babam 9 ucagiyla iniyor evden cikayim|-
+2. el koltuk 4500 liraymış, 3te satıcıyı ara|A|25.12 15.00|-|-|2. el koltuk 4500 liraymış, satıcıyı ara|-
+konser 9da kapılar 8de açılıyor 7de yola koyul|A|25.12 19.00|-|-|konser 9da kapılar 8de açılıyor yola koyul|-
+yarın 10da kahvaltıya gidilecek 9da selini uyandır|A|26.12 09.00|-|-|yarın 10da kahvaltıya gidilecek selini uyandır|-
+sinav 9.30da, sabah 7de kalk|A|26.12 07.00|-|-|sinav 9.30da, kalk|-
+apartman toplantisi 8de, ondan 1 saat once aidat dekontunu yazdir|A|25.12 19.00|-|-|apartman toplantisi 8de, aidat dekontunu yazdir|-
+kızın gösterisi 2.30da yarım saat önce okulda ol|A|25.12 14.00|-|-|kızın gösterisi 2.30da okulda ol|-
+akşam 5 servisini kaçırma, 4.50de masayı topla|A|25.12 16.50|-|-|akşam 5 servisini kaçırma, masayı topla|-
+yarın 3te taziyeye gideceğiz 1de helva kavur|A|26.12 13.00|-|-|yarın 3te taziyeye gideceğiz helva kavur|-
+hocanın ofis saati 10-12 arası, 11.15te odasına uğra|A|25.12 11.15|-|-|hocanın ofis saati 10-12 arası, odasına uğra|-
+yılbaşı akşamı 9da sofra kurulacak, o gün 2de hindiyi fırına ver|A|31.12 14.00|-|-|yılbaşı akşamı 9da sofra kurulacak, o gün hindiyi fırına ver|-
+30unda ehliyet sınavı var o gün 8de kimliği çantaya koy|A|30.12 08.00|-|-|ehliyet sınavı var o gün kimliği çantaya koy|-
+çarşamba 2de duruşma, o sabah 9da dosyayı avukata bırak|A|30.12 09.00|-|-|çarşamba 2de duruşma, o dosyayı avukata bırak|-
+perşembe maç var o akşam 7de cipsleri al|A|31.12 19.00|-|-|maç var o cipsleri al|-
+oda 214, 3te rapor teslim et|A|25.12 15.00|-|-|oda 214, rapor teslim et|-
+emre 5te çıkıyormuş yani 4.45te kapıda bekle|A|25.12 16.45|-|-|emre çıkıyormuş kapıda bekle|-
+otobus 11.20de kalkiyor 10.40ta duraga yuru|A|25.12 10.40|-|-|otobus 11.20de kalkiyor duraga yuru|-
+yarın 9da ekmek al 14te aliyi ara|A|26.12 09.00;26.12 14.00|-|-|ekmek al|-
+saat 3te toplantı var 5te de spor|A|25.12 15.00;25.12 17.00|-|-|toplantı var|-
+yarın 15.00te veli toplantısı var|A|26.12 15.00|-|-|veli toplantısı var|-
+düğün cumartesi akşam 7de|A|26.12 19.00|-|-|düğün|-
+maç bu akşam 8de, kaçırmayayım|A|25.12 20.00|-|-|maç , kaçırmayayım|-
+pazartesi 10da diş randevum var|A|28.12 10.00|-|-|diş randevum var|-
+4te hocayla görüşme 6da halı saha|A|25.12 16.00;25.12 18.00|-|-|hocayla görüşme|-
+saat 11 buçukta online ders|A|25.12 11.30|-|-|online ders|-
+12de kargoyu teslim et, 4te de faturayı yatır|A|25.12 12.00;25.12 16.00|-|-|kargoyu teslim et|-
+musteri yarin sabah 10da ofise gelecek|A|26.12 10.00|-|-|musteri ofise gelecek|-
+5te çamaşır makinesini çalıştır, 7de yemeği ocağa koy|A|25.12 17.00;25.12 19.00|-|-|çamaşır makinesini çalıştır|-
+salı 2.30da göz muayenesi|A|29.12 14.30|-|-|göz muayenesi|-
+sabah 8de servis, akşam 6da servis, yarın ikisini de hatırlat|A|26.12 08.00;26.12 18.00|-|-|servis|-
+3 gibi elektrikçi gelecek|A|25.12 15.00|-|-|elektrikçi gelecek|-
+yarin 9da pazara git 11de annemi al|A|26.12 09.00;26.12 11.00|-|-|pazara git|-
+uçak pazar sabahı 6.40ta|A|27.12 06.40|-|-|uçak|-
+şube 6ya kadar açık, 5 gibi çıkayım|A|25.12 17.00|-|-|şube 6ya kadar açık, çıkayım|-
+kurs eskiden 5teydi artık 6da, hatırlat|A|25.12 18.00|-|-|kurs eskiden 5teydi artık|-
+toplantı 3ten 4e alınmış, 4te hatırlat|A|25.12 16.00|-|-|toplantı 4e alınmış|-
+2de değil 2.30da buluşacağız murat ile|A|25.12 14.30|-|-|buluşacağız murat ile|-
+ilk 6 dedik ama 7de arayacağım amcamı|A|25.12 19.00|-|-|ilk 6 dedik ama arayacağım amcamı|-
+yarın dersim 1de bitiyor 1.15te yemekhanede ece ile buluş|A|26.12 13.15|-|-|yarın dersim 1de bitiyor yemekhanede ece ile buluş|-
+ablamın vardiyası 4te bitiyor, 4.30da arayıp doğum gününü kutla|A|25.12 16.30|-|-|ablamın vardiyası 4te bitiyor, arayıp doğum gününü kutla|-
+almanyada saat 3 olunca bizde 5 oluyor, 5te denizi ara|A|25.12 17.00|-|-|almanyada saat 3 olunca bizde 5 oluyor, denizi ara|-
+mudur 9da geliyor ben 8.30da masada olmaliyim pazartesi|A|28.12 08.30|-|-|mudur pazartesi 9da geliyor ben masada olmaliyim|SESSIZ
+komşunun bebeği 2de uyuyor, 1de matkap işini bitir|A|25.12 13.00|-|-|komşunun bebeği 2de uyuyor, matkap işini bitir|-
+fırın 7de ekmek çıkarıyor 7.10da al yarın|A|26.12 07.10|-|-|fırın yarın 7de ekmek çıkarıyor al|-
+sabah 5te yağmur başlayacakmış, bu akşam 10da çamaşırı topla|A|25.12 22.00|-|-|sabah 5te yağmur başlayacakmış, çamaşırı topla|SESSIZ
+kirayı ev sahibi 5inde istiyor, ben 4ünde sabah 10da göndereyim|A|04.01 10.00|-|-|kirayı ev sahibi 5inde istiyor, ben göndereyim|-
+iphone 15 için 2de mağazayı ara|A|25.12 14.00|-|-|iphone 15 için mağazayı ara|-
+e5 kapalıymış 6da değil 5te çık|A|25.12 17.00|-|-|e5 kapalıymış çık|-
+2+1 evi 4te gezmeye gidecegiz|A|25.12 16.00|-|-|2+1 evi gezmeye gidecegiz|SESSIZ
+2+1 ev 14 bin lira, depozito 2 kira|Y|-|-|-|2+1 ev 14 bin lira, depozito 2 kira|-
+wifi şifresi 1907 bunu unutma|Y|-|-|-|wifi şifresi 1907 bunu unutma|-
+yeni şifrenin sonu 1530 not al|Y|-|-|-|yeni şifrenin sonu 1530 not al|-
+montun bedeni 48 ayakkabı 43 bunu kenara yaz|Y|-|-|-|montun bedeni 48 ayakkabı 43 bunu kenara yaz|-
+otobüs 500T ile levente gidiliyormuş|Y|-|-|-|otobüs 500T ile levente gidiliyormuş|-
+perdenin eni 2.30 boyu 2.60 ölçtür|Y|-|-|-|perdenin eni 2.30 boyu 2.60 ölçtür|-
+dolar 41.15ten 500 lira bozdurdum|Y|-|-|-|dolar 41.15ten 500 lira bozdurdum|-
+windows 11 güncellemesini yap|Y|-|-|-|windows 11 güncellemesini yap|-
+tarifte 1e 3 oranında su koy diyor|Y|-|-|-|tarifte 1e 3 oranında su koy diyor|-
+kapı kodu 4 7 1 9 kargocuya söyle|Y|-|-|-|kapı kodu 4 7 1 9 kargocuya söyle|-
+5 yumurta 2 süt al|Y|-|-|-|5 yumurta 2 süt al|-
+atatürk caddesi no 17 daire 9 faturayı oraya gönder|Y|-|-|-|atatürk caddesi no 17 daire 9 faturayı oraya gönder|-
+antrenörün dediği 4 set 12 tekrar squat|Y|-|-|-|antrenörün dediği 4 set 12 tekrar squat|-
+yarın kargo merkezi 9da açılıyor 9.15te paketi al|A|26.12 09.15|-|-|yarın kargo merkezi 9da açılıyor paketi al|-
+4te kapanan kırtasiyeye 2de git|A|25.12 14.00|-|-|4te kapanan kırtasiyeye git|-
+5te başlayan toplantıdan önce 4te slaytları yolla|A|25.12 16.00|-|-|5te başlayan toplantıdan önce slaytları yolla|-
+6 treni icin 5.15te evden cikmam lazim|A|25.12 17.15|-|-|6 treni icin evden cikmam lazim|-
+akşam 8deki diziden önce 7de yemeği bitir|A|25.12 19.00|-|-|akşam 8deki diziden önce yemeği bitir|SESSIZ
+pazartesi 9daki sunum için pazar 4te prova yap|A|27.12 16.00|-|-|pazartesi 9daki sunum için prova yap|-
+yarınki 11deki brunch için 10da çiçek al|A|26.12 10.00|-|-|yarınki 11deki brunch için çiçek al|-
+7deki yemege daha var, 6da tatliyi almayi unutma|A|25.12 18.00|-|-|7deki yemege daha var, tatliyi almayi unutma|-
+cenaze ikindide kalkacakmış 2de çelengi sipariş et|A|25.12 14.00|-|-|cenaze ikindide kalkacakmış çelengi sipariş et|-
+sergi 10-6 arası açık, cumartesi 3te gidelim|A|26.12 15.00|-|-|sergi 10-6 arası açık, gidelim|-
+havuz 9a kadar açıkmış, 7de yüzmeye gideceğim|A|25.12 19.00|-|-|havuz 9a kadar açıkmış, yüzmeye gideceğim|-
+pazartesi bankalar 9da açılır, 9.05te sırada ol|A|28.12 09.05|-|-|pazartesi bankalar 9da açılır, sırada ol|-
+derste telefon kapalı olacağı için 12.50de anneme yaz ders 1de başlıyor|A|25.12 12.50|-|-|derste telefon kapalı olacağı için anneme yaz ders 1de başlıyor|-
+kardeşimin uçuşu 23.55te, 9da onu havaalanına bırak|A|25.12 21.00|-|-|kardeşimin uçuşu 23.55te, onu havaalanına bırak|-
+doktor 3te ama tahlil icin 1.30da ac karnina git|A|25.12 13.30|-|-|doktor 3te ama tahlil icin ac karnina git|-
+yarın akşam yemeğe 8de bekliyorlar, 7de şarabı soğut|A|26.12 19.00|-|-|yarın akşam yemeğe 8de bekliyorlar, şarabı soğut|-
+müze pazartesi kapalıymış salı 11de gideriz|A|29.12 11.00|-|-|müze pazartesi kapalıymış gideriz|SESSIZ
+cumartesi pazar kapalılar, pazartesi 10da tapuyu ara|A|28.12 10.00|-|-|cumartesi pazar kapalılar, tapuyu ara|-
+dün 3te konuştuğumuz işi bugün 5te tekrar sor|A|25.12 17.00|-|-|dün 3te konuştuğumuz işi tekrar sor|-
+gecen sali 2de gitmistim bu sali 3te gideyim fizyoya|A|29.12 15.00|-|-|gecen sali 2de gitmistim gideyim fizyoya|-
+sabah 7de attığım maile 3te cevap geldi mi bak|A|25.12 15.00|-|-|sabah 7de attığım maile cevap geldi mi bak|-
+saat 9da içtiğim hapın ikincisini 5te al|A|25.12 17.00|-|-|saat 9da içtiğim hapın ikincisini al|-
+sabah 8de uyandım hiç uyumamış gibiyim|Y|-|-|-|sabah 8de uyandım hiç uyumamış gibiyim|-
+dün gece 2de yattım|Y|-|-|-|dün gece 2de yattım|-
+toplantı 3te bitti tutanağı yaz|Y|-|-|-|toplantı 3te bitti tutanağı yaz|-
+geçen cuma 6da olan kesinti faturaya yansımış itiraz et|Y|-|-|-|geçen cuma 6da olan kesinti faturaya yansımış itiraz et|-
+1453 fethin tarihi quizde çıkacak|Y|-|-|-|1453 fethin tarihi quizde çıkacak|-
+babamın doğum saati 4.20ymiş|Y|-|-|-|babamın doğum saati 4.20ymiş|-
+elif her sabah 6da koşuyormuş helal olsun|Y|-|-|-|elif her sabah 6da koşuyormuş helal olsun|-
+yan komşu gece 3te müzik açtı, yönetime şikayet et|Y|-|-|-|yan komşu gece 3te müzik açtı, yönetime şikayet et|-
+maç 90+4te bitti inanılır gibi değil|Y|-|-|-|maç 90+4te bitti inanılır gibi değil|-
+emrenin treni 7de kalkmış bile|Y|-|-|-|emrenin treni 7de kalkmış bile|-
+spotify aile paketi 99,99 olmuş iptal etmeyi düşün|Y|-|-|-|spotify aile paketi 99,99 olmuş iptal etmeyi düşün|-
+matematikten 7 almışım 10 üzerinden|Y|-|-|-|matematikten 7 almışım 10 üzerinden|-
+kombiyi 21.5 dereceye ayarla|Y|-|-|-|kombiyi 21.5 dereceye ayarla|-
+tv kumandasinda 5e basili tutunca kilit aciliyor|Y|-|-|-|tv kumandasinda 5e basili tutunca kilit aciliyor|-
+otobüs saatine göre evden çıkış vaktini kendisi ayarlayan alarm fikri|F|-|-|-|otobüs saatine göre evden çıkış vaktini kendisi ayarlayan alarm fikri|-
+dükkanların kapanışına 1 saat kala uyaran bir widget tasarlasak|F|-|-|-|dükkanların kapanışına 1 saat kala uyaran bir widget tasarlasak|YAPILACAK
+spor salonu 24 saat acik olsa da ben 7de gidecegim yarin|A|26.12 07.00|-|-|spor salonu 24 saat acik olsa da ben gidecegim|-
+pazar ailecek 2de yemekteyiz|A|27.12 14.00|-|-|ailecek yemekteyiz|-
+yarın 5te toplantı, 5 kişiyiz|A|26.12 17.00|-|-|toplantı, 5 kişiyiz|-
+çarşamba 11de noter, 3te bankaya uğra|A|30.12 11.00;30.12 15.00|-|-|noter|-
+yemek 8de hazır olsun diye 6da eti çıkar buzluktan|A|25.12 18.00|-|-|yemek 8de hazır olsun diye eti çıkar buzluktan|-
+12.30da öğle yemeği var ama 12de raporu göndermeliyim|A|25.12 12.00|-|-|12.30da öğle yemeği var ama raporu göndermeliyim|-
+nöbetim 8de bitiyor yarın, 8.15te eczaneden mamayı al|A|26.12 08.15|-|-|nöbetim 8de bitiyor eczaneden mamayı al|-
+yarın 4teki maçtan bir saat önce formayı giy|A|26.12 15.00|-|-|4teki maçtan formayı giy|-
+sınav 2de başlıyor 15 dakika önce telefonu kapat|A|25.12 13.45|-|-|sınav 2de başlıyor telefonu kapat|-
+persembe 3te sunum, 2 gun once 5te provayi yap|A|29.12 17.00|-|-|provayi yap|-
+4 ocakta vize başvurusu var, 3 ocak akşam 7de evrakları diz|A|03.01 19.00|-|-|4 ocakta vize başvurusu var, evrakları diz|-
+1 ocakta herkes uyurken ben 10da fırından börek alacağım|A|01.01 10.00|-|-|herkes uyurken ben fırından börek alacağım|-
+cuma 9da hutbe değil benim sunumum var|A|01.01 09.00|-|-|hutbe değil benim sunumum var|-
+pazartesi sabah ekip toplantısı 9.30da, öncesinde 9da kahve makinesini doldur|A|28.12 09.00|-|-|pazartesi sabah ekip toplantısı 9.30da, öncesinde kahve makinesini doldur|-
+saat 1de yemek 2de ders, sadece dersi hatırlat|A|25.12 14.00|-|-|saat 1de yemek ders, sadece dersi|-
+3te kuzenim geliyor ama sen 2de odayı toplamamı hatırlat|A|25.12 14.00|-|-|3te kuzenim geliyor ama sen odayı toplamamı|SESSIZ
+toplantı 4te, alarm 3.45te olsun|A|25.12 15.45|-|-|toplantı 4te, alarm olsun|-
+dişçi 5e on kala gel dedi, 4te yola çık|A|25.12 16.00|-|-|dişçi 5e on kala gel dedi, yola çık|-
+yarin 10 bucukta ekspertiz gelecek 10da arabayi yikamadan getir|A|26.12 10.00|-|-|yarin 10 bucukta ekspertiz gelecek arabayi yikamadan getir|-
+kanka maç 10da ama biz 9da toplanıyoz bende, 7de içecek alcam unutturma|A|25.12 19.00|-|-|kanka maç 10da ama biz 9da toplanıyoz bende, içecek alcam|SESSIZ
+yarın düğün var saat yedide ben beşte berbere gideceğim|A|26.12 17.00|-|-|yarın düğün var saat yedide ben berbere gideceğim|-
+saat on altıda sefer var on beşte terminalde ol|A|25.12 15.00|-|-|saat on altıda sefer var terminalde ol|-
+patron yarin ucte cikacakmis ikide imzalari al|A|26.12 14.00|-|-|patron yarin ucte cikacakmis imzalari al|-
+akşam altıda kapanıyor dediler o yüzden beşte uğrayacağım kuru temizlemeciye|A|25.12 17.00|-|-|akşam altıda kapanıyor dediler o yüzden uğrayacağım kuru temizlemeciye|SESSIZ
+yarın 8.30da servise bin, akşam 7de de yogaya git|A|26.12 08.30;26.12 19.00|-|-|servise bin|-
+2de toplu fotoğraf var 4te de mezuniyet töreni|A|25.12 14.00;25.12 16.00|-|-|toplu fotoğraf var|-
+akşam 6da misafir geliyor|A|25.12 18.00|-|-|misafir geliyor|-
+perşembe 10.15te kan tahlili|A|31.12 10.15|-|-|kan tahlili|-
+yarın sabah 11de tesisatçı 1de boyacı gelecek|A|26.12 11.00;26.12 13.00|-|-|tesisatçı|-
+nisan pazar aksami 8de|A|27.12 20.00|-|-|nisan|-
+3te fatmayı okuldan al 3.45te piyanoya bırak|A|25.12 15.00;25.12 15.45|-|-|fatmayı okuldan al|-
+4te zoom var|A|25.12 16.00|-|-|zoom var|-
+cumartesi 2de halının teslimi 5te de perdecinin ölçüye gelmesi var|A|26.12 14.00;26.12 17.00|-|-|halının teslimi|-
+haftaya salı 3te veteriner kontrolü|A|29.12 15.00|-|-|veteriner kontrolü|-
+7de spor 9da ders çalışma bu akşam|A|25.12 19.00;25.12 21.00|-|-|spor|-
+yarın öğlen 12de nikahımız var sakın uyuyakalma, 9da kalk|A|26.12 09.00|-|-|yarın öğlen 12de nikahımız var sakın uyuyakalma, kalk|-
+taksici 4te kapida olacak, 3.50de asagi in|A|25.12 15.50|-|-|taksici 4te kapida olacak, asagi in|-
+ptt 12.30da öğle arasına giriyor 12de koliyi ver|A|25.12 12.00|-|-|ptt 12.30da öğle arasına giriyor koliyi ver|-
+kuzey saat 1de uyanır, 12.40ta mamasını hazırla|A|25.12 12.40|-|-|kuzey saat 1de uyanır, mamasını hazırla|-
+halısaha 9da, 8de ayakkabıları unutma diye hatırlat|A|25.12 20.00|-|-|halısaha 9da, ayakkabıları unutma diye|SESSIZ
+3te hatırlat: emlakçının mesaisi 5te bitiyor|A|25.12 15.00|-|-|: emlakçının mesaisi 5te bitiyor|-
+yarın saat beşte uçağım var o yüzden bu gece on birde yatmadan çantayı kapat|A|25.12 23.00|-|-|yarın saat beşte uçağım var o yüzden yatmadan çantayı kapat|-
+seçmeler pazartesi 2de, o gün 11de saçımı yaptır|A|28.12 11.00|-|-|seçmeler pazartesi 2de, o gün saçımı yaptır|-
+salı 10da keşif var bir gün önce 4te apartman görevlisine söyle|A|28.12 16.00|-|-|keşif var apartman görevlisine söyle|-
+pazar 8de maraton basliyor, cumartesi gece 10da yat|A|26.12 22.00|-|-|pazar 8de maraton basliyor, yat|-
+müsait olduğu saat 2ymiş, 2de ofisten ara selim beyi|A|25.12 14.00|-|-|müsait olduğu saat 2ymiş, ofisten ara selim beyi|-
+kurye 3 ile 5 arası dedi ben 2.55te evde olayım|A|25.12 14.55|-|-|kurye 3 ile 5 arası dedi ben evde olayım|-
+yarın 2de kahve içicez, 5te kalkarım diyorum, 4.45te eve dön diye dürt beni|A|26.12 16.45|-|-|yarın 2de kahve içicez, 5te kalkarım diyorum, eve dön diye dürt beni|SESSIZ
+yarin 10 da sakal Orhan bey 10.45 te boya Yusuf 11.30 da fon Elif hanim|A|26.12 10.00;26.12 10.45;26.12 11.30|-|-|sakal Orhan bey|-
+1de ayşe hanım kesim 2de merve röfle 4te de sinem gelin başı|A|25.12 13.00;25.12 14.00;25.12 16.00|-|-|ayşe hanım kesim|-
+yarın 3te ali 4te veli 5te can gelecek|A|26.12 15.00;26.12 16.00;26.12 17.00|-|-|ali|-
+7de kalk 8de çık, pazartesi için|A|28.12 07.00;28.12 08.00|-|-|kalk|-
+su faturasını 2de yatır elektriği de 3te|A|25.12 14.00;25.12 15.00|-|-|yatır|-
+12de ilaç 4te ilaç 8de ilaç|A|25.12 12.00;25.12 16.00;25.12 20.00|-|-|ilaç|-
+sali 2de dis persembe 4te goz|A|29.12 14.00;31.12 16.00|-|-|dis|-
+akşam 6da anneyi ara 7de de babayı|A|25.12 18.00;25.12 19.00|-|-|anneyi ara|-
+toplantı 11.30da yemek 1de servis 6da|A|25.12 11.30;25.12 13.00;25.12 18.00|-|-|toplantı|-
+yarin 9da banka 10da noter 11de tapu|A|26.12 09.00;26.12 10.00;26.12 11.00|-|-|banka|-
+28inde ve 30unda 3te fizik tedavi|A|28.12 15.00;30.12 15.00|-|-|fizik tedavi|-
+2.15te pilates sonra 4te market|A|25.12 14.15;25.12 16.00|-|-|pilates sonra|-
+bu akşam 8de dizi 10da uyku|A|25.12 20.00;25.12 22.00|-|-|dizi|SESSIZ
+3te de 5te de köpeği dışarı çıkar|A|25.12 15.00;25.12 17.00|-|-|de|-
+yarın hem 10da hem 4te tansiyon ölç|A|26.12 10.00;26.12 16.00|-|-|tansiyon ölç|-
+kizi 8.20de okula birak 3.10da al pazartesi|A|28.12 08.20;28.12 15.10|-|-|kizi okula birak|-
+pazartesi 9da mert salı 10da ece çarşamba 11de arda ile görüşme|A|28.12 09.00;29.12 10.00;30.12 11.00|-|-|mert|-
+4te çiçekleri sula, yarın 9da balkonu yıka|A|25.12 16.00;26.12 09.00|-|-|çiçekleri sula|SESSIZ
+yarın 9da balkonu yıka, 4te de çiçekleri sula|A|26.12 09.00;26.12 16.00|-|-|balkonu yıka|SESSIZ
+saat 5te kurye saat 7de tamirci|A|25.12 17.00;25.12 19.00|-|-|kurye|-
+11de 1de 3te süt sağma|A|25.12 11.00;25.12 13.00;25.12 15.00|-|-|süt sağma|-
+bugün 4te sunum yarın 4te teslim|A|25.12 16.00;26.12 16.00|-|-|sunum|-
+10.30 ayşe 11.15 fatma 12.00 hülya cilt bakımı|A|25.12 10.30;25.12 11.15;25.12 12.00|-|-|ayşe|-
+2de kemal bey lastik 2.30da nur hanım balans 3.15te servis aracı yağ değişimi|A|25.12 14.00;25.12 14.30;25.12 15.15|-|-|kemal bey lastik|-
+ocağın 2sinde 10da sigorta, 4ünde 2de kasko|A|02.01 10.00;04.01 14.00|-|-|ocağın|-
+yarın sabah 7de koş akşam 7de yürü|A|26.12 07.00;26.12 19.00|-|-|koş|SESSIZ
+salı ve cuma günleri her hafta 5te keman|A|25.12 17.00|H25|-|her hafta keman|-
+her cumartesi 10da ve 12de dedemin şurubu|A|26.12 10.00;26.12 12.00|H6|-|dedemin şurubu|-
+yarın 9da gel 11de git|A|26.12 09.00;26.12 11.00|-|-|gel|-
+3te hoca 3.30da dekan 4te ogrenci isleri|A|25.12 15.00;25.12 15.30;25.12 16.00|-|-|hoca|-
+yarın on birde kapora on ikide sözleşme birde anahtar teslimi|A|26.12 11.00;26.12 12.00;26.12 13.00|-|-|kapora|-
+saat ikide toplantı saat dörtte de müşteri ziyareti var yarın|A|26.12 14.00;26.12 16.00|-|-|toplantı|-
+salıya 2de kuaför, çarşambaya da 11de manikür koy|A|29.12 14.00;30.12 11.00|-|-|kuaför|-
+4te eczaneye uğra bi de 6da ekmek unutturma|A|25.12 16.00;25.12 18.00|-|-|eczaneye uğra bi de|-
+1.30da matematik 3.00te fizik 4.30da kimya özel ders|A|25.12 13.30;25.12 15.00;25.12 16.30|-|-|matematik|-
+12de maaşları yatır 2de sgk 4te kdv|A|25.12 12.00;25.12 14.00;25.12 16.00|-|-|maaşları yatır|-
+cuma 9da rapor cuma 3te sunum|A|01.01 09.00;01.01 15.00|-|-|rapor|-
+10.15te ayşegül 10.45te berk 11.15te cansu 11.45te doruk veli görüşmesi|A|25.12 10.15;25.12 10.45;25.12 11.15;25.12 11.45|-|-|ayşegül|-
+2de ara 4te tekrar ara acmazsa|A|25.12 14.00;25.12 16.00|-|-|ara|-
+dişçi 29unda 11de, kontrolü de 5 ocakta aynı saatte|A|29.12 11.00;05.01 11.00|-|-|dişçi|-
+5te spor 6da duş 7de yemek 8de ders|A|25.12 17.00;25.12 18.00;25.12 19.00;25.12 20.00|-|-|spor|-
+yarın 9da kan ver 2de sonucu al|A|26.12 09.00;26.12 14.00|-|-|kan ver|-
+bi 3te bi de 5te cocuklari kontrol et|A|25.12 15.00;25.12 17.00|-|-|bi de|-
+pazartesi 8de çöpü çıkar 8.15te de geri dönüşümü|A|28.12 08.00;28.12 08.15|-|-|çöpü çıkar|-
+12 45 te ilaç 13 30 da toplantı|A|25.12 12.45;25.12 13.30|-|-|ilaç|-
+bugün 11de cuma namazı 2de berber|A|25.12 11.00;25.12 14.00|-|-|cuma namazı|-
+yarın 3te düğün 7de nişan var ikisine de gideceğiz|A|26.12 15.00;26.12 19.00|-|-|düğün|-
+9 ocak 3te ve 12 ocak 5te duruşmalar|A|09.01 15.00;12.01 17.00|-|-|duruşmalar|-
+3te kargo 3 buçukta da manav|A|25.12 15.00;25.12 15.30|-|-|kargo|-
+yarın saat 10 14 ve 18de göz damlası|A|26.12 10.00;26.12 14.00;26.12 18.00|-|-|göz damlası|-
+pazartesi 2 salı 3 çarşamba 4te nöbet devri|A|28.12 14.00;29.12 15.00;30.12 16.00|-|-|nöbet devri|-
+2de pamuk sekeri 3te palyaco 4te pasta, dogum gunu cumartesi|A|26.12 14.00;26.12 15.00;26.12 16.00|-|-|pamuk sekeri|-
+1de yemek ye 1.05te hapını iç|A|25.12 13.00;25.12 13.05|-|-|yemek ye|-
+yarın 10da halı yıkamacı gelcek 1de koltukçu 3te perde|A|26.12 10.00;26.12 13.00;26.12 15.00|-|-|halı yıkamacı gelcek|SESSIZ
+pazar 9da uyan 9.30da duş 10.30da çık|A|27.12 09.00;27.12 09.30;27.12 10.30|-|-|uyan|-
+salı 9da ve 4te perşembe de 1de ders var|A|29.12 09.00;29.12 16.00;31.12 13.00|-|-|ders var|-
+4te ayten teyze 5te de kızı gelecek prova için|A|25.12 16.00;25.12 17.00|-|-|ayten teyze|-
+cumartesi 11de bakkala borcu ode, pazar ayni saatte ablama git|A|26.12 11.00;27.12 11.00|-|-|bakkala borcu ode|-
+2de 4te 6da fidanlara can suyu|A|25.12 14.00;25.12 16.00;25.12 18.00|-|-|fidanlara can suyu|-
+yarın 6.30da uyandır 6.45te bi daha 7de bi daha|A|26.12 06.30;26.12 06.45;26.12 07.00|-|-|uyandır|-
+8 de 8 30 da 9 da alarm yarın sabah|A|26.12 08.00;26.12 08.30;26.12 09.00|-|-|Hatırlatma|-
+1de levent abiye ölçü 2.30da zeynep hanıma teslim 5te kumaşçı|A|25.12 13.00;25.12 14.30;25.12 17.00|-|-|levent abiye ölçü|-
+yarın 9da açılış 9.30da konuşmam 12de kokteyl|A|26.12 09.00;26.12 09.30;26.12 12.00|-|-|açılış|-
+çarşamba günü 10da servis bakımı ve 3te lastik|A|30.12 10.00;30.12 15.00|-|-|servis bakımı ve|-
+pazartesi ilk is 9da mailleri at 11de tedarikciyi ara 2de depoyu say|A|28.12 09.00;28.12 11.00;28.12 14.00|-|-|pazartesi ilk is mailleri at|-
+3te süheyla 3.45te gülten 4.30da nermin ağda|A|25.12 15.00;25.12 15.45;25.12 16.30|-|-|süheyla|-
+6da yemek siparişi ver 7de masayı kur 8de misafirler|A|25.12 18.00;25.12 19.00;25.12 20.00|-|-|yemek siparişi ver|-
+bugün 5te yarın 11de boyacıyı ara|A|25.12 17.00;26.12 11.00|-|-|boyacıyı ara|-
+yarın akşam 7de sinema bileti al pazar 2de de filme git|A|26.12 19.00;27.12 14.00|-|-|sinema bileti al|-
+2de dayımı 2 buçukta halamı 3te teyzemi ara bayram için|A|25.12 14.00;25.12 14.30;25.12 15.00|-|-|dayımı|-
+sabah 9 öğlen 1 akşam 7 mama, yarın|A|26.12 09.00;26.12 13.00;26.12 19.00|-|-|mama|-
+ali 5te veli de 6da arasın dedi onları ara|A|25.12 17.00;25.12 18.00|-|-|ali|-
+saat 2de ve 3 buçukta fatura kes, yarın|A|26.12 14.00;26.12 15.30|-|-|fatura kes|-
+yarınki liste 9da hal 11de tezgah 6da kasa|A|26.12 09.00;26.12 11.00;26.12 18.00|-|-|yarınki liste|-
+perşembe 10da vergi dairesi cuma tatil o yüzden 2de de muhasebeci, ikisi de perşembe|A|31.12 10.00;31.12 14.00|-|-|vergi dairesi cuma tatil|-
+4te oğlanı kurstan al 4.20de kızı baleden|A|25.12 16.00;25.12 16.20|-|-|oğlanı kurstan al|-
+bu akşam 7de halı saha 9da okey|A|25.12 19.00;25.12 21.00|-|-|halı saha|-
+pazartesi 3te kahve falan bi de salı aynı saatte yine|A|28.12 15.00;29.12 15.00|-|-|kahve falan bi de|SESSIZ
+2de muayene, muayeneden sonra degil 4te eczane|A|25.12 14.00;25.12 16.00|-|-|muayene, muayeneden sonra degil|-
+yarın 8de ve 12de ve 4te bebeğin ateşini ölç|A|26.12 08.00;26.12 12.00;26.12 16.00|-|-|bebeğin ateşini ölç|-
+dokuzda toplantı onda kahve on birde sunum yarın|A|26.12 09.00;26.12 10.00;26.12 11.00|-|-|toplantı|-
+11.30 hakan bey implant 12.15 sevgi hanım dolgu 2.00 küçük emir tel kontrolü|A|25.12 11.30;25.12 12.15;25.12 14.00|-|-|hakan bey implant|-
+7de servis 8de ders zili 12de nöbet, hepsi pazartesi|A|28.12 07.00;28.12 08.00;28.12 12.00|-|-|servis|-
+yarın 9da un 11de maya 2de de yumurta siparişi|A|26.12 09.00;26.12 11.00;26.12 14.00|-|-|un|-
+4te zeynep 4.30da ela 5te defne bale dersi cumartesi|A|26.12 16.00;26.12 16.30;26.12 17.00|-|-|zeynep|-
+3te bulaşık 4te çamaşır 5te ütü hayat bu|A|25.12 15.00;25.12 16.00;25.12 17.00|-|-|bulaşık|-
+bu gece 11de süt yarın sabah 6da yine süt|A|25.12 23.00;26.12 06.00|-|-|süt|-
+pazar günü 1de dayımlar 4te teyzemler gelecek börek yetişsin|A|27.12 13.00;27.12 16.00|-|-|dayımlar|-
+yarın 2 gibi fırat 3 gibi de onur uğrayacak dükkana|A|26.12 14.00;26.12 15.00|-|-|fırat|-
+7de uyan ilacını al 8de kahvaltı 9da yola çık yarın|A|26.12 07.00;26.12 08.00;26.12 09.00|-|-|uyan ilacını al|-
+pazartesi 11de ve 3te salı da sadece 11de sulama|A|28.12 11.00;28.12 15.00;29.12 11.00|-|-|salı da sadece sulama|-
+14.00 rıza usta kaporta 14.45 sami abi egzoz 16.20 filo aracı teslim|A|25.12 14.00;25.12 14.45;25.12 16.20|-|-|rıza usta kaporta|-
+yarin saat on bucukta berber on ikide terzi ikide fotografci damatlik isleri|A|26.12 10.30;26.12 12.00;26.12 14.00|-|-|berber|SESSIZ
+6da antrenman 8de yemek 10da uyku bu akşam|A|25.12 18.00;25.12 20.00;25.12 22.00|-|-|antrenman|-
+perşembe 2de noterden vekalet al cuma 11de tapuya ver|A|31.12 14.00;01.01 11.00|-|-|noterden vekalet al|-
+27sinde 9da feribot, 29unda 6da donus|A|27.12 09.00;29.12 18.00|-|-|feribot|-
+yarin sabah 8de vergi 9 bucukta sigorta 11de de banka|A|26.12 08.00;26.12 09.30;26.12 11.00|-|-|vergi|-
+8de kapıyı aç 1de öğle servisi 5te kapanış sayımı, yarın dükkanda|A|26.12 08.00;26.12 13.00;26.12 17.00|-|-|kapıyı aç|-
+1.15te yonca 1.45te tolga 2.15te ipek diksiyon seansı pazartesiye|A|28.12 13.15;28.12 13.45;28.12 14.15|-|-|yonca|-
+yarın 3te arabayı al haa bi de 4te lastikleri depoya bırak|A|26.12 15.00;26.12 16.00|-|-|arabayı al|-
+11.45te kargo 11.50de kurye 11.55te de müdür, kapıda ol|A|25.12 11.45;25.12 11.50;25.12 11.55|-|-|kargo|-
+akşam 7de ve 7.30da ve 8de ocağa bak|A|25.12 19.00;25.12 19.30;25.12 20.00|-|-|ocağa bak|-
+saat 5te leyla 6da mecnun prova var tiyatroda yarın değil bugün|A|25.12 17.00;25.12 18.00|-|-|leyla|-
+saat 1 2 ve 3te fırındaki tepsileri çevir|A|25.12 13.00;25.12 14.00;25.12 15.00|-|-|fırındaki tepsileri çevir|-
+yarın öğlen 12de yemek, akşam 6da çay, gece 10da da maç özeti|A|26.12 12.00;26.12 18.00;26.12 22.00|-|-|yemek|SESSIZ
+5te ekmek al, yok 6da|A|25.12 18.00|-|-|ekmek al|-
+saat 2 dedim ama 3 olsun, kargoyu vereceğim|A|25.12 15.00|-|-|kargoyu vereceğim|-
+salı değil çarşamba 14.00te diş randevusu|A|30.12 14.00|-|-|diş randevusu|-
+6daki yoga iptal, yerine 7de yuruyus|A|25.12 19.00|-|-|yoga, yuruyus|SESSIZ
+toplantı 4 ocak 11deydi 5 ocağa alındı saat aynı|A|05.01 11.00|-|-|toplantı 5 ocağa alındı saat aynı|-
+yarın 3te bankaya uğra pardon 4te|A|26.12 16.00|-|-|bankaya uğra|-
+pazartesi 10da muayene, yok yok salı olacaktı|A|29.12 10.00|-|-|muayene, yok yok salı olacaktı|-
+akşam 7de spor, aman neyse 8 olsun|A|25.12 20.00|-|-|spor|-
+3te toplantı 4te servis 5te kurs, sadece sonuncuyu hatırlat|A|25.12 17.00|-|-|3te toplantı 4te servis kurs, sadece sonuncuyu|-
+14.00teki görüşme yarım saat ertelendi|A|25.12 14.30|-|-|görüşme yarım saat ertelendi|-
+cumartesi saat 11de halı saha, pardon pazar|A|27.12 11.00|-|-|halı saha, pardon pazar|-
+fatura yatır 2de... vazgeçtim 5te yatırırım|A|25.12 17.00|-|-|fatura yatır... yatırırım|-
+Yarın saat on beşte, hayır on altıda, kuaföre gideceğim|A|26.12 16.00|-|-|kuaföre gideceğim|-
+disciyi iptal ettim alarm falan kurma|Y|-|-|-|disciyi iptal ettim alarm falan kurma|-
+perşembe akşamı yemek iptal olmuş|Y|-|-|-|perşembe akşamı yemek iptal olmuş|-
+4te fidanı almaya gidecektim boşver yarın aynı saatte|A|26.12 16.00|-|-|fidanı almaya gidecektim|-
+süt al 6da yanlış dedim yoğurt al|A|25.12 18.00|-|-|süt al yanlış dedim yoğurt al|-
+mehmeti ara 3te yok mehmet değil ahmeti|A|25.12 15.00|-|-|mehmeti ara yok mehmet değil ahmeti|-
+toplantı 29unda değil 30unda saat 10da|A|30.12 10.00|-|-|toplantı|-
+28 aralık 9da vize başvurusu, düzeltiyorum 29 aralık|A|29.12 09.00|-|-|vize başvurusu, düzeltiyorum 29 aralık|-
+5te cikacaktim 5 e ceyrek kala cikayim|A|25.12 16.45|-|-|cikacaktim cikayim|-
+servis saati degisti artik 7.15 degil 7.40ta, yarin icin kur|A|26.12 07.40|-|-|servis saati degisti artik, yarin icin kur|-
+yarın 9da uyandır ya da dur 8de uyandır|A|26.12 08.00|-|-|uyandır uyandır|-
+akşam 6da çöpü çıkar daha doğrusu 9da kamyon geç geliyor|A|25.12 21.00|-|-|çöpü çıkar kamyon geç geliyor|-
+bugün 4te demiştim yarın 4te olsun kütüphane kitabını bırakacağım|A|26.12 16.00|-|-|kütüphane kitabını bırakacağım|-
+kedinin aşısı 2 ocakta, pardon 3 ocakta, saati belli değil|Y|-|-|-|kedinin aşısı 2 ocakta, pardon 3 ocakta, saati belli değil|-
+halamı ziyaret pazara kaldı saatini sonra söylerim|Y|-|-|-|halamı ziyaret pazara kaldı saatini sonra söylerim|FIKIR
+dersi ertelediler yeni saat aciklanacak|Y|-|-|-|dersi ertelediler yeni saat aciklanacak|-
+12de yemek yiyecektik 1 e aldık|A|25.12 13.00|-|-|yemek yiyecektik aldık|-
+2 gibi demiştim ama sen 2den 10 dakika önce çal|A|25.12 13.50|-|-|2 gibi demiştim ama sen çal|-
+yarın 10.00daki sunum 16.00ya kaydı|A|26.12 16.00|-|-|sunum kaydı|-
+çiçekleri sula 7de, yok sabah 7de, yarın|A|26.12 07.00|-|-|çiçekleri sula|SESSIZ
+salı 3te veli toplantısı vardı iptal edip çarşamba 5e koymuşlar|A|30.12 17.00|-|-|veli toplantısı vardı edip koymuşlar|-
+ay pardon 8 değil 18.00 olacak maket teslimi|A|25.12 18.00|-|-|ay olacak maket teslimi|-
+1de ogle ilaci hayir hayir 2de tok karnina|A|25.12 14.00|-|-|ogle ilaci tok karnina|-
+yarın akşam değil yarın sabah ara ustayı|A|26.12 09.00|-|-|ara ustayı|-
+3te 4te neyse 4te çıkalım hatırlat|A|25.12 16.00|-|-|3te çıkalım|-
+5 dakika sonra ocağı kapat yok 10 dakika|A|25.12 10.10|-|-|Hatırlatma|-
+yarım saat sonra, pardon bir saat sonra fırına bak|A|25.12 11.00|-|-|fırına bak|-
+haftaya salı değil 5 ocak salı 11de tapuya gidilecek|A|05.01 11.00|-|-|haftaya salı değil tapuya gidilecek|-
+4te kargo, 6da market; marketi iptal et|A|25.12 16.00|-|-|kargo|-
+9da ekmek 2de eczane, ekmeği sil|A|25.12 14.00|-|-|eczane|-
+2de değil de 3 gibi uğra terziye|A|25.12 15.00|-|-|uğra terziye|-
+yarın oruc abiye gidecektik pazartesi oldu 7 de aksam|A|28.12 19.00|-|-|yarın oruc abiye gidecektik oldu|-
+spor salonu 5te, yok ya bugün gitmeyeceğim|Y|-|-|-|spor salonu 5te, yok ya bugün gitmeyeceğim|-
+hatırlatma 5 ocak 12.00ydi onu 4 ocak 12.00 yapalım aidat|A|04.01 12.00|-|-|hatırlatma onu yapalım aidat|-
+arabayı yıkamaya 1de götür, 1 değil 11de|A|25.12 11.00|-|-|arabayı yıkamaya götür|-
+saat üçte dedim üç buçukta demek istedim kan tahlili sonucuna bak|A|25.12 15.30|-|-|demek istedim kan tahlili sonucuna bak|-
+yarin 8de kahvaltiya cagirdilar sonra 10a aldilar|A|26.12 10.00|-|-|kahvaltiya cagirdilar sonra aldilar|-
+pzt degil sali 9da sigorta|A|29.12 09.00|-|-|pzt degil sigorta|-
+4te çık 4te dedim ama 3 buçuk daha iyi|A|25.12 15.30|-|-|çık daha iyi|-
+31 aralık 6da pasta alınacak, yok 30unda alalım aynı saat|A|30.12 18.00|-|-|pasta alınacak, yok 30unda alalım aynı saat|-
+2 saat sonra hatırlat, yok yok 3 olsun, hamuru kontrol edeceğim|A|25.12 13.00|-|-|hamuru kontrol edeceğim|-
+akşam 19.45teki otobüs 20.15e ertelenmiş|A|25.12 20.15|-|-|otobüs ertelenmiş|-
+5te kuzeni karşıla, uçağı rötarlı, 1,5 saat ileri at|A|25.12 18.30|-|-|kuzeni karşıla, uçağı rötarlı, 1,5 saat ileri at|-
+seminer 29unda 2de, hayir 2 degil 4te|A|29.12 16.00|-|-|seminer|-
+yarınki 7 alarmını iptal et|Y|-|-|-|yarınki 7 alarmını iptal et|-
+3te mi 4te mi hatırlamıyorum, erken olanı kur, etüt|A|25.12 15.00|-|-|mi 4te mi hatırlamıyorum, erken olanı kur, etüt|-
+rezervasyonu 8den 9a aldırdım akşam yemeği|A|25.12 21.00|-|-|rezervasyonu aldırdım akşam yemeği|-
+yarın değil öbür gün 13.00te pikniğe gidiyoruz|A|27.12 13.00|-|-|pikniğe gidiyoruz|-
+çarşambaydı galiba yok perşembe 10.30 ehliyet sınavı|A|31.12 10.30|-|-|çarşambaydı galiba yok ehliyet sınavı|-
+2de su faturası 3te internet, pardon tam tersi|A|25.12 14.00;25.12 15.00|-|-|su faturası|-
+kursu bırakmadım sadece saati 5ten 6ya geçti|A|25.12 18.00|-|-|kursu bırakmadım sadece saati geçti|-
+salı toplantısı bu haftalık perşembeye alındı 14.00|A|31.12 14.00|-|-|toplantısı bu haftalık alındı|-
+5 te degil 5 te degil 6 da dedim cocugu kurstan al|A|25.12 18.00|-|-|cocugu kurstan al|-
+yarın saat on dörtte pardon on dört otuzda diş hekimi|A|26.12 14.30|-|-|diş hekimi|-
+kahve buluşması ertelendi başka zamana|Y|-|-|-|kahve buluşması ertelendi başka zamana|FIKIR
+12.45te değil 12.15te çık yol çalışması var|A|25.12 12.15|-|-|çık yol çalışması var|-
+halı yıkamacı 2de gelecekti aramış 1 saat gecikecekmiş|A|25.12 15.00|-|-|halı yıkamacı gelecekti aramış 1 saat gecikecekmiş|SESSIZ
+4teki alarmı 2 saat öteye al, kek|A|25.12 18.00|-|-|alarmı 2 saat öteye al, kek|-
+pazar 12de kahvaltı vardı cumartesiye çektik saat aynı|A|26.12 12.00|-|-|kahvaltı vardı çektik saat aynı|-
+ayın 4ünde değil 14ünde pasaport randevusu 09.20|A|14.01 09.20|-|-|pasaport randevusu|-
+toplantı notlarını 3te gönder, göndermeyi unutursam diye 3 buçuğa kur|A|25.12 15.30|-|-|toplantı notlarını 3te gönder, göndermeyi unutursam diye kur|-
+akşam 6 dedim ama sen yine de 5.45te çal fırın|A|25.12 17.45|-|-|sen yine de çal fırın|-
+9da kalkacaktım yarın, 10 olsun tatil nasılsa|A|26.12 10.00|-|-|kalkacaktım tatil nasılsa|-
+7de fizik tedavi... yanlış hatırlamışım 5teymiş|A|25.12 17.00|-|-|fizik tedavi|-
+süt değil ayran al 5te|A|25.12 17.00|-|-|süt değil ayran al|SESSIZ
+iptal formunu 3te gonder|A|25.12 15.00|-|-|iptal formunu gonder|-
+aboneliği iptal etmeyi unutma yarın 11de|A|26.12 11.00|-|-|aboneliği iptal etmeyi unutma|-
+4te pardon yazılı tişörtleri teslim al|A|25.12 16.00|-|-|pardon yazılı tişörtleri teslim al|-
+yok satan kitabı 2de sipariş et|A|25.12 14.00|-|-|yok satan kitabı sipariş et|-
+ertelenen davanın dosyasını 15.30da incele|A|25.12 15.30|-|-|ertelenen davanın dosyasını incele|-
+5e 6 vidadan al yok satarsa 8lik|Y|-|-|-|5e 6 vidadan al yok satarsa 8lik|-
+neyse ne 6da ara onu barisalim|A|25.12 18.00|-|-|neyse ne ara onu barisalim|-
+vazgeçme konuşmasını yarın 14.00te prova et|A|26.12 14.00|-|-|vazgeçme konuşmasını prova et|-
+sadece sonuncu bölümü izle 9da|A|25.12 21.00|-|-|sadece sonuncu bölümü izle|-
+saat değil kordon bakılacak saatçide 4te|A|25.12 16.00|-|-|saat değil kordon bakılacak saatçide|-
+3 değil 4 yumurta al dönerken|Y|-|-|-|3 değil 4 yumurta al dönerken|-
+tarih değiştirme ücretini 1de havayoluna sor|A|25.12 13.00|-|-|tarih değiştirme ücretini havayoluna sor|-
+alarmı ertele tuşu yerine yürüyünce kapanan bir saat tasarlanabilir|F|-|-|-|alarmı ertele tuşu yerine yürüyünce kapanan bir saat tasarlanabilir|YAPILACAK
+yanlış numarayı 5te engelle|A|25.12 17.00|-|-|yanlış numarayı engelle|-
+dur tabelası fotoğrafını 2de belediyeye yolla|A|25.12 14.00|-|-|dur tabelası fotoğrafını belediyeye yolla|SESSIZ
+8 de değil 80 sayfa okuyacağım bu hafta|Y|-|-|-|8 de değil 80 sayfa okuyacağım bu hafta|-
+salıdan cumaya kadar her gün 9da stajı ara|A|29.12 09.00|H1234567>01.01|-|stajı ara|-
+5 ocağa kadar her sabah tansiyon ölç|A|26.12 09.00|H1234567>05.01|-|tansiyon ölç|-
+yarindan itibaren aksam 8de vitamin|A|26.12 20.00|H1234567|-|vitamin|-
+yarım saatte bir su iç akşam 6ya kadar|A|25.12 10.30|D30|-|su iç|-
+ay sonuna kadar her pazartesi 10da rapor gönder|A|28.12 10.00|H1>31.12|-|rapor gönder|-
+bu haftaya özel cumartesi pazar 11de fidanları sula|A|26.12 11.00|H67>27.12|-|fidanları sula|-
+günde 3 kez göz damlası damlat|Y|-|-|-|günde 3 kez göz damlası damlat|-
+hafta içi her gün 7.15te uyandır|A|28.12 07.15|H12345|-|uyandır|-
+hafta sonları 10da kalkayım|A|26.12 10.00|H67|-|kalkayım|-
+her gun ogle arasinda yuruyus|A|25.12 12.30|H1234567|-|yuruyus|SESSIZ
+pazar hariç her akşam 9da dükkanın kasasını say|A|25.12 21.00|H123456|-|dükkanın kasasını say|-
+bugün hariç her gün 6da köpeği çıkar|A|26.12 18.00|H1234567|-|köpeği çıkar|-
+2 saatte bir esneme hareketi yap|A|25.12 12.00|D120|-|esneme hareketi yap|SESSIZ
+3 gün boyunca her akşam 10da antibiyotik|A|25.12 22.00|H1234567>27.12|-|antibiyotik|-
+her ayın 15inde saat 11de kira|A|15.01 11.00|M15|-|kira|-
+her ayın 1inde faturaları öde|Y|-|-|-|her ayın 1inde faturaları öde|-
+her yıl 14 şubatta 9da çiçek al|A|14.02 09.00|YIL|-|çiçek al|-
+12 martta annemin dogum gunu her sene sabah hatirlat|A|12.03 09.00|YIL|-|annemin dogum gunu|-
+her sabah 6.30da sessizce bildirim at, meditasyon|A|26.12 06.30|H1234567|S|meditasyon|-
+pazartesi çarşamba cuma 7de pilates akşam|A|25.12 19.00|H135|-|pilates|-
+salı perşembe 18.30 ingilizce kursu|A|29.12 18.30|H24|-|ingilizce kursu|-
+her gün 9da ve 21de tansiyon ilacı|A|25.12 21.00;26.12 09.00|H1234567|-|tansiyon ilacı|-
+sabah akşam diş teli lastiğini değiştir|A|25.12 19.00;26.12 09.00|H1234567|-|diş teli lastiğini değiştir|-
+her gün 8de 14te 20de damla|A|25.12 14.00;25.12 20.00;26.12 08.00|H1234567|-|damla|-
+saat başı ayağa kalk 5e kadar|A|25.12 11.00|D60|-|ayağa kalk|-
+45 dakikada bir gözlerini dinlendir de 13.00e kadar|A|25.12 10.45|D45|-|gözlerini dinlendir de|-
+2den 6ya kadar saat basi firini kontrol et|A|25.12 14.00|D60|-|firini kontrol et|-
+yarın 9dan 17ye kadar 2 saatte bir bebeğin ateşine bak|A|26.12 09.00|D120|-|bebeğin ateşine bak|-
+her 15 dakikada bir hamuru katla 12ye kadar|A|25.12 10.15|D15|-|hamuru katla|-
+ocak sonuna kadar her salı perşembe 17.00de yüzme|A|29.12 17.00|H24>31.01|-|yüzme|-
+haftada bir pazar günü 12de çiçeklere gübre|A|27.12 12.00|H7|-|çiçeklere gübre|SESSIZ
+her pazar akşamı haftalık ilaç kutusunu doldur|A|27.12 19.00|H7|-|haftalık ilaç kutusunu doldur|-
+her gece yatmadan önce diş plağımı tak|Y|-|-|-|her gece yatmadan önce diş plağımı tak|-
+her gece 11de telefonu sarja tak|A|25.12 23.00|H1234567|-|telefonu sarja tak|-
+her ikindi balkondaki kuşlara yem|A|25.12 16.00|H1234567|-|balkondaki kuşlara yem|SESSIZ
+hergun sabah 7 de kalk|A|26.12 07.00|H1234567|-|kalk|-
+haftaici her aksam 6 da servisi ara|A|25.12 18.00|H12345|-|servisi ara|-
+cumartesileri 2de annemlere uğra|A|26.12 14.00|H6|-|annemlere uğra|-
+perşembeleri çöp geri dönüşüm, sabah 8 buçukta çıkar|A|31.12 08.30|H4|-|çöp geri dönüşüm, çıkar|-
+4 ocaktan itibaren hafta içi 8.00de servis bekle|A|04.01 08.00|H12345|-|servis bekle|-
+her ay maaş yatınca birikim hesabına para at|Y|-|-|-|her ay maaş yatınca birikim hesabına para at|-
+her dustan sonra nemlendirici sur|Y|-|-|-|her dustan sonra nemlendirici sur|-
+her gün kitap oku|Y|-|-|-|her gün kitap oku|-
+her salı market|Y|-|-|-|her salı market|-
+haftada 2 gün koşuya çık|Y|-|-|-|haftada 2 gün koşuya çık|-
+ayda bir kombi basıncını kontrol et|Y|-|-|-|ayda bir kombi basıncını kontrol et|-
+her akşam yemeğinden sonra bulaşık makinesini çalıştır|Y|-|-|-|her akşam yemeğinden sonra bulaşık makinesini çalıştır|-
+her uyanınca bir bardak su|A|26.12 09.00|H1234567|-|bir bardak su|-
+hafta ici her gun is bitince masayi topla|A|25.12 18.00|H12345|-|masayi topla|SESSIZ
+her cuma 17.00den önce zaman çizelgesini gönder|A|25.12 16.30|H5|-|zaman çizelgesini gönder|SESSIZ
+ayın son gününe kadar her akşam 7de sayaç oku|A|25.12 19.00|H1234567>31.12|-|sayaç oku|-
+her gün saat on sekiz sıfır sıfırda ilacımı hatırlat|A|25.12 18.00|H1234567|-|ilacımı|-
+Her sabah saat yediyi çeyrek geçe beni uyandır|A|26.12 07.15|H1234567|-|beni uyandır|-
+31 araliga kadar her gun ogleden sonra 2 gibi stok say|A|25.12 14.00|H1234567>31.12|-|stok say|-
+bundan sonra her cumartesi sabahı pazara git|A|26.12 09.00|H6|-|bundan sonra pazara git|-
+her pazartesi 9da toplantı, 10 dk önce haber ver|A|28.12 08.50|H1|-|toplantı haber ver|-
+her gün 5ten 10 dk önce servisi haber ver|A|25.12 16.50|H1234567|-|servisi haber ver|-
+hafta sonu hariç her sabah 8 buçuk ilaç|A|28.12 08.30|H12345|-|ilaç|-
+cuma günleri hariç her gün 7de antrenman akşam|A|26.12 19.00|H123467|-|antrenman akşam|-
+her gun 3te ama sadece bildirim olsun, durus duzelt|A|25.12 15.00|H1234567|S|durus duzelt|-
+4 saatte bir ağrı kesici, ilki 12de|A|25.12 12.00|D240|-|ağrı kesici, ilki|-
+8 saatte bir şurup, sabah 6dan başlayarak yarın|A|26.12 06.00|D480|-|şurup|-
+6 saatte bir antibiyotik 28 aralığa kadar|A|25.12 16.00|D360>28.12|-|antibiyotik|-
+yirmi dakikada bir salla mayayı saat ikiye kadar|A|25.12 10.20|D20|-|salla mayayı|-
+her saat başı 1 bardak su, sessiz olsun|A|25.12 11.00|D60|S|1 bardak su|-
+her ayin ilk gunu saat 10da sayac fotografi cek|A|01.01 10.00|M1|-|sayac fotografi cek|SESSIZ
+ayın 28inde her ay kredi kartı, saat 2de|A|28.12 14.00|M28|-|her ay kredi kartı|-
+her ay 5inde öğlen aidat yatır|A|05.01 12.30|M5|-|aidat yatır|-
+her 29 ekimde bayrağı as sabah|A|29.10 09.00|YIL|-|bayrağı as|-
+senede bir 1 haziranda 11de kasko yenile|A|01.06 11.00|YIL|-|kasko yenile|-
+evlilik yıldönümü 8 nisan unutturma her yıl|Y|-|-|-|evlilik yıldönümü 8 nisan unutturma her yıl|-
+her gün bir önceki günün fişlerini 9.15te gir|A|26.12 09.15|H1234567|-|bir önceki günün fişlerini gir|-
+salı hariç hafta içi her gün 4.30da okuldan al|A|25.12 16.30|H1345|-|okuldan al|-
+pazartesi perşembe sabah 9 akşam 9 krem sür|A|28.12 09.00;28.12 21.00|H14|-|krem sür|SESSIZ
+bu akşamdan başlayıp her akşam 8 de günlük yaz|A|25.12 20.00|H1234567|-|bu akşamdan başlayıp günlük yaz|SESSIZ
+her çarşamba halı saha ama ilk maç 6 ocakta 9da akşam|A|06.01 21.00|H3|-|halı saha akşam|-
+dersler 11 ocakta başlıyor o günden itibaren her gün 7de kalk|A|11.01 07.00|H1234567|-|kalk|-
+ramazandan once her gun 1 sayfa oku|Y|-|-|-|ramazandan once her gun 1 sayfa oku|-
+3 ocağa kadar akşamları 6da kapı önündeki karı temizle|A|25.12 18.00|H1234567>03.01|-|kapı önündeki karı temizle|-
+önümüzdeki 5 gün sabah 10da fizik tedaviye git|A|26.12 10.00|H1234567>30.12|-|fizik tedaviye git|-
+haftaya hafta içi her gün 2de staj defteri yaz|A|28.12 14.00|H12345>01.01|-|staj defteri yaz|-
+bu ay her cumartesi 3te gitar|A|26.12 15.00|H6>31.12|-|gitar|-
+her gün 2 öğün protein tozu iç|Y|-|-|-|her gün 2 öğün protein tozu iç|-
+kurs bitene kadar değil, sadece 30 aralığa kadar her akşam 8.45te ödev kontrolü|A|25.12 20.45|H1234567>30.12|-|kurs bitene kadar değil, sadece ödev kontrolü|-
+3 ocak dahil her öğlen kediye ilaçlı mama|A|25.12 12.30|H1234567>03.01|-|kediye ilaçlı mama|-
+perşembeye kadar her gece 11de krem|A|25.12 23.00|H1234567>31.12|-|krem|-
+yarin sabah 7den aksam 7ye 3 saatte bir ilaclama havalandirmasi yap|A|26.12 07.00|D180|-|ilaclama havalandirmasi yap|-
+bundan böyle pazartesileri 7 buçukta erken çık trafik var|A|28.12 07.30|H1|-|bundan böyle erken çık trafik var|-
+her hafta cuma iş çıkışı kirli önlüğü eve götür|A|25.12 18.00|H5|-|kirli önlüğü eve götür|-
+her hafta hem cumartesi hem pazar akşam 6da akvaryum yemi|A|26.12 18.00|H67|-|akvaryum yemi|-
+yılda bir 15 eylülde 10.00da diş kontrolü randevusu al|A|15.09 10.00|YIL|-|diş kontrolü randevusu al|-
+her sabah işe gitmeden önce anahtarı kontrol et|Y|-|-|-|her sabah işe gitmeden önce anahtarı kontrol et|-
+30 ocaga kadar pazartesi carsamba 6.15te havuz, sabah|A|28.12 06.15|H13>30.01|-|havuz|-
+önce her gün dedim ama sadece hafta içi olsun 8.20de çocuğu bırak|A|28.12 08.20|H12345|-|önce her gün dedim ama sadece olsun çocuğu bırak|-
+hergün gece 1de sunucu yedeğine bak sessiz bildirim yeter|A|26.12 01.00|H1234567|S|sunucu yedeğine bak|-
+akşam 5ten 9a kadar yarım saatte bir çorbayı karıştır|A|25.12 17.00|D30|-|çorbayı karıştır|-
+yarından itibaren 10 gün boyunca saat 3te burun spreyi|A|26.12 15.00|H1234567>04.01|-|burun spreyi|-
+sabah 9da içtim hapı, 8 saat sonra tekrar hatırlat|A|25.12 17.00|-|-|sabah 9da içtim hapı, 8 saat sonra tekrar hatırlat|-
+8de aç karnına ilaç aldım 12 saat sonra ikincisi|A|25.12 20.00|-|-|8de aç karnına ilaç aldım 12 saat sonra ikincisi|-
+durusma 8 ocakta, 2 gun once aksam dosyaya bak|A|06.01 19.00|-|-|dosyaya bak|-
+tatil 1-3 ocak, dönüşten sonraki gün 10da muhasebeyi ara|A|04.01 10.00|-|-|muhasebeyi ara|-
+yarın ilki 8de ikincisi 6 saat sonra olacak serumun|A|26.12 08.00;26.12 14.00|-|-|yarın ilki 8de ikincisi 6 saat sonra olacak serumun|-
+yola 40 dk var, 15.00te orada olmam lazım|A|25.12 14.20|-|-|yola 40 dk var, 15.00te orada olmam lazım|-
+uçak 18.40ta, 3 saat önce havalimanında olmam lazım yol da 1 saat|A|25.12 14.40|-|-|uçak 18.40ta, 3 saat önce havalimanında olmam lazım yol da 1 saat|-
+sinav 30 aralikta, bir gun once sabah kimligi cantaya koy|A|29.12 09.00|-|-|kimligi cantaya koy|-
+toplantı 3te, yarım saat önce haber ver|A|25.12 14.30|-|-|toplantı 3te|-
+randevu 16.15te evden 45 dakika önce çıkmam lazım|A|25.12 15.30|-|-|randevu 16.15te evden çıkmam lazım|-
+annemin treni 7de geliyor 20 dk önce garda olayım yol yarım saat|A|25.12 18.10|-|-|annemin treni 7de geliyor 20 dk önce garda olayım yol yarım saat|-
+maç 8de başlıyor 1 saat öncesinde pizzayı söyle|A|25.12 19.00|-|-|maç 8de başlıyor pizzayı söyle|-
+dugun 2 ocakta, ondan 3 gun once takim elbiseyi temizlemeciden al|Y|-|-|-|dugun 2 ocakta, ondan 3 gun once takim elbiseyi temizlemeciden al|-
+düğün 2 ocakta, 3 gün öncesinde öğlen takımı temizlemeciden al|A|30.12 12.30|-|-|takımı temizlemeciden al|-
+3 gün sonra kargoyu takip et|A|28.12 10.00|-|-|kargoyu takip et|-
+2 hafta sonra bugün gibi diş kontrolü ara|A|08.01 10.00|-|-|bugün gibi diş kontrolü ara|-
+yılbaşından bir gün önce 2de hindi siparişini teyit et|A|31.12 14.00|-|-|hindi siparişini teyit et|-
+ayın son günü olan perşembeden bir gün önce 11de bordroyu gönder|A|30.12 11.00|-|-|ayın son günü olan bordroyu gönder|-
+ders 13.00te bitiyor, bitince 20 dk sonra hocaya mail|A|25.12 13.20|-|-|hocaya mail|-
+mesai 6da bitiyor çıkmadan 10 dk önce raporu kaydet|A|25.12 17.50|-|-|mesai 6da bitiyor raporu kaydet|-
+fırına 9.40ta koydum 50 dakika pişecek|A|25.12 10.30|-|-|fırına 9.40ta koydum 50 dakika pişecek|-
+makineyi şimdi çalıştırdım 1 saat 45 dk sürüyor bitince haber ver|A|25.12 11.45|-|-|makineyi şimdi çalıştırdım 1 saat 45 dk sürüyor bitince haber ver|-
+park süresi 2 saat, 9.50de bıraktım, dolmadan 10 dk önce uyar|A|25.12 11.40|-|-|park süresi 2 saat, 9.50de bıraktım, dolmadan 10 dk önce uyar|-
+sabah 8.30da giris yaptim 9 saat calisinca cikacagim hatirlat|A|25.12 17.30|-|-|sabah 8.30da giris yaptim 9 saat calisinca cikacagim hatirlat|-
+diyetteyim, dün akşam 7de yedim, 16 saat dolunca yemek serbest|A|25.12 11.00|-|-|diyetteyim, dün akşam 7de yedim, 16 saat dolunca yemek serbest|-
+toplantı yarın 14.00te, bu akşam sunumu bitir|A|25.12 19.00|-|-|sunumu bitir|-
+yarın 9daki ameliyattan 8 saat önce yemeyi kes|A|26.12 01.00|-|-|9daki ameliyattan yemeyi kes|-
+pazartesi 10daki sınavdan bir gece önce erken yat diye 10da uyar|A|27.12 22.00|-|-|erken yat diye uyar|-
+cuma gunku teslimden 2 gun once taslagi hocaya yolla 11de|A|30.12 11.00|-|-|taslagi hocaya yolla|-
+tren 07.10da yarın, 1 saat 20 dk önce uyandır|A|26.12 05.50|-|-|tren 07.10da , uyandır|-
+vize 5 ocakta bir hafta önce saat 2de evrakları kontrol|A|29.12 14.00|-|-|vize evrakları kontrol|-
+kontrat 1 şubatta bitiyor 1 ay önceden sabah ev sahibini ara|A|01.01 09.00|-|-|kontrat bitiyor ev sahibini ara|-
+pasaport 20 martta doluyor 6 ay once yenilemem lazimdi bugun 3te bak|A|25.12 15.00|-|-|pasaport 20 martta doluyor 6 ay once yenilemem lazimdi bak|-
+fatura son gün 31 aralık 2 gün kala öde sabah|A|29.12 09.00|-|-|fatura son gün öde|-
+taksit ayın 3ünde, bir gün öncesinde akşam para at hesaba|A|02.01 19.00|-|-|para at hesaba|-
+konser 10 ocak 9da, biletleri 1 gün önce akşam 8de yazdır|A|09.01 20.00|-|-|biletleri yazdır|-
+misafir 7de gelecek, 2 saat önce yemeği ocağa koy|A|25.12 17.00|-|-|misafir 7de gelecek, yemeği ocağa koy|-
+yarin 8.40ta derste olmam gerek metro 35 dk yurume 10 dk|A|26.12 07.55|-|-|yarin 8.40ta derste olmam gerek metro 35 dk yurume 10 dk|-
+kuaför 4te yol çeyrek saat tam vaktinde varayım|A|25.12 15.45|-|-|kuaför 4te yol çeyrek saat tam vaktinde varayım|-
+servis 7.20de kapıda, ondan yarım saat önce kalkmam lazım yarın|A|26.12 06.50|-|-|servis yarın 7.20de kapıda, kalkmam lazım|-
+vardiya gece 12de başlıyor 1,5 saat önce uyandır|A|25.12 22.30|-|-|vardiya gece 12de başlıyor uyandır|-
+toplantıdan sonraki gün 9da tutanağı yaz, toplantı 4 ocakta|A|05.01 09.00|-|-|tutanağı yaz|-
+taşınma 15 ocakta, ondan önceki cumartesi 10da kolileri al|A|09.01 10.00|-|-|kolileri al|-
+final 12 ocakta ondan 1 hafta önce çalışmaya başla sabah 9|A|05.01 09.00|-|-|final çalışmaya başla|-
+kongre 20-22 ocak, ilk günden 2 gün önce 3te otel rezervasyonunu teyit et|A|18.01 15.00|-|-|otel rezervasyonunu teyit et|-
+tatilin son gunu 3 ocak, ondan bir gun once sabah valizi topla|A|02.01 09.00|-|-|valizi topla|-
+aşının ikinci dozu ilkinden 21 gün sonra, ilki bugün, o gün 10da|A|15.01 10.00|-|-|aşının ikinci dozu ilkinden , ilki bugün, o gün|-
+filtreyi bugün değiştirdim 6 ay sonra tekrar değiştir|A|25.06 10.00|-|-|filtreyi bugün değiştirdim tekrar değiştir|-
+45 gün sonra araç muayenesine git 10da|A|08.02 10.00|-|-|araç muayenesine git|-
+10 gün sonra öğleden sonra dikişleri aldır|A|04.01 15.00|-|-|dikişleri aldır|-
+1 ay sonra domain yenile|A|25.01 10.00|-|-|domain yenile|-
+haftaya bugun saat 3te ayseye don|A|01.01 15.00|-|-|ayseye don|-
+yarından 3 gün sonra sabah turşuyu aç|A|29.12 09.00|-|-|turşuyu aç|-
+pazartesiden iki gün sonra 5te kumaşı teslim al|A|30.12 17.00|-|-|kumaşı teslim al|-
+bir buçuk saat sonra hamuru yoğur|A|25.12 11.30|-|-|hamuru yoğur|-
+iki buçuk saat sonra arabayı servisten al|A|25.12 12.30|-|-|arabayı servisten al|-
+90 dakika sonra lensleri cikar|A|25.12 11.30|-|-|lensleri cikar|-
+yarın bu saatlerde kan sonucunu sor|A|26.12 10.00|-|-|kan sonucunu sor|-
+24 saat sonra yarayı tekrar pansuman yap|A|26.12 10.00|-|-|yarayı tekrar pansuman yap|-
+36 saat sonra turşu suyunu süz|A|26.12 22.00|-|-|turşu suyunu süz|-
+saat 10da ateşini ölçtüm, 4 saat sonra bir daha bakacağım|A|25.12 14.00|-|-|saat 10da ateşini ölçtüm, 4 saat sonra bir daha bakacağım|-
+kira gunu 5i, 3 gun kala hatirlat oglen|A|02.01 12.30|-|-|kira gunu ayın 5'inde, 3 gun kala hatirlat oglen|-
+sigorta 14 ocakta bitiyor bitmeden 1 hafta önce 2de teklif al|A|07.01 14.00|-|-|sigorta bitiyor teklif al|-
+garanti 2 ocakta bitiyor son iki gün kala servise götür 11de|A|31.12 11.00|-|-|garanti bitiyor servise götür|-
+uçuştan 24 saat önce check in açılıyor uçuş 3 ocak 16.20|A|02.01 16.20|-|-|uçuştan check in açılıyor uçuş 16.20|-
+ihale 6 ocak 11de kapanıyor, 1 gün erken aynı saatte teklifi yükle|A|05.01 11.00|-|-|aynı saatte teklifi yükle|-
+acik artirma 9.30da bitiyor aksam, bitmeden 5 dk once gir|A|25.12 21.25|-|-|acik artirma 9.30da bitiyor aksam, gir|-
+yayın 8de, 15 dk kala ışıkları kur 5 dk kala telefonu sessize al|A|25.12 19.45;25.12 19.55|-|-|ışıkları kur|-
+sinema 21.15 seansı, yol 30 dk, bir de 15 dk erken gideyim|A|25.12 20.30|-|-|sinema 21.15 seansı, yol 30 dk, bir de 15 dk erken gideyim|-
+eczane 7de kapanıyor kapanmadan 1 saat önce uğra|A|25.12 18.00|-|-|eczane 7de kapanıyor uğra|-
+fırın 8de açılıyor açıldıktan 10 dk sonra yarın simit al|A|26.12 08.10|-|-|yarın simit al|-
+namazdan degil dersten 5 dk once, ders 10.50de, telefonu kapat|A|25.12 10.45|-|-|namazdan degil dersten , ders 10.50de, telefonu kapat|-
+yemeğe davetliyiz 8de, yol 1 saat, duş ve giyinme 40 dk, duşa ne zaman gireyim|A|25.12 18.20|-|-|yemeğe davetliyiz 8de, yol 1 saat, duş ve giyinme 40 dk, duşa ne zaman gireyim|-
+yarın 6 saat uyuyayım, 8de kalkacağım, kaçta yatmalıyım ona kur|A|26.12 02.00|-|-|yat|-
+perşembe 2deki sunumdan önceki akşam slaytlara son bir bak|A|30.12 19.00|-|-|slaytlara son bir bak|-
+yumurtalari 21 gun sonra kontrol et, kuluckaya bugun koydum|A|15.01 10.00|-|-|yumurtalari kontrol et, kuluckaya bugun koydum|-
+oyun 1 saat sonra başlıyor başlamadan 10 dk önce çağır beni|A|25.12 10.50|-|-|oyun 1 saat sonra başlıyor çağır beni|-
+kalkış 6.05te sabah, 2 saat 10 dk önce taksiyi çağır yarın|A|26.12 03.55|-|-|kalkış 6.05te sabah, taksiyi çağır|-
+nöbet yarın 8de bitiyor, bitince yarım saat sonra anneme kahvaltıya geçtiğimi yaz|A|26.12 08.30|-|-|anneme kahvaltıya geçtiğimi yaz|-
+boyayi 9.30da surdum, iki kat arasi 4 saat, ikinci katin zamanini kur|A|25.12 13.30|-|-|boyayi 9.30da surdum, iki kat arasi 4 saat, ikinci katin zamanini kur|-
+bugün 12de başlayan toplantının bitmesine 15 dk kala çık, toplantı 90 dakika|A|25.12 13.15|-|-|bugün 12de başlayan toplantının bitmesine 15 dk kala çık, toplantı 90 dakika|-
+salıdan bir önceki gün 4te sunum dosyasını yazdır|A|28.12 16.00|-|-|sunum dosyasını yazdır|-
+ayın 1inden iki gün önce akşam 9da elektrik sayacını fotoğrafla|A|30.12 21.00|-|-|elektrik sayacını fotoğrafla|SESSIZ
+dersim 2.40ta bitiyor 25 dk sonra kuzenle buluşacağız, o zaman ara diye kur|A|25.12 15.05|-|-|kuzenle buluşacağız, o zaman ara diye kur|-
+3 saat 20 dakika sonra uyandir beni|A|25.12 13.20|-|-|uyandir beni|-
+yolculuk 5 saat sürüyor 8de ankarada olmalıyım yarın sabah, kalkmam için yola çıkıştan 30 dk önce çal|A|26.12 02.30|-|-|yolculuk 5 saat sürüyor 8de ankarada olmalıyım yarın sabah, kalkmam için yola çıkıştan 30 dk önce çal|-
+bebeğin doğum günü 10 ocak, bir hafta kala saat 1de pastacıyla konuş|A|03.01 13.00|-|-|pastacıyla konuş|-
+çeyrek saat erken gitmek istiyorum, randevu pazartesi 9.30, yol 1 saat|A|28.12 08.15|-|-|çeyrek saat erken gitmek istiyorum, randevu pazartesi 9.30, yol 1 saat|-
+toplantı 15.00te ama sunumu 13.30da son bi kontrol edeyim|A|25.12 13.30|-|-|toplantı 15.00te ama sunumu son bi kontrol edeyim|-
+yarın 9da dişçi 2de banka akşam da annemler|A|26.12 09.00;26.12 14.00;26.12 19.00|-|-|dişçi|-
+pazartesi 10da kargoyu ara yok yok 11de ara|A|28.12 11.00|-|-|kargoyu ara ara|-
+uçak yarın 18.40ta, 3 saat önce evden çıkmam lazım|A|26.12 15.40|-|-|uçak yarın 18.40ta, evden çıkmam lazım|-
+1450 liralık elektrik faturasını pazartesi 11de öde|A|28.12 11.00|-|-|1450 liralık elektrik faturasını öde|-
+yarın sabah dokuz buçukta halı yıkamacıyı ara|A|26.12 09.30|-|-|halı yıkamacıyı ara|-
+dün akşam 8de ilacımı içmeyi unutmuşum ya|Y|-|-|-|dün akşam 8de ilacımı içmeyi unutmuşum ya|-
+dün 4te gelen kargocu bugün 4te tekrar gelecekmiş evde olayım|A|25.12 16.00|-|-|dün 4te gelen kargocu tekrar gelecekmiş evde olayım|-
+bugün 12de eczane 3te kuaför 7de halı saha|A|25.12 12.00;25.12 15.00;25.12 19.00|-|-|eczane|-
+sınav pazartesi 9.30da, 45 dakika önce okulda olayım|A|28.12 08.45|-|-|sınav pazartesi 9.30da, okulda olayım|-
+ocak sonuna kadar her sabah 8de tansiyonumu ölç|A|26.12 08.00|H1234567>31.01|-|tansiyonumu ölç|-
+oda 1204te kalan misafire saat 5te havlu götür|A|25.12 17.00|-|-|oda 1204te kalan misafire havlu götür|-
+ya şey yarın işte yediyi çeyrek geçe servisi kaçırmiyim uyandır beni|A|26.12 07.15|-|-|ya şey işte servisi kaçırmiyim uyandır beni|-
+maç 21.45te başlıyo ben 9da pizzayı söyliyim|A|25.12 21.00|-|-|maç 21.45te başlıyo ben pizzayı söyliyim|-
+salı sabah 8de arabayı servise bırak 12.30da ara sor 6da al|A|29.12 08.00;29.12 12.30;29.12 18.00|-|-|arabayı servise bırak|-
+filmin seansı 20.15te, yol 40 dakika, ona göre çıkacağım saati kur|A|25.12 19.35|-|-|filmin seansı 20.15te, yol 40 dakika, ona göre çıkacağım saati kur|-
+hafta sonu hariç her gün 17.45te kartı basmayı unutma|A|25.12 17.45|H12345|-|kartı basmayı unutma|-
+34 ABC 1530 plakalı aracın muayenesi için salı 14.00te istasyonda ol|A|29.12 14.00|-|-|34 ABC 1530 plakalı aracın muayenesi için istasyonda ol|-
+ablamın treni kaçta geliyordu yarın 4te mi|Y|-|-|-|ablamın treni kaçta geliyordu yarın 4te mi|-
+annemin ameliyatı salı 11de, ben 9.30da hastanede olayım|A|29.12 09.30|-|-|annemin ameliyatı salı 11de, ben hastanede olayım|-
+bu akşam 7de arayacaktım vazgeçtim yarın öğlen arayayım halamı|A|26.12 12.30|-|-|arayayım halamı|-
+her ayın 5inde 10.00da kirayı yatır mart sonuna kadar|A|05.01 10.00|M5>31.03|-|kirayı yatır|-
+ibuprofen 400 mg yarın 14.00te bir tane|A|26.12 14.00|-|-|ibuprofen 400 mg bir tane|-
+hani var ya bu akşam üçe beş kala değil pardon sekize beş kala diziyi kaydet|A|25.12 19.55|-|-|hani var ya diziyi kaydet|SESSIZ
+yarın 3te toplantı olacak mı acaba|Y|-|-|-|yarın 3te toplantı olacak mı acaba|-
+market 22.00de kapanıyor 9 gibi çıkıp süt alayım|A|25.12 21.00|-|-|market 22.00de kapanıyor çıkıp süt alayım|-
+pazar 10da kahvaltı 13te sinema bileti al 5te ödev akşam 9da dedemi ara|A|27.12 10.00;27.12 13.00;27.12 17.00;27.12 21.00|-|-|kahvaltı|-
+salı günkü diş randevum çarşambaya kaydı 10.40ta|A|30.12 10.40|-|-|diş randevum kaydı|-
+ocağın ikinci pazarı öğlen 1de aile yemeği|A|10.01 13.00|-|-|aile yemeği|-
+salon 3.20ye 4.50 halıcıya ölçüyü saat 2de gönder|A|25.12 14.00|-|-|salon 3.20ye 4.50 halıcıya ölçüyü gönder|-
+yarin ogleden sonra ucte cocugu kurstan al|A|26.12 15.00|-|-|cocugu kurstan al|-
+saat 5te çıkmayı düşünmüyorum bu sefer|Y|-|-|-|saat 5te çıkmayı düşünmüyorum bu sefer|-
+kuaför randevum 4te ama boyayı 2de marketten almam lazım|A|25.12 14.00|-|-|kuaför randevum 4te ama boyayı marketten almam lazım|-
+yarın 5te spor yok spor değil yüzme|A|26.12 17.00|-|-|spor yok spor değil yüzme|-
+rapor teslimi 31 aralık 17.00, bir gün önce aynı saatte taslağı yolla|A|30.12 17.00|-|-|aynı saatte taslağı yolla|-
+her pazartesi ve perşembe 18.30da pilates şubat 1e kadar|A|28.12 18.30|H14>01.02|-|pilates|-
+skor 3-2 bitmiş halil abiyi 6da arayıp dalga geçeyim|A|25.12 18.00|-|-|skor 3-2 bitmiş halil abiyi arayıp dalga geçeyim|-
+cumartesi günü saat on dörtte nikah var takıyı unutma|A|26.12 14.00|-|-|nikah var takıyı unutma|-
+geçen salı 2de yaptığımız toplantı çok uzundu|Y|-|-|-|geçen salı 2de yaptığımız toplantı çok uzundu|-
+okul 8.40ta başlıyor yarın değil pazartesi 7.50de çocuğu servise indir|A|28.12 07.50|-|-|okul 8.40ta başlıyor çocuğu servise indir|-
+yarın 8de köpeği gezdir 8.30da mama ver akşam 8de tekrar gezdir|A|26.12 08.00;26.12 08.30;26.12 20.00|-|-|köpeği gezdir|-
+42 numara botu yarın 5ten önce iade et|A|26.12 16.30|-|-|42 numara botu iade et|-
+on ikiye çeyrek kala fırındaki böreğe bak|A|25.12 11.45|-|-|fırındaki böreğe bak|-
+yarın 7de kalkmama gerek yok|Y|-|-|-|yarın 7de kalkmama gerek yok|-
+konser cumartesi 9da kapılar 8de açılıyor biz 7de yola çıkalım akşam|A|26.12 19.00|-|-|konser cumartesi akşam 9da kapılar akşam 8de açılıyor biz yola çıkalım|-
+yarın sabah 9da pasaport 11.15te noter öğleden sonra da tapu|A|26.12 09.00;26.12 11.15;26.12 15.00|-|-|pasaport|-
+yarın arayacaktım muhasebeciyi neyse pazartesiye kalsın 10.30a|A|28.12 10.30|-|-|yarın arayacaktım muhasebeciyi neyse kalsın|-
+saat 19.00daki yemeğe geç kalmamak için yarım saat önce hazırlanmaya başla|A|25.12 18.30|-|-|saat 19.00daki yemeğe geç kalmamak için hazırlanmaya başla|-
+10 gün boyunca her akşam 9da antibiyotiği iç bu akşamdan itibaren|A|25.12 21.00|H1234567>03.01|-|antibiyotiği iç bu akşamdan itibaren|-
+2+1 daire 18000 lira emlakçıyı 4te ara|A|25.12 16.00|-|-|2+1 daire 18000 lira emlakçıyı ara|-
+yarın saat on altı kırk beşte veli toplantısı|A|26.12 16.45|-|-|veli toplantısı|-
+babam her gün 5te kalkıyor ben nasıl kalkayım|Y|-|-|-|babam her gün 5te kalkıyor ben nasıl kalkayım|-
+eczane 7de kapanıyormuş nöbetçi değilmiş, işten 6da çıkınca değil 5.30da uğrayayım|A|25.12 17.30|-|-|eczane 7de kapanıyormuş nöbetçi değilmiş, işten 6da çıkınca değil uğrayayım|-
+bugün 1de yemek 3.30da kahve 6da servis|A|25.12 13.00;25.12 15.30;25.12 18.00|-|-|yemek|-
+alarmı 6.30a değil 6.45e kur yarın sabah koşu için|A|26.12 06.45|-|-|alarmı kur koşu için|-
+ayın son günü öğlen 12de aidatı yatır|A|31.12 12.00|-|-|aidatı yatır|-
+kombi 22 dereceye pazar akşamı 6da ayarlanacak|A|27.12 18.00|-|-|kombi 22 dereceye ayarlanacak|-
+abi yarın sabah sekiz buçuk gibi beni bi dürt kargo gelcek|A|26.12 08.30|-|-|abi beni bi dürt kargo gelcek|-
+toplantıyı kaçta yapsak 2 mi 4 mü|Y|-|-|-|toplantıyı kaçta yapsak 2 mi 4 mü|-
+dersim 14.00te bitiyor, 14.20de danışman hocaya uğra|A|25.12 14.20|-|-|dersim 14.00te bitiyor, danışman hocaya uğra|-
+dişçiyi iptal et demiştim ya, iptal etme, yarın 11de gidiyorum|A|26.12 11.00|-|-|dişçiyi iptal et demiştim ya, iptal etme, gidiyorum|-
+düğün 3 ocakta, bir hafta önce saat 15.00te terziden elbiseyi al|A|27.12 15.00|-|-|terziden elbiseyi al|-
+kilo 82.5 olmuş, yarın 7de tartıl yine|A|26.12 07.00|-|-|kilo 82.5 olmuş, tartıl yine|-
+onu çeyrek geçe müdür arayacak telefonu sessizden çıkar|A|25.12 10.15|-|-|müdür arayacak telefonu sessizden çıkar|-
+keşke park yeri dolunca haber veren bir uygulama olsa|F|-|-|-|keşke park yeri dolunca haber veren bir uygulama olsa|-
+banka 12.30da öğle arasına giriyo 11.45te orda ol|A|25.12 11.45|-|-|banka 12.30da öğle arasına giriyo orda ol|-
+bu akşam 6da ekmek 7de ilaç 10da çöp|A|25.12 18.00;25.12 19.00;25.12 22.00|-|-|ekmek|-
+pazartesi değil salıydı o, 3.15te göz doktoru|A|29.12 15.15|-|-|göz doktoru|-
+pazar günleri hariç her sabah 7.30da süt kapıdan alınacak|A|26.12 07.30|H123456|-|süt kapıdan alınacak|-
+telefonun şifresi 1907 unutursam diye yaz bunu|Y|-|-|-|telefonun şifresi 1907 unutursam diye yaz bunu|-
+yirmi dakka sonra makarnanın altını kıs|A|25.12 10.20|-|-|makarnanın altını kıs|-
+nöbetim yarın 8de bitiyor 8de değil aslında 9da, eve dönerken simit al diye 9da hatırlat|A|26.12 09.00|-|-|nöbetim bitiyor aslında 9da, eve dönerken simit al diye|-
+yok ya akşam 7de değil 7 buçukta alıcam annemi|A|25.12 19.30|-|-|yok ya alıcam annemi|-
+bim de yağ 189 liraymış yarın 10da gidip alayım|A|26.12 10.00|-|-|bim de yağ 189 liraymış gidip alayım|-
+yarın akşam yedide yemeğe geliyorlar ben beşte tatlıyı yapmaya başlarım|A|26.12 17.00|-|-|yarın akşam yedide yemeğe geliyorlar ben tatlıyı yapmaya başlarım|-
+saat 3te uyandım bir daha uyuyamadım|Y|-|-|-|saat 3te uyandım bir daha uyuyamadım|-
+kütüphane hafta sonu 5te kapanıyor yarın 3.30da kitapları iade et|A|26.12 15.30|-|-|kütüphane hafta sonu 5te kapanıyor kitapları iade et|-
+salı 10.10da kan ver 10.45te kahvaltı et 14te sonucu al|A|29.12 10.10;29.12 10.45;29.12 14.00|-|-|kan ver|-
+bu akşamki 8deki halı sahayı iptal ettiler alarm falan kurma|Y|-|-|-|bu akşamki 8deki halı sahayı iptal ettiler alarm falan kurma|-
+3 gün sonra akvaryumun suyunu değiştir|A|28.12 10.00|-|-|akvaryumun suyunu değiştir|-
+yarından itibaren bir hafta her öğlen 12.00de kedinin iğnesi|A|26.12 12.00|H1234567>01.01|-|kedinin iğnesi|-
+3. kat 7 numaraya akşam 9da anahtarı bırak|A|25.12 21.00|-|-|3. kat 7 numaraya anahtarı bırak|-
+yarin saat on yedi otuzda kuru temizleme|A|26.12 17.30|-|-|kuru temizleme|SESSIZ
+yarınki maçı izleyecek miyiz|Y|-|-|-|yarınki maçı izleyecek miyiz|-
+kargo şubesi 6ya kadar açık, 5 gibi çıkayım|A|25.12 17.00|-|-|kargo şubesi 6ya kadar açık, çıkayım|-
+pazartesi 8.45te aşı 13te evrak akşam 6.15te halı saha parası topla|A|28.12 08.45;28.12 13.00;28.12 18.15|-|-|aşı|-
+haftaya salı 2de dedim ama haftaya perşembe olsun aynı saat veterineri yaz|A|31.12 14.00|-|-|dedim ama haftaya perşembe olsun aynı saat veterineri yaz|-
+4 saat sürecek yol, 20.00de ankarada olmam lazım, ona göre çıkış saatinde uyar|A|25.12 16.00|-|-|yol 4 saat, 20.00de ankarada olmam lazım, ona göre çıkış saatinde uyar|-
+ayın 1i ve 15i değil sadece her ayın 15inde 9.00da kredi taksiti|A|15.01 09.00|M15|-|ayın 1i ve 15i değil sadece kredi taksiti|-
+bi de şey bugün beşe yirmi kala toptancıyı arıycam ha|A|25.12 16.40|-|-|bi de şey toptancıyı arıycam ha|-
+ev sahibi 1inde zam yapacakmış|Y|-|-|-|ev sahibi 1inde zam yapacakmış|-
+hoca 3te ofiste olacağını söyledi ama ben 3.30da gideceğim|A|25.12 15.30|-|-|hoca 3te ofiste olacağını söyledi ama ben gideceğim|-
+yarın 2de berber 2.45te terzi 4te çocuk parkı|A|26.12 14.00;26.12 14.45;26.12 16.00|-|-|berber|-
+toplantıdan 10 dk önce projektörü aç toplantı 2de|A|25.12 13.50|-|-|toplantıdan projektörü aç toplantı 2de|-
+her gün 22.30da ekranı kapat 31 aralık dahil|A|25.12 22.30|H1234567>31.12|-|ekranı kapat|-
+tc yenileme ücreti 185 tl yarın değil pazartesi 9.15te nüfusta ol|A|28.12 09.15|-|-|tc yenileme ücreti 185 tl nüfusta ol|-
+salı günü saat yarımda avukatla görüşme|A|29.12 12.30|-|-|avukatla görüşme|-
+perşembe 8de konser varmış sezen hayranları düşünsün ben gitmiyorum|Y|-|-|-|perşembe 8de konser varmış sezen hayranları düşünsün ben gitmiyorum|-
+maaş 15inde yatıyor, ben 16sı sabah 10da kart borcunu ödeyeyim|A|16.01 10.00|-|-|maaş 15inde yatıyor, ben kart borcunu ödeyeyim|-
+yarın sabah 6da havaalanı 9da otele yerleş akşam 8de rehberle buluş|A|26.12 06.00;26.12 09.00;26.12 20.00|-|-|havaalanı|-
+fizik sınavı 10da değil 1deymiş onu düzelt pazartesi|A|28.12 13.00|-|-|fizik sınavı onu düzelt|-
+randevu 5 ocak 14.00te, 2 gün kala aynı saatte tahlil sonuçlarını hazırla|A|03.01 14.00|-|-|aynı saatte tahlil sonuçlarını hazırla|-
+yarın öğleden sonra iki buçukta işte şu fotoğrafçı var ya ona uğra|A|26.12 14.30|-|-|işte şu fotoğrafçı var ya ona uğra|SESSIZ
+ben dün 9da yattım bebek gibi uyudum|Y|-|-|-|ben dün 9da yattım bebek gibi uyudum|-
+yarın gitmiyoruz pikniğe pazar gidiyoruz 9da hazır ol|A|27.12 09.00|-|-|yarın gitmiyoruz pikniğe gidiyoruz hazır ol|-
+her sabah 7de ve akşam 7de şeker ölç|A|25.12 19.00;26.12 07.00|H1234567|-|şeker ölç|-
+a4 kağıdı 80 gramlık 5 paket, kırtasiyeye 3te uğra|A|25.12 15.00|-|-|a4 kağıdı 80 gramlık 5 paket, kırtasiyeye uğra|-
+ogle arasinda kuyumcuya ugra yarin degil bugun|A|25.12 12.30|-|-|kuyumcuya ugra|-
+mehmet 4te seni arayacağım dedi aramadı|Y|-|-|-|mehmet 4te seni arayacağım dedi aramadı|-
+sergi 10.00-18.00 arası açıkmış pazar günü 2de gidelim|A|27.12 14.00|-|-|sergi 10.00-18.00 arası açıkmış gidelim|-
+yarın 9.00da stant kur 12de broşür dağıt 5te topla|A|26.12 09.00;26.12 12.00;26.12 17.00|-|-|stant kur|SESSIZ
+akşam 8de ara dedi ama ben unuturum, yok sessiz bildirim olsun yeter 8de|A|25.12 20.00|-|S|ara dedi ama ben unuturum|-
+iş çıkışı değil, öğle yemeğinden hemen sonra postaneye uğra|A|25.12 12.45|-|-|postaneye uğra|-
+yarından sonraki gün sabah 10.30da çiçek siparişi|A|27.12 10.30|-|-|çiçek siparişi|-
+model 2015 km 98000 arabayı görmeye yarın 1de git|A|26.12 13.00|-|-|model 2015 km 98000 arabayı görmeye git|-
+haftaya cuma sabahı onda sigortacı|A|01.01 10.00|-|-|sigortacı|-
+vizeyi 9 ocakta alacaklar, evrakları 2 gün önce öğlen 1de teslim et|A|07.01 13.00|-|-|evrakları teslim et|-
+saat 4te okul 5te market 5.30da değil 6da kargo|A|25.12 16.00;25.12 17.00;25.12 18.00|-|-|okul|-
+alarmı yarın 8e kurmuştum onu 9a çek toplantı kaymış|A|26.12 09.00|-|-|alarmı kurmuştum onu çek toplantı kaymış|-
+toplantı 15.30da bitecek gibi, bitiş saatinden 15 dk sonra taksiye bin|A|25.12 15.45|-|-|taksiye bin|-
+her ay 28inde internet faturası, gündüz 2de, haziran sonuna kadar|A|28.12 14.00|M28>30.06|-|internet faturası, gündüz|-
+yüzde 40 indirim pazara kadarmış mont bakayım bir ara|Y|-|-|-|yüzde 40 indirim pazara kadarmış mont bakayım bir ara|-
+yediye yirmi var gibi değil tam yedide akşam kapıda ol|A|25.12 19.00|-|-|akşam kapıda ol|-
+akşam 6 dedim ama 6 çok erken 8 olsun spor|A|25.12 20.00|-|-|6 çok erken spor|-
+pazartesiden sonraki ilk cumartesi 12de nalbur|A|02.01 12.00|-|-|nalbur|-
+3+1 ev için 2 kira depozito istiyorlar yarın 11.30da sözleşmeye git|A|26.12 11.30|-|-|3+1 ev için 2 kira depozito istiyorlar sözleşmeye git|-
+gece on ikiyi on geçe bilet satışı açılıyo kaçırmiyim|A|26.12 00.10|-|-|bilet satışı açılıyo kaçırmiyim|-
+saat 5te evde olacak mısın diye sordu ayşe|Y|-|-|-|saat 5te evde olacak mısın diye sordu ayşe|-
+imza günü 4te başlıyor kuyruk olur ben 2.30da gideyim yarın|A|26.12 14.30|-|-|imza günü yarın 4te başlıyor kuyruk olur ben gideyim|-
+yarın 6da kalk 6.30da yürü 8de duş 9da yola çık|A|26.12 06.00;26.12 06.30;26.12 08.00;26.12 09.00|-|-|kalk|-
+salı olmaz çarşamba da olmaz perşembe 11de olsun kahve|A|31.12 11.00|-|-|salı olmaz çarşamba da olmaz olsun kahve|SESSIZ
+film 2 saat 15 dakika sürüyor 9da başlıyor çocuğu çıkışta almak için 11.15te orda ol akşam|A|25.12 23.15|-|-|film 2 saat 15 dakika sürüyor akşam 9da başlıyor çocuğu çıkışta almak için orda ol|-
+aralık bitene kadar her gün 4te stok say|A|25.12 16.00|H1234567>31.12|-|stok say|-
+yarın sabahın köründe beşte kaldır beni balığa gidicez|A|26.12 05.00|-|-|kaldır beni balığa gidicez|-
+yarın vize 14.00te, 12de kütüphaneden çıkmam lazım|A|26.12 12.00|-|-|yarın vize 14.00te, kütüphaneden çıkmam lazım|-
+hocanın ofis saati salı 3te başlıyormuş ben yarım saat önce kapıda olayım|A|29.12 14.30|-|-|hocanın ofis saati salı 3te başlıyormuş kapıda olayım|-
+pazartesi sunum var saat 11de, pazar akşam 8de slaytları bitir diye dürt beni|A|27.12 20.00|-|-|pazartesi sunum var saat 11de, slaytları bitir diye dürt beni|-
+ödev teslimi bu gece 23.59 ama ben 9 buçukta yükleyeyim|A|25.12 21.30|-|-|ödev teslimi bu gece 23.59 ama ben yükleyeyim|-
+yurt kapısı 12de kapanıyor gece 11 gibi yola çıkmam lazım|A|25.12 23.00|-|-|yurt kapısı 12de kapanıyor yola çıkmam lazım|-
+kanka yarın 5te halı saha, 1 saat önce krampon ve tekmelikleri çantaya koy de|A|26.12 16.00|-|-|kanka yarın 5te halı saha, krampon ve tekmelikleri çantaya koy de|-
+nöbetim yarın sabah 8de başlıyor 6 buçukta uyandır|A|26.12 06.30|-|-|nöbetim yarın sabah 8de başlıyor uyandır|-
+12 numaradaki hastanın antibiyotiği 2de, 10 dakika kala haber ver|A|25.12 13.50|-|-|12 numaradaki hastanın antibiyotiği 2de|-
+412 nolu odada tansiyon 14 e 9 çıktı not al|Y|-|-|-|412 nolu odada tansiyon 14 e 9 çıktı not al|-
+her 4 saatte bir ateşini ölç annemin|A|25.12 14.00|D240|-|ateşini ölç annemin|-
+saat başı değil iki saatte bir hastayı sağa sola çevir, ilki 12de olsun|A|25.12 12.00|D120|-|hastayı sağa sola çevir, ilki olsun|-
+pazartesi ameliyat sabah 9da, pazar gece 12den sonra yemek yemeyecekmiş babam, pazar akşam 11de hatırlat|A|27.12 23.00|-|-|pazartesi ameliyat sabah 9da, pazar gece 12den sonra yemek yemeyecekmiş babam|-
+yarın sabah aç karnına kan verecem 7 30da kaldır|A|26.12 07.30|-|-|sabah aç karnına kan verecem kaldır|-
+ilacı günde 3 kere içecekmişim|Y|-|-|-|ilacı günde 3 kere içecekmişim|-
+akşam yemeğinden sonra tansiyon hapını unutturma|Y|-|-|-|akşam yemeğinden sonra tansiyon hapını unutturma|-
+yarın 9da fırından ekmek 3te de eczaneden babamın şurubu|A|26.12 09.00;26.12 15.00|-|-|fırından ekmek|-
+usta pazartesi 10da kombiye bakmaya gelecek ben 9 buçukta evde olmalıyım|A|28.12 09.30|-|-|usta pazartesi 10da kombiye bakmaya gelecek ben evde olmalıyım|-
+müşterinin parkesi 38 metrekare, fiyat 1450 den|Y|-|-|-|müşterinin parkesi 38 metrekare, fiyat 1450 den|-
+boya kurumadan 2. kat atılmaz 6 saat bekleycek diyo|Y|-|-|-|boya kurumadan 2. kat atılmaz 6 saat bekleycek diyo|-
+haftaya salı sabah 8 buçukta mermerciyi ara ölçü 2.40a 60|A|29.12 08.30|-|-|mermerciyi ara ölçü 2.40a 60|-
+Ahmet ustanın dükkanı 7de kapanıyor, kapanmadan yarım saat önce matkabı almaya git|A|25.12 18.30|-|-|Ahmet ustanın dükkanı 7de kapanıyor, matkabı almaya git|-
+cumartesi değil pazar gelecekmişiz montaja, pazar 9 da arabaya takımları yükle|A|27.12 09.00|-|-|pazar gelecekmişiz montaja, arabaya takımları yükle|-
+dolapların teslimi ayın 31i, 2 gün önceden öğlen boyacıyı ara|A|29.12 12.30|-|-|dolapların teslimi ayin 31'inde, boyacıyı ara|-
+toptancı salı günleri sipariş alıyo saat 4e kadar, her salı 3te siparişi gönder|A|29.12 15.00|H2|-|toptancı salı günleri sipariş alıyo saat 4e kadar, siparişi gönder|-
+her sabah 7 de kepengi aç alarmı ama pazar hariç|A|26.12 07.00|H123456|-|kepengi aç alarmı ama|-
+her ayın 26sında 11de sgk primini yatır|A|26.12 11.00|M26|-|sgk primini yatır|-
+kdv beyannamesi 28ine kadar, 27si akşam 7de evrakları toparla|A|27.12 19.00|-|-|kdv beyannamesi 28ine kadar, evrakları toparla|-
+fatura no 2026/1530 iptal edilecek|Y|-|-|-|fatura no 2026/1530 iptal edilecek|-
+yılsonu envanter sayımı 31inde, saat belli değil daha|Y|-|-|-|yılsonu envanter sayımı 31inde, saat belli değil daha|-
+bankaya en geç 4te uğra çek yatır|A|25.12 15.30|-|-|bankaya en geç 4te uğra çek yatır|-
+dişçiyi salıdan perşembeye aldım aynı saat 11 20|A|31.12 11.20|-|-|dişçiyi aldım|-
+7de ara demiştim vazgeçtim 8de ara ablamı yarın akşam|A|26.12 20.00|-|-|ara ara ablamı|-
+kargoyu bugün vericektim yarına kaldı, yarın 11de şubeye götür|A|26.12 11.00|-|-|kargoyu bugün vericektim yarına kaldı, şubeye götür|-
+2 de değil 2 buçukta alıcam çocuğu okuldan, pazartesi|A|28.12 14.30|-|-|alıcam çocuğu okuldan|-
+veli toplantısı çarşamba 6da, evrakları hazırlamam için aynı gün 4te çaldır|A|30.12 16.00|-|-|veli toplantısı çarşamba 6da, evrakları hazırlamam için aynı gün|-
+yazılı kağıtlarını pazar öğleden sonra okumaya başla|A|27.12 15.00|-|-|yazılı kağıtlarını okumaya başla|SESSIZ
+e okula not girişinin son günü 8 ocak|Y|-|-|-|e okula not girişinin son günü 8 ocak|-
+hafta içi her gün 8 40ta yoklamayı sisteme gir|A|28.12 08.40|H12345|-|yoklamayı sisteme gir|-
+zümre 28inde 12.30da, fotokopileri yarım saat evvel çektir|A|28.12 12.00|-|-|zümre 12.30da, fotokopileri çektir|-
+9-B sınıfından 17 kişi geziye gelecekmiş|Y|-|-|-|9-B sınıfından 17 kişi geziye gelecekmiş|-
+prod deploy pazartesi gece 2de, yani salıya bağlayan gece, 15 dk önce vpn e bağlan|A|29.12 01.45|-|-|prod deploy pazartesi gece 2de, yani salıya bağlayan gece, vpn e bağlan|-
+sürüm 3.11.4 te login bugı var jira aç|Y|-|-|-|sürüm 3.11.4 te login bugı var jira aç|-
+sunucu sertifikası 3 ocakta doluyor, 2 gün önce sabah yenile|A|01.01 09.00|-|-|yenile|-
+müşteri demosu 16.00da, ondan 2 saat önce test ortamını kontrol et, yarım saat önce de kahve al|A|25.12 14.00;25.12 15.30|-|-|test ortamını kontrol et|-
+4 saat sonra build bitmiş mi bak|A|25.12 14.00|-|-|build bitmiş mi bak|-
+buzağının mamasını 6 saatte bir ver|A|25.12 16.00|D360|-|buzağının mamasını ver|-
+ziraat odasından gübre desteği başvurusu ayın 30una kadar, 29unda saat 10da git|A|29.12 10.00|-|-|ziraat odasından gübre desteği başvurusu ayın 30una kadar, git|-
+konser cumartesi 21.00de, soundcheck 17.30da, ben amfiyi 16.00da arabaya koyayım|A|26.12 16.00|-|-|konser cumartesi 21.00de, soundcheck 17.30da, ben amfiyi arabaya koyayım|-
+prova pazar 2de stüdyo saati 300 lira, 1 de çık evden|A|27.12 13.00|-|-|prova pazar 2de stüdyo saati 300 lira, çık evden|-
+öğrencim Defne her cumartesi 11de piyanoya geliyor, 10 buçukta odayı hazırla|A|26.12 10.30|H6|-|öğrencim Defne 11de piyanoya geliyor, odayı hazırla|-
+metronomu 120 bpm de 4te 4 çalış|Y|-|-|-|metronomu 120 bpm de 4te 4 çalış|-
+yarın akşam sahne 10da, akort için dokuza çeyrek kala kuliste ol|A|26.12 20.45|-|-|akşam sahne 10da, akort için kuliste ol|-
+müşteri 6dan sonra evdeymiş 6 çeyrekte zile bas diye hatırlat|A|25.12 18.15|-|-|müşteri 6dan sonra evdeymiş zile bas|-
+motorun yağını 2500 km de bi değiştir|Y|-|-|-|motorun yağını 2500 km de bi değiştir|-
+plaka 34 ABC 1730 aracı şikayet et|Y|-|-|-|plaka 34 ABC 1730 aracı şikayet et|-
+15 dk sonra lastikçiyi ara|A|25.12 10.15|-|-|lastikçiyi ara|-
+birazdan park cezasını öde|A|25.12 10.15|-|-|park cezasını öde|-
+araç muayene randevusu 5 ocak 9.40, bir gün önce akşam ruhsatı torpidoya koy|A|04.01 19.00|-|-|ruhsatı torpidoya koy|-
+sanayide usta 5 gibi hazır olur dedi 5 buçukta arabayı almaya gideyim|A|25.12 17.30|-|-|sanayide usta 5 gibi hazır olur dedi arabayı almaya gideyim|-
+benzin 47 lira olmuş vay be|Y|-|-|-|benzin 47 lira olmuş vay be|-
+ankara treni 13 05te kalkıyor 40 dk önce taksi çağır|A|25.12 12.25|-|-|ankara treni 13.05te kalkıyor taksi çağır|-
+otelden çıkış 12de, 11 buçukta valizi topla pazar günü|A|27.12 11.30|-|-|otelden çıkış pazar günü 12de, valizi topla|SESSIZ
+otobüs gece yarısını 20 geçe kalkacak bu gece, 11de otogara doğru yola çık|A|25.12 23.00|-|-|otobüs gece 00.20 kalkacak bu gece, otogara doğru yola çık|-
+pasaportun süresi 2027 haziranda bitiyor unutma|Y|-|-|-|pasaportun süresi 2027 haziranda bitiyor unutma|-
+feribot 9da yarın, 45 dk önce iskelede olalım, yol da yarım saat, çıkış saatinde çaldır|A|26.12 07.45|-|-|feribot 9da yarın, 45 dk önce iskelede olalım, yol da yarım saat, çıkış saatinde|-
+nakliyeciler pazartesi 8 de kapıda, pazar akşam buzdolabını fişten çek|A|27.12 19.00|-|-|nakliyeciler pazartesi 8 de kapıda, buzdolabını fişten çek|-
+koli bandı 6 rulo 12 koli al|Y|-|-|-|koli bandı 6 rulo 12 koli al|-
+taşınmadan önce su aboneliğini kapat|Y|-|-|-|taşınmadan önce su aboneliğini kapat|-
+salı günü sabah doğalgaz sayacı okunacak 9 ile 12 arasıymış, 9da evde ol|A|29.12 09.00|-|-|sabah doğalgaz sayacı okunacak 9 ile 12 arasıymış, evde ol|-
+yeni evin anahtarını yarın ikindi vakti emlakçıdan al|A|26.12 16.00|-|-|yeni evin anahtarını emlakçıdan al|-
+internet nakli için 1 hafta sonra tekrar ara|A|01.01 10.00|-|-|internet nakli için tekrar ara|-
+gelinlik provası 2sinde 4te, terziye gitmeden 1 saat önce ayakkabıyı çantaya at|A|02.01 15.00|-|-|gelinlik provası 4te, terziye gitmeden ayakkabıyı çantaya at|SESSIZ
+kuaför düğün sabahı 8 de, düğün 3 ocak, yani o gün 7de kaldır beni|A|03.01 07.00|-|-|kuaför düğün sabahı 8 de, düğün 3 ocak, yani o gün kaldır beni|-
+davetiyeler 250 adet basılacak matbaaya söyle|Y|-|-|-|davetiyeler 250 adet basılacak matbaaya söyle|-
+kedinin iç parazit hapı 3 ayda bir|Y|-|-|-|kedinin iç parazit hapı 3 ayda bir|-
+boncuğun karma aşısı her yıl 29 aralıkta saat 2de|A|29.12 14.00|YIL|-|boncuğun karma aşısı|-
+köpeği her akşam 8 de gezdir ama 2 ocağa kadar, sonra kardeşim bakacak|A|25.12 20.00|H1234567>02.01|-|köpeği gezdir ama , sonra kardeşim bakacak|-
+akvaryum suyu 26 derece olacak|Y|-|-|-|akvaryum suyu 26 derece olacak|-
+anne bugün 12de ara dedi ben 1de arayayım yemek yiyor olur|A|25.12 13.00|-|-|anne bugün 12de ara dedi ben arayayım yemek yiyor olur|-
+kızın servisi 7.20de geliyor her hafta içi 6 45te uyandır|A|28.12 06.45|H12345|-|kızın servisi 7.20de geliyor uyandır|-
+fırındaki börek 35 dakikaya olur|A|25.12 10.35|-|-|fırındaki börek olur|-
+kahvede okey salı perşembe saat üçte, unutmayayım|A|29.12 15.00|H24|-|kahvede okey , unutmayayım|SESSIZ
+namazdan sonra hacı Mehmet'e uğra|Y|-|-|-|namazdan sonra hacı Mehmet'e uğra|-
+torunumun doğum günü 1 ocakta her sene sabah 10da arayayım|A|01.01 10.00|YIL|-|torunumun doğum günü arayayım|-
+televizyonda maç 7de, 7ye 5 kala çayı demle|A|25.12 18.55|-|-|televizyonda maç 7de, çayı demle|SESSIZ
+şeker ölçümü sabah 8 akşam 8 her gün|A|25.12 20.00;26.12 08.00|H1234567|-|şeker ölçümü|-
+Yarın saat on beş otuzda muhtarlıktan ikametgah alacağım|A|26.12 15.30|-|-|muhtarlıktan ikametgah alacağım|-
+bu akşam yediye on kala Selin'i durakta karşıla|A|25.12 18.50|-|-|Selin'i durakta karşıla|-
+öğlen on ikiyi çeyrek geçe noterde ol diye kur|A|25.12 12.15|-|-|noterde ol diye kur|-
+saat dörde yirmi var diye bağırdığında toplantıdan çıkmam gerek, öyle kur|A|25.12 15.40|-|-|diye bağırdığında toplantıdan çıkmam gerek, öyle kur|-
+akşam sekiz buçukta annemlere görüntülü ara|A|25.12 20.30|-|-|annemlere görüntülü ara|-
+gece biri çeyrek geçe bebeğe ilaç|A|26.12 01.15|-|-|bebeğe ilaç|-
+yarın sabah onu beş geçe mutfak tüpü söyle|A|26.12 10.05|-|-|mutfak tüpü söyle|-
+beşe çeyrek var gibi parktan topla çocukları|A|25.12 16.45|-|-|parktan topla çocukları|-
+on bir buçukta fatura kuyruğuna gir|A|25.12 11.30|-|-|fatura kuyruğuna gir|-
+yarın üç buçukta kuru temizlemeden takım elbise|A|26.12 15.30|-|-|kuru temizlemeden takım elbise|SESSIZ
+yarın 9da toplantı notlarını yolla, 11de tedarikçiyi ara, 4te raporu teslim et|A|26.12 09.00;26.12 11.00;26.12 16.00|-|-|toplantı notlarını yolla|-
+bugün 1de yemek siparişi 6da spor salonu|A|25.12 13.00;25.12 18.00|-|-|yemek siparişi|-
+pazar 10da pazar alışverişi öğleden sonra da halamı ziyaret|A|27.12 10.00;27.12 15.00|-|-|pazar alışverişi|-
+salı sabah vergi dairesi akşam da kuaför|A|29.12 09.00;29.12 19.00|-|-|vergi dairesi|-
+yarın öğle arasında bankayı ara iş çıkışı da terziden pantolonu al|A|26.12 12.30;26.12 18.00|-|-|arasında bankayı ara|-
+öğle yemeğinden hemen sonra müdüre izin dilekçesini ver|A|25.12 12.45|-|-|müdüre izin dilekçesini ver|-
+iş çıkışı marketten süt yumurta|A|25.12 18.00|-|-|marketten süt yumurta|-
+uyanınca ilk iş pencereyi açıp çiçekleri sula yarın|A|26.12 09.00|-|-|ilk iş pencereyi açıp çiçekleri sula|-
+duş alınca saç ilacını sür|Y|-|-|-|duş alınca saç ilacını sür|-
+yatmadan kapıyı iki kere kilitle|Y|-|-|-|yatmadan kapıyı iki kere kilitle|-
+kira zammı yüzde 25 olacakmış ev sahibiyle konuş|Y|-|-|-|kira zammı yüzde 25 olacakmış ev sahibiyle konuş|-
+yarın elektrik faturasını öde|Y|-|-|-|yarın elektrik faturasını öde|-
+3 gün sonra garanti için servise dön|A|28.12 10.00|-|-|garanti için servise dön|-
+1 ay sonra gözlük kontrolü|A|25.01 10.00|-|-|gözlük kontrolü|-
+apartman aidatı her ayın 1inde 850 tl, saat 12de hatırlat|A|01.01 12.00|M1|-|apartman aidatı 850 tl|-
+her pazartesi ve perşembe sabah 6 buçukta yüzme, ocak sonuna kadar|A|28.12 06.30|H14>31.01|-|yüzme|-
+yarından itibaren 10 gün boyunca gece 10da damla damlat|A|26.12 22.00|H1234567>04.01|-|damla damlat|-
+haftada bir çarşamba 9da çöp kamyonu gelmeden geri dönüşümü çıkar, 8 45te çalsın|A|30.12 08.45|H3|-|9da çöp kamyonu gelmeden geri dönüşümü çıkar, çalsın|-
+90 dakikada bir ayağa kalk esne|A|25.12 11.30|D90|-|ayağa kalk esne|-
+her gün öğlen 1de vitamin ama sessiz olsun sadece bildirim|A|25.12 13.00|H1234567|S|vitamin|-
+ders başladı 2de telefonu öttürme sadece bildirim düşsün yoklama imzası için|A|25.12 14.00|-|S|ders başladı yoklama imzası için|-
+yarın 7de uyanmama gerek yok alarm kurma|Y|-|-|-|yarın 7de uyanmama gerek yok alarm kurma|-
+akşam 9daki alarmı iptal et|Y|-|-|-|akşam 9daki alarmı iptal et|-
+dün 3te aramıştım açmadı|Y|-|-|-|dün 3te aramıştım açmadı|-
+geçen salı 10da verdiğim numune hâlâ çıkmamış|Y|-|-|-|geçen salı 10da verdiğim numune hâlâ çıkmamış|-
+eczane 7ye kadar açıkmış 6 gibi uğrayayım|A|25.12 18.00|-|-|eczane 7ye kadar açıkmış uğrayayım|-
+kütüphane kitabının iadesi 28inde 17.00ye kadar|A|28.12 16.30|-|-|kütüphane kitabının iadesi 17.00ye kadar|-
+noter 5te kapanmadan vekaleti çıkar, 3 buçukta yola koyul|A|25.12 15.30|-|-|noter 5te kapanmadan vekaleti çıkar, yola koyul|-
+yarın 11den önce kuryeye iade paketini ver|A|26.12 10.30|-|-|kuryeye iade paketini ver|-
+cenaze yarın öğle namazında, sabah 10da çelenk siparişini kontrol et|A|26.12 10.00|-|-|cenaze öğle namazında, çelenk siparişini kontrol et|-
+hocam bu akşam 21de canlı ders varmış|A|25.12 21.00|-|-|hocam canlı ders varmış|-
+salıya fizik tedavi 09.15|A|29.12 09.15|-|-|fizik tedavi|-
+cuma 9.00 kalp doktoru|A|01.01 09.00|-|-|kalp doktoru|-
+ayın 2sinde 10 30da tapu dairesinde imza var, kimlik ve 2 fotoğraf|A|02.01 10.30|-|-|tapu dairesinde imza var, kimlik ve 2 fotoğraf|-
+sabah halamın treni 8de geliyormuş, yarın 7yi çeyrek geçe evden çıkıp karşılayayım|A|26.12 07.15|-|-|sabah halamın treni 8de geliyormuş, evden çıkıp karşılayayım|-
+bizim oğlan askerden 2 ocakta dönüyor otobüsü sabaha karşı 5te, 4te kalkıp almaya gidelim|A|02.01 04.00|-|-|bizim oğlan askerden 2 ocakta dönüyor otobüsü sabaha karşı 5te, kalkıp almaya gidelim|-
+ya şimdi şöyle pazartesi patron 10da sunumu istiyor ben onu pazar gecesine bırakmayayım yarın öğleden sonra 2de oturup bitireyim|A|26.12 14.00|-|-|ya şimdi şöyle pazartesi patron 10da sunumu istiyor ben onu pazar gecesine bırakmayayım oturup bitireyim|-
+annemler yarın akşam 7de yemeğe gelecekler o yüzden benim 4te tavuğu fırına koymam lazım|A|26.12 16.00|-|-|annemler yarın akşam 7de yemeğe gelecekler o yüzden benim tavuğu fırına koymam lazım|-
+dün gece uyuyamadım bu gece erken yatayım diye 10 buçukta telefonu bırak uyarısı ver|A|25.12 22.30|-|-|dün gece uyuyamadım bu gece erken yatayım diye telefonu bırak uyarısı ver|SESSIZ
+komşu teyze çarşamba 3te altın günü yapacakmış ben de 1 buçukta pastaneden kurabiye alıp öyle gideyim|A|30.12 13.30|-|-|komşu teyze çarşamba 3te altın günü yapacakmış ben de pastaneden kurabiye alıp öyle gideyim|-
+kayınvalidemin uçağı 14.50de iniyor trafik 1 saati bulur ben 20 dk erken varayım ne zaman çıkmam gerekiyorsa o zaman çal|A|25.12 13.30|-|-|kayınvalidemin uçağı 14.50de iniyor trafik 1 saat sürer ben 20 dk erken varayım ne zaman çıkmam gerekiyorsa o zaman çal|-
+bugün 4te bitecek mesai, 4e 10 kala bilgisayarı güncellemeye bırak|A|25.12 15.50|-|-|bugün 4te bitecek mesai, bilgisayarı güncellemeye bırak|-
+damacana bitmiş sucuyu yarın sabah 9 buçukta ara, 2 damacana istiycem|A|26.12 09.30|-|-|damacana bitmiş sucuyu ara, 2 damacana istiycem|-
+halı yıkamacı salı gelip alacak saat vermedi|Y|-|-|-|halı yıkamacı salı gelip alacak saat vermedi|-
+kurye abi 3 paket var demiştin, 2 buçukta değil 3e çeyrek kala depoda ol diye kur|A|25.12 14.45|-|-|kurye abi 3 paket var demiştin, depoda ol diye kur|-
+sınav 2 saat 15 dakika sürecekmiş|Y|-|-|-|sınav 2 saat 15 dakika sürecekmiş|-
+yarın 10da başlayan sınavdan 1 buçuk saat önce otobüse binmiş olayım|A|26.12 08.30|-|-|10da başlayan sınavdan otobüse binmiş olayım|-
+akşamüstü balkondaki çamaşırları topla yağmur diyo|A|25.12 18.00|-|-|balkondaki çamaşırları topla yağmur diyo|SESSIZ
+haftaya cuma patrondan izin iste, sabah gelir gelmez 9 10da|A|01.01 09.10|-|-|patrondan izin iste, sabah gelir gelmez|-
+haftaya salı değil çarşamba akşam 7 de kombi bakımı|A|30.12 19.00|-|-|kombi bakımı|-
+su faturası 236 lira 40 kuruş gelmiş|Y|-|-|-|su faturası 236 lira 40 kuruş gelmiş|-
+şu yemek sitelerindeki gibi dolaptakilere göre tarif öneren bir şey yapsak|F|-|-|-|şu yemek sitelerindeki gibi dolaptakilere göre tarif öneren bir şey yapsak|YAPILACAK
+sesli not alırken kimin saati olduğunu ayırt eden bi asistan olsa keşke|F|-|-|-|sesli not alırken kimin saati olduğunu ayırt eden bi asistan olsa keşke|YAPILACAK
+yarın 2deki görüşmeden yarım saat önce değil 1 saat önce gömleği ütüle|A|26.12 13.00|-|-|2deki görüşmeden gömleği ütüle|-
+pazar sabahı simitçi geçmeden 8 15te kalk|A|27.12 08.15|-|-|sabahı simitçi geçmeden kalk|-
+sınav 2de 1de çık|A|25.12 13.00|-|-|sınav 2de çık|-
+akşam 8de misafir gelecek 6da fırını yak|A|25.12 18.00|-|-|akşam 8de misafir gelecek fırını yak|-
+toplantı 3teymiş 2.30da slaytlara son bir bakayım|A|25.12 14.30|-|-|toplantı 3teymiş slaytlara son bir bakayım|-
+5te hazırlan 7de düğün var|A|25.12 17.00|-|-|hazırlan 7de düğün var|-
+4te gelecek usta için 3.30da evde olmam lazım|A|25.12 15.30|-|-|4te gelecek usta için evde olmam lazım|-
+kargo öğleden sonra 2 ile 6 arası gelecekmiş ben 1.45te eve geçeyim|A|25.12 13.45|-|-|kargo öğleden sonra 2 ile 6 arası gelecekmiş ben eve geçeyim|-
+yarın uçak 11.40ta, 8de evden çıkmalıyım|A|26.12 08.00|-|-|yarın uçak 11.40ta, evden çıkmalıyım|-
+banka 5e kadar açık 4te uğra|A|25.12 16.00|-|-|banka 5e kadar açık uğra|-
+pazartesi 9da sunum var diye pazar akşamı 8de prova yapacağım|A|27.12 20.00|-|-|pazartesi 9da sunum var diye prova yapacağım|-
+dişçi randevum 16.20de 15.40ta işten çıkarım|A|25.12 15.40|-|-|dişçi randevum 16.20de işten çıkarım|-
+filmin seansı 21.15 biz 20.30da yola koyulalım|A|25.12 20.30|-|-|filmin seansı 21.15 biz yola koyulalım|-
+annemler 7de sofraya oturuyor, 6.15te pideciden siparişi al|A|25.12 18.15|-|-|annemler 7de sofraya oturuyor, pideciden siparişi al|-
+yarın sabah 10da taşınma kamyonu gelecek 8de kolileri bantla|A|26.12 08.00|-|-|yarın sabah 10da taşınma kamyonu gelecek kolileri bantla|-
+otobüsün 6.10da kalkacak olması yüzünden 5te uyandır beni yarın|A|26.12 05.00|-|-|otobüsün yarın 6.10da kalkacak olması yüzünden uyandır beni|-
+eczane 7de kapanıyo 6.30da ilaçları almaya in|A|25.12 18.30|-|-|eczane 7de kapanıyo ilaçları almaya in|-
+saat 1de yemek var 12de salatayı yap|A|25.12 12.00|-|-|saat 1de yemek var salatayı yap|SESSIZ
+maçın 9da başlaması lazım, akşam 8.45te televizyonu aç|A|25.12 20.45|-|-|maçın 9da başlaması lazım, televizyonu aç|-
+derse 2de giren hocaya 1.30da ödevi mail at|A|25.12 13.30|-|-|derse 2de giren hocaya ödevi mail at|-
+yarın 3teki nikaha yetişmek için 1de kuaförden çık|A|26.12 13.00|-|-|yarın 3teki nikaha yetişmek için kuaförden çık|-
+elektrik 2den 4e kadar kesilecek 1.30da telefonu şarja tak|A|25.12 13.30|-|-|elektrik 2den 4e kadar kesilecek telefonu şarja tak|-
+saat 11de sayaç okunacakmış 10.45te bodrumun kapısını aç|A|25.12 10.45|-|-|saat 11de sayaç okunacakmış bodrumun kapısını aç|SESSIZ
+mehmet 5te arayacak, 4.50de dosyayı önüme açayım|A|25.12 16.50|-|-|mehmet 5te arayacak, dosyayı önüme açayım|-
+8de kahvaltıya geliyorlar yarın, 7de börek fırına girmeli|A|26.12 07.00|-|-|8de kahvaltıya geliyorlar börek fırına girmeli|-
+kuryenin 12de kapıda olacağı söylendi 11.50de paketi hazır et|A|25.12 11.50|-|-|kuryenin 12de kapıda olacağı söylendi paketi hazır et|-
+yarın 14.00teki veli toplantısından önce karneyi çantaya koy|A|26.12 13.30|-|-|yarın 14.00teki veli toplantısından önce karneyi çantaya koy|-
+4teki randevuya kadar tahlil sonuçlarını yazdır|A|25.12 15.30|-|-|4teki randevuya kadar tahlil sonuçlarını yazdır|-
+mağaza 10da kapanıyor o yüzden 9da hediyeyi almaya gideceğim|A|25.12 21.00|-|-|mağaza 10da kapanıyor o yüzden hediyeyi almaya gideceğim|-
+babamın ameliyatı yarın sabah 9da, ablamı 7.30da arasam iyi olur|A|26.12 07.30|-|-|babamın ameliyatı yarın sabah 9da, ablamı arasam iyi olur|-
+gece 12de yılbaşı indirimi başlıyo 23.55te sepeti kontrol et|A|25.12 23.55|-|-|gece 12de yılbaşı indirimi başlıyo sepeti kontrol et|-
+2de yayın var ben 1.55te mikrofonu test etcem|A|25.12 13.55|-|-|2de yayın var ben mikrofonu test etcem|-
+pazar günü vapur 10.15te, 9da evden fırlamalı|A|27.12 09.00|-|-|pazar günü vapur 10.15te, evden fırlamalı|-
+çocuğun servisi 7.20de geçiyor 6.40ta kaldır onu|A|26.12 06.40|-|-|çocuğun servisi 7.20de geçiyor kaldır onu|-
+yarin 9da sinav var 7de kalkmam sart|A|26.12 07.00|-|-|yarin 9da sinav var kalkmam sart|-
+saat 3te su kesilecekmis 2de damacanayi doldur|A|25.12 14.00|-|-|saat 3te su kesilecekmis damacanayi doldur|-
+misafirler 6 gibi burda olur 5te süpürgeyi çalıştır|A|25.12 17.00|-|-|misafirler 6 gibi burda olur süpürgeyi çalıştır|-
+yemek rezervasyonu akşam 8.30a yapıldı 19.45te taksi çağır|A|25.12 19.45|-|-|yemek rezervasyonu akşam 8.30a yapıldı taksi çağır|-
+yarın akşam 8.30daki yemek için 7de ütü yap|A|26.12 19.00|-|-|yarın akşam 8.30daki yemek için ütü yap|-
+2de kalkacak trene bilet aldım 1.15te istasyonda olmalıyım|A|25.12 13.15|-|-|2de kalkacak trene bilet aldım istasyonda olmalıyım|-
+pazartesi mülakat saat 11de, 9.30da gömleğimi giymiş yola çıkmış olmam lazım|A|28.12 09.30|-|-|pazartesi mülakat saat 11de, gömleğimi giymiş yola çıkmış olmam lazım|-
+kreş 5.30da kapanır 5te ayrılayım ofisten|A|25.12 17.00|-|-|kreş 5.30da kapanır ayrılayım ofisten|-
+4te biten toplantıdan sonra değil, 3.45te çaktırmadan çıkıp eczaneyi ara|A|25.12 15.45|-|-|4te biten toplantıdan sonra değil, çaktırmadan çıkıp eczaneyi ara|-
+hoca 1de sınıfta olacak ki biz 12.45te projeksiyonu kuralım|A|25.12 12.45|-|-|hoca 1de sınıfta olacak ki biz projeksiyonu kuralım|-
+halı saha 9da, 8de kramponları arabaya at|A|25.12 20.00|-|-|halı saha 9da, kramponları arabaya at|-
+bugün 5te maaş görüşmesi var 4te notlarımı gözden geçiricem|A|25.12 16.00|-|-|bugün 5te maaş görüşmesi var notlarımı gözden geçiricem|-
+yarın 12de nikah, 10da çiçeği çiçekçiden alacağım|A|26.12 10.00|-|-|yarın 12de nikah, çiçeği çiçekçiden alacağım|-
+akşam 7de elif iniyor otogara 6.30da arabayla yola çık|A|25.12 18.30|-|-|akşam 7de elif iniyor otogara arabayla yola çık|-
+saat 2de açıklanacak sonuçlar, 2.05te siteye gir|A|25.12 14.05|-|-|saat 2de açıklanacak sonuçlar, siteye gir|-
+3te oğlanın gösterisi var, 2de şarj aleti ve kamerayı çantaya|A|25.12 14.00|-|-|3te oğlanın gösterisi var, şarj aleti ve kamerayı çantaya|-
+müdür 4te çıkıyormuş 3.30da izin kağıdını imzalat|A|25.12 15.30|-|-|müdür 4te çıkıyormuş izin kağıdını imzalat|-
+6da iftara değil de 6da açılışa davetliyiz, 5.15te hazır ol|A|25.12 17.15|-|-|6da iftara değil de 6da açılışa davetliyiz, hazır ol|-
+yarın noter 1de kapanacağı için 11de vekaleti halletmeliyim|A|26.12 11.00|-|-|yarın noter 1de kapanacağı için vekaleti halletmeliyim|-
+apartman toplantısı 8de, 19.55te aidat makbuzlarını yanıma alayım|A|25.12 19.55|-|-|apartman toplantısı 8de, aidat makbuzlarını yanıma alayım|-
+Yarın saat on beşte kontrol var on dörtte aç karnına ilaç içmeyi unutmayayım|A|26.12 14.00|-|-|Yarın saat on beşte kontrol var aç karnına ilaç içmeyi unutmayayım|-
+şey bu akşam dokuzda dizi başlıyor ya sekiz buçukta çocukları yatır|A|25.12 20.30|-|-|bu akşam dokuzda dizi başlıyor ya çocukları yatır|-
+saat on ikide kargo şubesi öğle tatiline giriyor on bir buçukta koliyi götür|A|25.12 11.30|-|-|saat on ikide kargo şubesi öğle tatiline giriyor koliyi götür|-
+2de sunum, 1de yemek ye, 4te herkes dağılır|A|25.12 13.00|-|-|2de sunum, yemek ye, 4te herkes dağılır|-
+okul 3.40ta dağılıyor, 3.20de kapıda bekle|A|25.12 15.20|-|-|okul 3.40ta dağılıyor, kapıda bekle|-
+sergi salı 6da açılıyor 4te afişleri asmaya git|A|29.12 16.00|-|-|sergi salı 6da açılıyor afişleri asmaya git|-
+çarşamba 10daki duruşmaya gireceğim, salı 5te dosyayı avukattan al|A|29.12 17.00|-|-|çarşamba 10daki duruşmaya gireceğim, dosyayı avukattan al|-
+perşembe yılbaşı yemeği 8de başlar, çarşamba 6da hindiyi marine et|A|30.12 18.00|-|-|perşembe yılbaşı yemeği 8de başlar, hindiyi marine et|-
+cumartesi düğün 7de ama cuma yani bugün 6da elbiseyi terziden al|A|25.12 18.00|-|-|cumartesi düğün ama cuma elbiseyi terziden al|-
+haftaya salı 2de vize mülakatım var pazartesi 5te fotoğraf çektir|A|28.12 17.00|-|-|haftaya salı 2de vize mülakatım var fotoğraf çektir|-
+pazar 3te doğum günü partisi, cumartesi 1de pastayı sipariş et|A|26.12 13.00|-|-|pazar 3te doğum günü partisi, pastayı sipariş et|-
+yarın sabah 6da uçağım var bu akşam 10da valizi kapat|A|25.12 22.00|-|-|yarın sabah 6da uçağım var valizi kapat|-
+pazartesi teslim 5te, ben pazar 4te bitirmiş olmalıyım raporu|A|27.12 16.00|-|-|pazartesi teslim 5te, ben bitirmiş olmalıyım raporu|-
+ayın 28inde saat 11de denetim var 9da evrakları masaya diz|A|28.12 09.00|-|-|ayın 28inde saat 11de denetim var evrakları masaya diz|SESSIZ
+yarın kahvaltı 10da dedemlerde, 9.15te simitleri al|A|26.12 09.15|-|-|yarın kahvaltı 10da dedemlerde, simitleri al|-
+sabah 9da açılan gişe 12de kapanmış, 1.30da tekrar git|A|25.12 13.30|-|-|sabah 9da açılan gişe 12de kapanmış, tekrar git|-
+patron 2de odasına çağırdı, 1.50de tuvalete uğra|A|25.12 13.50|-|-|patron odasına çağırdı, tuvalete uğra|-
+fırın 6da son ekmeği çıkarıyor 6.05te orda ol|A|25.12 18.05|-|-|fırın 6da son ekmeği çıkarıyor orda ol|-
+17.00deki servise yetişeceksem 16.45te bilgisayarı kapatmalıyım|A|25.12 16.45|-|-|17.00deki servise yetişeceksem bilgisayarı kapatmalıyım|-
+yarın 2de halamlar gelecek 12de tatlıyı buzluktan çıkar|A|26.12 12.00|-|-|yarın 2de halamlar gelecek tatlıyı buzluktan çıkar|-
+çekiliş saat 8de, 7ye kadar fişleri sisteme gir|A|25.12 18.30|-|-|çekiliş saat 8de, kadar fişleri sisteme gir|-
+son başvuru bugün 5te kapanıyor, en geç 4te formu yolla|A|25.12 15.30|-|-|son başvuru bugün 5te kapanıyor, en geç 4te formu yolla|-
+3 gibi kar başlayacakmış 2de zincirleri bagaja koy|A|25.12 14.00|-|-|3 gibi kar başlayacakmış zincirleri bagaja koy|-
+yarın 9 buçukta kan verecem 9da evden çıkıcam|A|26.12 09.00|-|-|yarın 9 buçukta kan verecem evden çıkıcam|-
+saat 1de cuma namazı kalabalık olur 12.20de yola düş|A|25.12 12.20|-|-|saat 1de cuma namazı kalabalık olur yola düş|-
+ahmet abinin mesaisi 6da bitiyormuş, 5.40ta anahtarı ona bırak|A|25.12 17.40|-|-|ahmet abinin mesaisi 6da bitiyormuş, anahtarı ona bırak|-
+market gece 10a kadar açık akşam 9.30da süt almaya çık|A|25.12 21.30|-|-|market gece 10a kadar açık süt almaya çık|-
+toplanti 4te olcak diye 3te kahve alcam|A|25.12 15.00|-|-|toplanti 4te olcak diye kahve alcam|-
+saat 5te gün batıyor 4.30da fotoğraf makinesiyle sahile in|A|25.12 16.30|-|-|saat 5te gün batıyor fotoğraf makinesiyle sahile in|SESSIZ
+2.30da başlayacak webinar, 2.20de bağlantıyı açmalı|A|25.12 14.20|-|-|2.30da başlayacak webinar, bağlantıyı açmalı|-
+oğlum 4te kurstan çıkacak, 3.30da evden ayrılmam gerekiyor|A|25.12 15.30|-|-|oğlum 4te kurstan çıkacak, evden ayrılmam gerekiyor|-
+pazartesi sabah 8de çöp kamyonu geliyor, pazar gece 11de poşetleri kapıya koy|A|27.12 23.00|-|-|pazartesi sabah 8de çöp kamyonu geliyor, poşetleri kapıya koy|-
+yarın 4te tesisatçı gelecek, gelmeden yarım saat önce vanayı kapatayım|A|26.12 15.30|-|-|yarın 4te tesisatçı gelecek, vanayı kapatayım|-
+saat 12.30da yemek molası var ama ben 12de ilacımı içeyim|A|25.12 12.00|-|-|saat 12.30da yemek molası var ama ben ilacımı içeyim|-
+dün 3te aradığında açamadım bugün 3te ben arayayım zeynebi|A|25.12 15.00|-|-|dün 3te aradığında açamadım ben arayayım zeynebi|-
+geçen hafta 5te kaçırdığım seminer yine 5te, 4.30da hatırlat|A|25.12 16.30|-|-|geçen hafta 5te kaçırdığım seminer yine 5te|-
+sabah 7de başlayan mesaim 4te bitiyor, 4.15te lastikçiye uğra|A|25.12 16.15|-|-|sabah 7de başlayan mesaim 4te bitiyor, lastikçiye uğra|-
+ofis 9-6 çalışıyor, 5.45te kimliği güvenlikten almayı unutma|A|25.12 17.45|-|-|ofis 9-6 çalışıyor, kimliği güvenlikten almayı unutma|-
+veteriner yarın 10dan 7ye kadar varmış, 11de pamuğu götür|A|26.12 11.00|-|-|veteriner yarın 10dan 7ye kadar varmış, pamuğu götür|-
+kuaför 2de boşalacakmış bana 3e yer ayırdı 2.40ta çıkayım|A|25.12 14.40|-|-|kuaför boşalacakmış bana 3e yer ayırdı çıkayım|-
+yarın 6daki derbi öncesi 4te formamı kurutmadan al|A|26.12 16.00|-|-|yarın 6daki derbi öncesi formamı kurutmadan al|-
+15.00te zoom var, kamerayı 14.50de sil|A|25.12 14.50|-|-|15.00te zoom var, kamerayı sil|SESSIZ
+çamaşır makinesi servisi 1-3 arası dedi, 12.45te evde olayım|A|25.12 12.45|-|-|çamaşır makinesi servisi 1-3 arası dedi, evde olayım|-
+akşam 7de annem arar hep, ondan önce 6da duşa gir|A|25.12 18.00|-|-|akşam 7de annem arar hep, ondan önce duşa gir|-
+saat 2de imza günü başlıyormuş sıra olmasın diye 1de orada olsam iyi olur|A|25.12 13.00|-|-|saat 2de imza günü başlıyormuş sıra olmasın diye orada olsam iyi olur|-
+yarın 11de ev sahibi gelecek kira makbuzunu 10da bul çıkar|A|26.12 10.00|-|-|yarın 11de ev sahibi gelecek kira makbuzunu bul çıkar|-
+9da kapanan otopark için akşam 8.45te arabayı al|A|25.12 20.45|-|-|9da kapanan otopark için arabayı al|-
+gemi 5te demir alacak, yolcuların 4te binmiş olması gerekiyormuş, 3te limana hareket|A|25.12 15.00|-|-|gemi 5te demir alacak, yolcuların 4te binmiş olması gerekiyormuş, limana hareket|-
+4te sınavı olan kardeşime 3te başarılar mesajı at|A|25.12 15.00|-|-|4te sınavı olan kardeşime başarılar mesajı at|-
+aslında toplantı 3te, neyse 2de çağrı atsın diye kuruyorum bunu: notları bas|A|25.12 14.00|-|-|aslında toplantı, çağrı atsın diye kuruyorum bunu: notları bas|-
+3teki toplantı yarım saat sürer 4te raporu gönder|A|25.12 16.00|-|-|3teki toplantı yarım saat sürer raporu gönder|-
+3te başlayacak olan canlı ders öncesinde, 2.45te kulaklığı şarjdan çek|A|25.12 14.45|-|-|3te başlayacak olan canlı ders öncesinde, kulaklığı şarjdan çek|-
+yarın 8de doğalgazcı gelir, ben de 7.45te kalorifer dairesinin kilidini açsam iyi olur|A|26.12 07.45|-|-|yarın 8de doğalgazcı gelir, ben de kalorifer dairesinin kilidini açsam iyi olur|-
+teyzemin treni perşembe 5te varıyormuş, 4te gara gitmek üzere çıkmalıyım|A|31.12 16.00|-|-|teyzemin treni perşembe 5te varıyormuş, gara gitmek üzere çıkmalıyım|-
+saat 2ye kadar gişeler açık, 1de pasaport harcını yatıracağım|A|25.12 13.00|-|-|saat 2ye kadar gişeler açık, pasaport harcını yatıracağım|-
+pazar 1de piknik var, cumartesi akşam 7de köfteyi yoğurmam lazım|A|26.12 19.00|-|-|pazar 1de piknik var, köfteyi yoğurmam lazım|-
+toplantı 3te değil 4te|A|25.12 16.00|-|-|toplantı|-
+beni 7de uyandır yok yok 6.30da|A|26.12 06.30|-|-|beni uyandır|-
+yarın 2de dişçiyi ara, pardon 3te ara|A|26.12 15.00|-|-|dişçiyi ara, ara|-
+maç 8den 9a alındı|A|25.12 21.00|-|-|maç alındı|-
+sunum salıya değil çarşamba 11e ertelendi|A|30.12 11.00|-|-|sunum ertelendi|-
+5teki randevuyu yarın aynı saate atmışlar|A|26.12 17.00|-|-|randevuyu aynı saate atmışlar|-
+ilacı 1de içecektim 2ye erteliyorum|A|25.12 14.00|-|-|ilacı içecektim erteliyorum|-
+kargo 12de gelecek dediler sonra 4e kaldı, 4te evde ol|A|25.12 16.00|-|-|kargo gelecek dediler sonra 4e kaldı, evde ol|-
+6da çıkacaktım ama 7de çıkcam|A|25.12 19.00|-|-|çıkacaktım ama çıkcam|-
+yarınki 10 görüşmesi iptal 2de yapılacak|A|26.12 14.00|-|-|10 görüşmesi iptal yapılacak|-
+pazar kahvaltısını 10 yerine 11.30 yapalım|A|27.12 11.30|-|-|kahvaltısını yapalım|-
+saat 3te ara demiştim, 3 olmaz 3.45 olsun|A|25.12 15.45|-|-|ara, 3 olmaz|-
+uçak rötar yapmış 6.20 yerine 8.05te inecekmiş 19.30da havalimanına çık|A|25.12 19.30|-|-|uçak rötar yapmış 6.20 yerine 8.05te inecekmiş havalimanına çık|-
+11de su faturasını öde... vazgeçtim akşam 8de ödeyeyim|A|25.12 20.00|-|-|su faturasını öde... ödeyeyim|-
+yarın 5te spor, yok ya cumartesi yorulurum pazara al aynı saat|A|27.12 17.00|-|-|spor, yok ya cumartesi yorulurum pazara al aynı saat|-
+alarmi 8e degil aksam 8 bucuga kur ekmek hamuru yogrulacak|A|25.12 20.30|-|-|alarmi 8e degil kur ekmek hamuru yogrulacak|-
+2deki işi 3e, 3 de olmazsa diye değil kesin 3.30a aldım: fatura kes|A|25.12 15.30|-|-|2deki işi 3e, 3 de olmazsa diye değil kesin aldım: fatura kes|-
+dişçi beni 4ten 2.15e çekti|A|25.12 14.15|-|-|dişçi beni çekti|-
+yarın sabah 8de koşu dedim ama hava kötüymüş 10a kaydır|A|26.12 10.00|-|-|koşu hava kötüymüş kaydır|-
+perşembe değil çarşamba 6da annemi hastaneye götürücem|A|30.12 18.00|-|-|annemi hastaneye götürücem|-
+ders 12.00den 12.40a kaymış|A|25.12 12.40|-|-|ders kaymış|-
+7deki yemeği 1 saat erkene çektik|A|25.12 18.00|-|-|yemeği 1 saat erkene çektik|-
+önce 5te dedim sonra 6da dedim en son 5.30da karar kıldım: köpeği gezdir|A|25.12 17.30|-|-|önce 5te dedim sonra 6da dedim en son 5.30da karar kıldım: köpeği gezdir|-
+yarın 3te buluşacaktık ertelendi, pazartesi 1de buluşuyoruz|A|28.12 13.00|-|-|buluşacaktık ertelendi, buluşuyoruz|-
+her salı 6da kursum var 5.30da çıkayım|A|29.12 17.30|H2|-|6da kursum var çıkayım|-
+her gün sabah 9da ders başlıyor 8de kalkmam lazım|A|26.12 08.00|H1234567|-|sabah 9da ders başlıyor kalkmam lazım|-
+hafta içi 6da mesai bitiyor 5.50de masayı toparla|A|25.12 17.50|H12345|-|6da mesai bitiyor masayı toparla|-
+pazartesileri 10da ekip toplantısı olur, 9.45te gündemi yazayım|A|28.12 09.45|H1|-|10da ekip toplantısı olur, gündemi yazayım|-
+her cumartesi 2de pazar kuruluyor, 1de fileleri alıp çık|A|26.12 13.00|H6|-|2de pazar kuruluyor, fileleri alıp çık|-
+çarşambaları yüzme 7de, ben hep 6da havluyu hazırlayayım akşam|A|30.12 18.00|H3|-|yüzme 7de, ben hep havluyu hazırlayayım akşam|-
+her akşam 9da haberler başlarken değil 8.30da bulaşığı diz|A|25.12 20.30|H1234567|-|9da haberler başlarken değil bulaşığı diz|SESSIZ
+her perşembe öğleden sonra 3te temizlikçi geliyor, 2.30da anahtarı kapıcıya bırak|A|31.12 14.30|H4|-|öğleden sonra 3te temizlikçi geliyor, anahtarı kapıcıya bırak|-
+ayın 15inde kira günü, her ayın 14ünde akşam 8de parayı hesaba aktar|A|14.01 20.00|M14|-|ayın 15inde kira günü, parayı hesaba aktar|-
+her sabah 7.45te servis geçiyor 7.20de kahvaltıyı bitirmiş ol|A|26.12 07.20|H1234567|-|7.45te servis geçiyor kahvaltıyı bitirmiş ol|-
+her ayın 1inde aidat toplanıyor 9da, o sabah 8de nakit çek|A|01.01 08.00|M1|-|aidat toplanıyor 9da, o nakit çek|-
+hergün 3te bebek uyanıyor 2.45te mamayı ısıt|A|25.12 14.45|H1234567|-|3te bebek uyanıyor mamayı ısıt|-
+hafta sonları kurs 1de, 12de evden çıkmalıyım cumartesi pazar|A|26.12 12.00|H67|-|hafta sonları kurs 1de, evden çıkmalıyım|-
+her gün 5te çay saati ama ben 4.55te suyu koyayım|A|25.12 16.55|H1234567|-|5te çay saati ama ben suyu koyayım|SESSIZ
+ocağın 5ine kadar her sabah 8de stant açılıyor 7.30da broşürleri yükle|A|26.12 07.30|H1234567>05.01|-|ocağın sabah 8de stant açılıyor broşürleri yükle|-
+salıları 2de gelen manava 1.50de sepeti sarkıt|A|29.12 13.50|H2|-|2de gelen manava sepeti sarkıt|SESSIZ
+her gece 11de kalorifer sönüyor gece 10.30da termosifonu kapat bildirim yeter|A|25.12 22.30|H1234567|S|gece 11de kalorifer sönüyor termosifonu kapat|-
+11de ekmek al 2de aliyi ara|A|25.12 11.00;25.12 14.00|-|-|ekmek al|-
+yarın 9da arabayı yıkamaya ver 3te kuru temizlemeyi al|A|26.12 09.00;26.12 15.00|-|-|arabayı yıkamaya ver|-
+3te kediyi veterinere götür 7de mama siparişi ver|A|25.12 15.00;25.12 19.00|-|-|kediyi veterinere götür|-
+saat 1de toplantıya gir 4te toplantı tutanağını yolla|A|25.12 13.00;25.12 16.00|-|-|toplantıya gir|-
+2de sınava gir 5te annene sonucu haber ver|A|25.12 14.00;25.12 17.00|-|-|sınava gir|-
+12de kargoyu ver 5te takip numarasını müşteriye at|A|25.12 12.00;25.12 17.00|-|-|kargoyu ver|-
+yarın 10da pasaport başvurusuna gideceğim 2de de okuldan kızı alacağım|A|26.12 10.00;26.12 14.00|-|-|pasaport başvurusuna gideceğim|-
+4te hocayla görüş, 6da hocanın verdiği kitabı kütüphaneye iade et|A|25.12 16.00;25.12 18.00|-|-|hocayla görüş|-
+akşam 7de misafir karşılanacak 5te de börek açılacak|A|25.12 17.00;25.12 19.00|-|-|de börek açılacak|-
+pazartesi 9da müdüre raporu sun salı 9da aynı raporu merkeze gönder|A|28.12 09.00;29.12 09.00|-|-|müdüre raporu sun|-
+1de ilacını iç 9da da iç|A|25.12 13.00;25.12 21.00|-|-|ilacını iç|-
+yarın sabah 8de babamı havaalanına bırak akşam 8de teyzemi karşıla|A|26.12 08.00;26.12 20.00|-|-|babamı havaalanına bırak|-
+2.30da sunum yapacağım 3.30da da stajyere oryantasyon vereceğim|A|25.12 14.30;25.12 15.30|-|-|sunum yapacağım|-
+cumartesi 11de kan bağışı, pazar 11de fidan dikimi, ikisine de gidiyorum|A|26.12 11.00;27.12 11.00|-|-|kan bağışı|-
+11.30da sigortacıyı ara 11.45te muhasebeciyi|A|25.12 11.30;25.12 11.45|-|-|sigortacıyı ara|-
+5te spor salonu üyeliğini iptal ettir 8de yeni salona deneme dersine git|A|25.12 17.00;25.12 20.00|-|-|spor salonu üyeliğini iptal ettir|-
+bugün 3te düğün davetiyelerini matbaadan al yarın 3te dağıtmaya başla|A|25.12 15.00;26.12 15.00|-|-|düğün davetiyelerini matbaadan al|-
+saat 12de öğle yemeğine selinle çık 1.30da diş fırçası al|A|25.12 12.00;25.12 13.30|-|-|öğle yemeğine selinle çık|-
+6da çocuğu basketbola bırak 19.30da basketboldan al|A|25.12 18.00;25.12 19.30|-|-|çocuğu basketbola bırak|-
+yarin 4te tapuda ol 6da da emlakciya anahtari teslim et|A|26.12 16.00;26.12 18.00|-|-|tapuda ol|-
+Yarın saat on beş otuzda bankaya git on yedide de noteri ara|A|26.12 15.30;26.12 17.00|-|-|bankaya git|-
+yarın 2de kuzeni otogardan al 4te de nüfus müdürlüğüne git|A|26.12 14.00;26.12 16.00|-|-|kuzeni otogardan al|-

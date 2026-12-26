@@ -32,7 +32,7 @@ internal class Roles(private val read: (String) -> Entry?) {
         val fixed = correct(s, all, days)
         val live = all.filter { !it.off }
         // "daire 5teki teyzeye 4te": 5 saat değil, "10-6 arası açık": aralık; tek saat kalsa da iş onundur.
-        val passed = NUMBERED.containsMatchIn(s) || OPEN_HOURS.containsMatchIn(s)
+        val passed = NUMBERED.containsMatchIn(s) || OPEN_HOURS.containsMatchIn(s) || measured
         if (live.size == 1 && !fixed && !passed) return over(text, s, live[0])
         if (live.isEmpty()) return null
         // "2den 10 dakika önce", "ondan 1 hafta önce" başka yerde hesaplanır.
@@ -49,6 +49,10 @@ internal class Roles(private val read: (String) -> Entry?) {
 
     /** "toplantı 3te bitti tutanağı yaz": saat olmuş bir şeyin saatidir, alarm kurulmaz. */
     private fun over(text: String, s: String, x: Moment): List<Entry>? {
+        if (x.form == Form.OF && AHEAD_OF.containsMatchIn(s.substring(x.at.last + 1)) && ACTS.containsMatchIn(s.substring(x.at.last + 1))) {
+            val e = read(x.said + " ara")?.takeIf { it.repeat == null && it.kind == Kind.ALARM } ?: return null
+            return listOf(Entry(Kind.ALARM, text, e.alarmAt - 30 * 60_000))
+        }
         if (x.form != Form.AT || x.day.isNotEmpty() && x.day != "bugun") return null
         val m = JUST_AFTER.find(s.substring(x.at.last + 1)) ?: return null
         if (ACTS.containsMatchIn(m.groupValues[1])) return null
@@ -65,6 +69,9 @@ internal class Roles(private val read: (String) -> Entry?) {
         // "birde ekmek al" saat değil, "bir de"dir; ancak "on ikide ... birde" sırasında saattir.
         .let { t -> val many = WORD_AT.findAll(t.s).count() > 1; t.replace(WORD_AT) { x -> if (x.value.startsWith("bir") && !many && !t.s.substring(0, x.range.first).endsWith("saat ")) null else hour(x.groupValues[1])?.let { "$it'${x.groupValues[2]}" } } }
         .replace(WORD_HALF) { x -> hour(x.groupValues[1])?.let { "$it bucuk${x.groupValues[2]}" } }
+
+    /** "ölçü 2.40a 60": eski yol bunu saat sanır; öteki saat tek başına kalsa da iş onundur. */
+    private var measured = false
 
     private fun moments(s: String): List<Moment> {
         val out = ArrayList<Moment>()
@@ -88,7 +95,7 @@ internal class Roles(private val read: (String) -> Entry?) {
                 if (bare && dotted && MEASURE.containsMatchIn(after) || bare && ASPECT.containsMatchIn(after)) continue
                 if (UNIT_NEXT.containsMatchIn(after) && bare) continue
                 // "1e 2 oranında", "2.20ye 3.40 halı": yönelme eki ancak taşınan ya da kurulan saatte.
-                if (TO.matches(tail) && !KADAR.containsMatchIn(after) && !SET_TO.containsMatchIn(after)) continue
+                if (TO.matches(tail) && !KADAR.containsMatchIn(after) && !SET_TO.containsMatchIn(after)) { if (dotted) measured = true; continue }
             }
             val form = when {
                 special -> Form.AT
@@ -241,15 +248,20 @@ internal class Roles(private val read: (String) -> Entry?) {
             val listed = JOIN_ONLY.matches(gap) && i + 1 < live.size && (from < 0 || gap.any { it.isLetter() })
             roles[i] = when {
                 listed -> Role.EMPTY
+                // "çekiliş 8de, 7ye kadar fişleri gir": iş, o saatten önce bitmeli.
+                x.form == Form.UNTIL && i == live.lastIndex && i > 0 && act != null && !OWN_FUTURE.containsMatchIn(act.value) && told == null && KADAR.containsMatchIn(gap) -> { x.shift -= 30; Role.TASK }
                 x.form == Form.UNTIL || x.moved && live.size > 1 -> Role.FACT
+                i < live.lastIndex && (UNTIL_IT.containsMatchIn(gap) || HE_SAID.containsMatchIn(gap)) -> Role.FACT
                 SO_THAT.containsMatchIn(gap) -> Role.FACT // "6da kalkacağım o yüzden"
                 RANGED.containsMatchIn(s.substring(start)) || (i > 0 && RANGED.containsMatchIn(s.substring(live[i - 1].at.last + 1))) -> Role.FACT
                 x.form == Form.FROM -> Role.FACT
                 PAST_OF.containsMatchIn(gap) || (told != null && PAST.containsMatchIn(told.value) && act == null) -> Role.PAST
                 x.form == Form.OF -> if (OF_TASK.containsMatchIn(gap.substring(0, own)) && act != null && live.size == i + 1) Role.FACT else Role.FACT
                 CANCELLED.containsMatchIn(gap) -> Role.FACT
+                MUST_START.containsMatchIn(gap) -> Role.FACT
+                WILL_DO.containsMatchIn(gap) -> Role.TASK
                 i < live.lastIndex && REASON.containsMatchIn(gap) -> Role.FACT
-                act != null && (told == null || act.range.first > told.range.first) -> Role.TASK
+                act != null && (told == null || act.range.first > told.range.first || OWN_WILL.containsMatchIn(act.value)) -> Role.TASK
                 told != null -> Role.FACT
                 words.isNotEmpty() -> Role.NAME
                 from >= 0 -> Role.SUBJECT
@@ -270,7 +282,11 @@ internal class Roles(private val read: (String) -> Entry?) {
         val times = live.map { it.verb = verb(s.substring(it.at.last + 1, live.firstOrNull { n -> n.at.first > it.at.last }?.at?.first ?: s.length)); read(it.said + it.verb)?.alarmAt ?: return null }
         // Sonra söylenen iş daha erkense öncekine hazırlıktır: "pazar 1de piknik, cumartesi 5te köfteyi yoğur"
         if (!ONLY.containsMatchIn(s) && !DROP.containsMatchIn(s)) for (i in live.indices) if (roles[i] == Role.NAME || roles[i] == Role.SUBJECT || (roles[i] == Role.TASK && SOFT.containsMatchIn(s.substring(body[i])))) {
-            if ((i + 1 until live.size).any { roles[it] == Role.TASK && times[it] < times[i] && !ALSO.containsMatchIn(s.substring(live[it].at.last + 1)) }) roles[i] = Role.FACT
+            if ((i + 1 until live.size).any { roles[it] == Role.TASK && precedes(live[it], times[it], live[i], times[i]) && !ALSO.containsMatchIn(s.substring(live[it].at.last + 1)) }) roles[i] = Role.FACT
+        }
+        // "6.30da uyan havaalanı servisi yedide": hazırlığın ardından gelen adsız iş olaydır.
+        if (!ALL_OF.containsMatchIn(s)) for (i in live.indices) if (roles[i] == Role.SUBJECT) {
+            if (live.indices.any { roles[it] == Role.TASK && PREPARES.containsMatchIn(s.substring(body[it])) && times[i] - times[it] in 1..4 * 3_600_000L }) roles[i] = Role.FACT
         }
         // Olay anlatıldıktan sonra gelen son saat iştir; fiili sözlükte olmasa da: "... gelecek, 6da fırını yak"
         if (roles.last() == Role.NAME && !ALSO.containsMatchIn(s.substring(live.last().at.last + 1)) &&
@@ -305,11 +321,18 @@ internal class Roles(private val read: (String) -> Entry?) {
             val x = live[i]
             val note = if (alone && !DROP.containsMatchIn(s)) clean(text, m, all.filter { it === x || it.off }, listOf(0..s.length - 1), s) else clean(text, m, all, listOf(body[i]), s)
             // "yemek 8de hazır olsun diye 6da": işin saati olaydan hemen öncedir.
-            if (alone && x.part.isEmpty()) live.firstOrNull { it !== x && it.day == x.day }?.let { e -> before(e, x) }
+            if (alone && x.part.isEmpty()) live.filter { it !== x && it.day == x.day }.takeIf { all -> minute(x)?.let { t -> all.none { e -> minute(e)?.let { kotlin.math.abs(it - t) <= 180 } == true } } == true }?.firstOrNull()?.let { e -> before(e, x) }
             entry(x, note, s.substring(x.at.last + 1, live.getOrNull(i + 1)?.at?.first ?: s.length)) ?: return null
         }
         if (out.map { it.alarmAt }.toSet().size != out.size) return null
         return out.sortedBy { it.alarmAt }
+    }
+
+    /** İş, olaydan önce mi: bölümü yazılmayan "7.30da", "yarın sabah 9da"nın yanında sabahtır. */
+    private fun precedes(task: Moment, t: Long, event: Moment, e: Long): Boolean {
+        if (t < e) return true
+        if (task.part.isNotEmpty() || task.day.isNotEmpty() && task.day != event.day) return false
+        return ((e - t) / 60_000).mod(720L) in 1..180
     }
 
     private fun kindsAllListed(roles: Array<Role?>) = roles.size > 1 && roles.dropLast(1).all { it == Role.EMPTY }
@@ -390,12 +413,17 @@ internal class Roles(private val read: (String) -> Entry?) {
     /** Notta kalacak söz: seçilen parçalar, içlerindeki saatler ve düzeltme sözleri çıkmış hali. */
     private fun clean(text: String, m: Mapped, drop: List<Moment>, keep: List<IntRange>, s: String): String {
         val gone = BooleanArray(text.length)
+        val moments = drop.map { it.at }
         for (x in drop) for (k in m.original(x.at)) gone[k] = true
         if (drop.any { it.off }) for (x in FIX_WORDS.findAll(s)) for (k in m.original(x.range)) gone[k] = true
         for (x in REMIND.findAll(s) + DROP.findAll(s)) for (k in m.original(x.range)) gone[k] = true
+        // İki saatin arasında yalnızca bağ kaldıysa o da çıkar: "9 (ve) pazar 6da", "10da (değil de) 11.30da"
+        val marks = moments.sortedBy { it.first }
+        for ((a, b) in marks.zipWithNext()) if (a.last < b.first && BETWEEN.matches(s.substring(a.last + 1, b.first))) for (k in a.last + 1 until b.first) if (s[k].isLetter()) for (j in m.original(k..k)) gone[j] = true
+        for (a in marks) TAIL.find(s.substring(a.last + 1))?.let { x -> for (k in x.range) for (j in m.original(a.last + 1 + k..a.last + 1 + k)) if (text[j].isLetter()) gone[j] = true }
         val out = StringBuilder()
         for (r in keep) if (!r.isEmpty()) for (k in m.original(r)) if (!gone[k]) out.append(text[k]) else if (out.isNotEmpty() && out.last() != ' ') out.append(' ')
-        return out.toString().replace(Regex("\\s+"), " ").replace(Regex("\\s+([,;.])"), "$1").replace(Regex("^(?:de|da|ve|ama)\\s+"), "").trim(' ', ',', ';', '.')
+        return out.toString().replace(Regex("\\s+"), " ").replace(Regex("\\s+([,;.])"), "$1").replace(Regex("(?i)^(?:de|da|ve|ama|şey|hani)\\s+"), "").trim(' ', ',', ';', '.')
     }
 
     companion object {
@@ -413,7 +441,7 @@ internal class Roles(private val read: (String) -> Entry?) {
         private val WEEK_NAMES = listOf("pazartesi", "sali", "carsamba", "persembe", "cuma", "cumartesi", "pazar")
         private val NEW_YEAR = Regex("${L}yilbasi\\s+aksami$R")
         private val SPACED = Regex("$L(\\d{1,2})\\s([0-5]\\d)(?=\\s?'?[dt][ae]$R)")
-        private val EITHER = Regex("$L(?:m[iu]\\s.*$L(?:m[iu]|yoksa)|[ae]l[iu]m\\s+m[iu]|saat\\s+\\d{1,2}(?:[\\s,]+\\d{1,2})+|en\\s+gec|ya\\s+(?:sabah|aksam|bugun)|kirk|elli|otuz|(?<!\\d\\s)$MONTHS\\s+\\d{1,2}'?[dt][ae])$R|\\d[.]\\d{2}[.]\\d{4}|\\d[.]\\d[.]\\d{4}")
+        private val EITHER = Regex("$L(?:iptal\\s+olur|m[iu]\\s.*$L(?:m[iu]|yoksa)|[a-z]*[ae]l[iu]m\\s+m[iu]|saat\\s+\\d{1,2}(?:[\\s,]+\\d{1,2})+|en\\s+gec|ya\\s+(?:sabah|aksam|bugun)|kirk|elli|otuz|(?<!\\d\\s)$MONTHS\\s+\\d{1,2}'?[dt][ae])$R|\\d[.]\\d{2}[.]\\d{4}|\\d[.]\\d[.]\\d{4}")
         private val PLACE = Regex("$L(?:no|numara|daire|kat|sokak|oda|blok|kapi|salon|peron|madde|hat)\\s+$")
         private val NEXT_DAY = Regex("^\\s+$WEEK$R")
         private val DASH_AFTER = Regex("^\\s*[-–]\\s*\\d")
@@ -464,10 +492,25 @@ internal class Roles(private val read: (String) -> Entry?) {
         /** Süreyle kurulan zamanlar başka yerde hesaplanır. */
         private val RELATIVE = Regex("$L(?:saat|sa|dakika|dakka|dk|dak|gun|hafta|ay|gece)\\s+(?:once[a-z]*|evvel[a-z]*|sonra[a-z]*|kala|erken(?:den)?|geriye)$R|(?:[dt][ae]n|m[ae]d[ae]n)\\s+(?:hemen\\s+)?(?:once|sonra)$R(?!\\s*,?\\s+(?:saat\\s+)?\\d|\\s+degil)|$L(?:bir\\s+)?onceki$R|$L[dt][ae]n\\s+sonraki")
         private val KALA_FIRST = Regex("$L(?:ceyrek|\\d{1,2}|on|bes)\\s+kala\\s+(?:saat\\s+)?\\d")
-        private val SET_TO = Regex("^\\s*(?:\\d{1,2}\\S*\\s+)?(?:al[iu]n|ald[iu]|cek|kay|ertelen|gect|koy|tasin|aldir|kald|kalm|kur|alarm|hatirlat|cagir|davet|randevu|yetis|al$R)")
+        private val SET_TO = Regex("^\\s*(?:\\d{1,2}\\S*\\s+)?(?:al[iu]n|ald[iu]|cek|kay|ertel[ei](?!me)|kals|almis|gect|koy|tasin|aldir|kald|kalm|kur|alarm|hatirlat|cagir|davet|randevu|yetis|al$R)")
         private val DAY_TO = Regex("(?:pazartesiy|cumartesiy|carsambay|persembey|cumay|saliy|pazar|yarin)[ae]$")
         private val OWNED = Regex("^\\s+[a-z]{3,}(?:s?[iu]n[iae]|[iu])$R")
         private val OWNED_CASE = Regex("^\\s+[a-z]{3,}[iu]n(?:[iae]|[iu]n)$R")
+        /** "noter 5te kapanmadan vekaleti çıkar" */
+        private val UNTIL_IT = Regex("^\\s*[a-z]+m[ae]d[ae]n$R")
+        /** "12de ara dedi ben 1de arayayım", "10da sunumu istiyor ben" */
+        private val HE_SAID = Regex("$L(?:dedi|diyor|diyo|istiyor|istedi)\\s+(?:ama\\s+)?(?:ben|biz)$R")
+        private val OWN_WILL = Regex("[ae]y[iu]m\\s*$")
+        private val BETWEEN = Regex("[\\s,]*(?:$L(?:ve|bir\\s+de|bi\\s+de|de|da|hem|ile|degil|dgil|deil|dedim|ya|yani|yok)$R[\\s,]*)+")
+        private val TAIL = Regex("^\\s+(?:gibi|civari|sularinda)$R")
+        /** "maçın 9da başlaması lazım" */
+        private val MUST_START = Regex("^\\s*[a-z]+m[ae]s[iu]\\s+(?:lazim|gerek[a-z]*|bekleniyor)$R")
+        /** İşi emir vermeden söyleyenler: "arasam iyi olur", "fırlamalı", "ayrılmam gerekiyor", "çıkıyoruz", "çıkılacak" */
+        private val WILL_DO = Regex("$L[a-z]+(?:s[ae]m\\s+iyi\\s+olur|s[ae]k\\s+iyi\\s+olur|m[ae]l[iu](?:y[iu]m|y[iu]z)?|m[ae]m(?:[iu]z)?\\s+(?:lazim|gerek[a-z]*|sart)|(?:cik|gid|kalk|yola\\s+cik)[iu]yoruz|(?:cik|gid|kalk)[iu]lacak)$R")
+        /** "4teki randevuya kadar", "14.00teki toplantıdan önce" */
+        private val AHEAD_OF = Regex("^\\s+(?:[a-z]+\\s+){0,2}[a-z]+(?:[dt][ae]n\\s+once|y?[ae]\\s+kadar)$R")
+        private val OWN_FUTURE = Regex("c[ae][gk][iu]m\\s*$")
+        private val PREPARES = Regex("$L(?:uyan|kalk|hazirlan|giyin|yola\\s+cik|evden\\s+cik)(?:[ae]y[iu]m|[ae]l[iu]m|m[ae]m\\s+lazim)?$R")
         private val SO_THAT = Regex("$L(?:o\\s+yuzden|bu\\s+yuzden|o\\s+nedenle|onun\\s+icin)$R")
         private val RANGED = Regex("^\\s*(?:-|ile)\\s*\\d\\S*\\s+aras")
         /** Buyruk değil, niyet: "kalkacağım", "içicez", "kalkarım" */
@@ -479,15 +522,15 @@ internal class Roles(private val read: (String) -> Entry?) {
         private const val YES = "(?:yok(?:\\s+ya)?|hayir|pardon|dur|neyse|aman|duzeltiyorum|vazgectim|bosver|daha\\s+dogrusu|dogrusu|yanlis\\s+\\S+|yani|ya\\s+da\\s+(?:dur|neyse))"
         private val OOPS = Regex("(?:^|[\\s,.]+)$YES(?:[\\s,.]+$YES)*[\\s,.]*(?:$PART\\s+)?$|$L(?:dedim|demistim|diyordum|sandim|demek\\s+istedim)(?:\\s+ama)?\\s*,?\\s*(?:(?:sen|siz|biz|yine|de)\\s+)*$|$L(?:vazgectim|yanlis\\s+hatirlamisim|duzeltiyorum)[\\s,]+$")
         private val NOT = Regex("^[\\s,]*(?:degil|degildi|dgil|deil|degl)$R")
-        private val CANCEL = Regex("$L(?:iptal|yerine)$R")
+        private val CANCEL = Regex("$L(?:iptal(?!\\s+et)|yerine)$R")
         private val SO_BE = Regex("^\\s+(?:olsun|olacak|yap$R|daha\\s+iyi)")
-        private val MOVED = Regex("^\\s*(?:'?[dt][ae]\\s+)?(?:al[iu]n|ald[iu]|cek|kay|ertelen|gect|gecti|koy|tasin|aldir|kal[dm]|yapal|al$R)")
+        private val MOVED = Regex("^\\s*(?:'?[dt][ae]\\s+)?(?:al[iu]n|ald[iu]|cek|kay|ertel[ei](?!me)|kals|almis|gect|gecti|koy|tasin|aldir|kal[dm]|yapal|al$R)")
         /** "4 ocaktaydı", "11deydi", "demiştim", "vardı", "gelecekti" */
         private val WAS = Regex("$L(?:[a-z]*(?:[dt][ae]yd[iu]|[iu]rd[iu]|ecekt[iu]k?|acakt[iu]k?|acaktim|ecektim|m[iu]st[iu]m)|vard[iu])$R|^'?yd[iu]")
         private val NEW_TASK = Regex("$L(?:ve|ayrica|bir\\s+de)$R")
-        private val SHIFT = Regex("$L((?:yarim|ceyrek|\\d{1,3}(?:,\\d)?|bir|iki|uc|on|yirmi)(?:\\s+bucuk)?\\s*(?:saat|sa|dakika|dk))\\s+(?:ertele(?:n|di|t)[a-z]*|gecik[a-z]*|geriye?\\s+at[a-z]*|ileri(?:ye)?\\s+(?:at|al)[a-z]*|oteye\\s+al[a-z]*|one\\s+(?:cek|al)[a-z]*|rotar[a-z]*)")
-        private val EARLIER = Regex("$L(?:one|geri)")
-        private val FIX_WORDS = Regex("$L$YES$R|$L(?:dedim|demistim|diyordum)(?:\\s+ama)?$R|$L(?:degil|olsun|yerine|iptal)$R")
+        private val SHIFT = Regex("$L((?:yarim|ceyrek|\\d{1,3}(?:,\\d)?|bir|iki|uc|on|yirmi)(?:\\s+bucuk)?\\s*(?:saat|sa|dakika|dk))\\s+(?:ertele(?:n|di|t)[a-z]*|gecik[a-z]*|geriye?\\s+at[a-z]*|erkene\\s+(?:cek|al)[a-z]*|ileri(?:ye)?\\s+(?:at|al)[a-z]*|oteye\\s+al[a-z]*|one\\s+(?:cek|al)[a-z]*|rotar[a-z]*)")
+        private val EARLIER = Regex("$L(?:one|geri|erkene)")
+        private val FIX_WORDS = Regex("$L$YES$R|$L(?:dedim|demistim|diyordum)(?:\\s+ama)?$R|$L(?:degil|olsun|yerine|iptal(?!\\s+et))$R")
 
         private val TRAIL = Regex("\\s*(?:icin|gunu|$PART|dukkanda|oluyor|bunlar|(?:hepsi|ikisi|ucu)(?:n[iu]|ne)?(?:\\s+(?:de|da))?(?:\\s+[a-z]+)?)?[\\s.!]*")
         private val ALL_OF = Regex("$L(?:hepsi|ikisi|ucu|bunlar)(?:ni|nu|i)?$R")
@@ -504,7 +547,7 @@ internal class Roles(private val read: (String) -> Entry?) {
         private val NOUNS = setOf("servis", "soguk", "gozden", "bulasik", "marine", "kuru", "sars", "sarj", "ceyrekle", "dizle")
         private val DOUBTFUL = setOf("ara", "yaz", "var", "ol", "ek", "in", "ye", "at", "dal", "is", "de", "gec", "yuz", "don", "kes", "bol", "kir", "sac", "kur", "bas", "ay", "gerek", "say", "ac", "gir", "tat", "ic", "it", "sat", "as", "kos", "sar")
         /** Olayı anlatan yüklem: "başlıyor", "açık", "gelecek", "var", "bitti" */
-        private val TOLD = Regex("$L(?:[a-z]+(?:[iu]yo(?:r(?:lar|mus|uz)?|z)?|[ae]ca[kg](?:lar|mis|larmis|iz)?|[ae]ce[kg](?:ler|mis|lermis|iz)?|m[iu]s(?:lar|ler)?|[aeiulrmnyzv]d[iu][mk]?|[fstkchp]t[iu][mk]?)|biter|baslar|kapanir|acilir|kalkar|olur|var|yok|acik(?:mis)?|kapali|tatil|dedi|duruyor)$R")
+        private val TOLD = Regex("$L(?:[a-z]+(?:[iu]yo(?:r(?:lar|mus|uz)?|z)?|[ae]ca[kg](?:lar|mis|larmis|iz)?|[ae]ce[kg](?:ler|mis|lermis|iz)?|m[iu]s(?:lar|ler)?|[aeiulrmnyzv]d[iu][mk]?|[fstkchp]t[iu][mk]?)|(?:gel|git|gid|ol|bit|kalk|var|in|ac|kapan|kapat|cik|gec|don|basl[iu])c[ae][kz]|(?:bit|gec|don|gid)er|baslar|gelir|iner|kurulur|dagilir|toplanir|varir|kapanir|acilir|kalkar|olur|var|yok|acik(?:mis)?|kapali|tatil|dedi|duruyor)$R")
         private val PAST = Regex("(?:m[iu]s(?:lar|ler)?|[dt][iu][mk]?)$")
         /** "attığım maile", "içtiğim hapın" */
         private val PAST_OF = Regex("^\\s*[a-z]+(?:[dt][iu]g[iu]m(?:[iu]z)?)$R")

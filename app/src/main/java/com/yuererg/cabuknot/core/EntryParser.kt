@@ -87,8 +87,14 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     /** "10 gün boyunca", "5 ocağa kadar her gün": bitişi ayrılır, kalan cümle her zamanki gibi okunur. */
     private fun spanned(text: String, nowMs: Long): List<Entry> {
         chained(text, nowMs)?.let { return listOf(it) }
+        Tidy(nowMs, zone) { parseAll(it, nowMs, nested = true).singleOrNull() }.let { tidy ->
+            if (tidy.nothing(text)) return listOf(Entry(Kind.TODO, text))
+            // Alarm kurulmayan not yazıldığı gibi kalır.
+            tidy.find(text)?.let { t -> return spanned(t, nowMs).map { if (it.kind == Kind.ALARM || it.text != t) it else it.copy(text = text) } }
+        }
         Bounds(nowMs, zone, { parseAll(it, nowMs, nested = false) }) { spanned(it, nowMs) }.find(text)?.let { return it }
         Offsets.solve(text, nowMs, zone) { parseAll(it, nowMs, nested = true).singleOrNull() }?.let { return it }
+        rhythm(text, nowMs)?.let { return listOf(it) }
         Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text)?.let { return it }
         Talk.ahead(text)?.let { a ->
             val base = spanned(a.rest, nowMs)
@@ -142,6 +148,19 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
         Chains(zone) { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(text, nowMs)
 
     /** "çamaşırı at, 1 saat sonra as": yalnızca arada gerçek bir bağ varsa. */
+    /** "kızın servisi 7.20de geliyor her hafta içi 6.45te uyandır": tekrar işin saatine kurulur, olayınkine değil. */
+    private fun rhythm(text: String, nowMs: Long): Entry? {
+        val f = fold(text)
+        val m = RHYTHM.findAll(f).singleOrNull() ?: return null
+        val rest = (text.substring(0, m.range.first) + text.substring(m.range.last + 1)).replace(Regex("\\s+"), " ").trim()
+        // "hafta içi 8e kadar açık, salı 6da uğra": tekrar olaya ait.
+        if (OTHER_DAY.containsMatchIn(fold(rest))) return null
+        val one = Roles { said -> parseAll(said, nowMs, nested = true).singleOrNull()?.takeIf { it.kind == Kind.ALARM } }.find(rest)?.singleOrNull()?.takeIf { it.kind == Kind.ALARM && !NARRATED.containsMatchIn(fold(it.text)) } ?: return null
+        val at = java.time.Instant.ofEpochMilli(one.alarmAt).atZone(zone)
+        val every = parseAll("${m.value} %02d.%02d ara".format(Locale.ROOT, at.hour, at.minute), nowMs, nested = true).singleOrNull()?.takeIf { it.repeat != null } ?: return null
+        return one.copy(alarmAt = every.alarmAt, repeat = every.repeat)
+    }
+
     private fun chained(text: String, nowMs: Long): Entry? {
         val steps = chain(text, nowMs)?.takeIf { it.sure }?.steps ?: return null
         // "çay soğuyunca renk değiştiren kaşık": fikir
@@ -988,6 +1007,9 @@ class EntryParser(private val zone: ZoneId = ZoneId.systemDefault()) {
     }
 
     companion object {
+        private val NARRATED = Regex("[iu]yor(?:lar)?$")
+        private val OTHER_DAY = Regex("(?<![a-z0-9])(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar(?!\\s+kurul)|yarin|bugun|kadar)(?![a-z])")
+        private val RHYTHM = Regex("(?<![a-z0-9])(?:her\\s?gun\\s+hafta\\s?ici|(?:her\\s+)?hafta\\s?ici(?:\\s+her\\s+gun)?|hafta\\s?sonlari|her\\s?(?:gun|sabah|aksam)|her\\s+(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)|(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar)(?:l[ae]r[iu]|\\s+(?:gunleri|sabahlari|aksamlari)))(?![a-z0-9])")
         private val REMIND_END = Regex("\\s+hat[ıi]rlat\\s*$", RegexOption.IGNORE_CASE)
         private val START_DAY = Regex("(\\d{2})\\.(\\d{2})\\.(\\d{4})${Rewriter.START}\\s*")
         /** Ne kadar sık olduğu belli, saati belli değil. */

@@ -174,7 +174,7 @@ class NoteSheet(
         everyChip = skin.chip("Aralıkla") { chooseEvery() }
         yearChip = skin.chip("Her yıl") { chooseYear() }
         endChip = skin.chip("Bitiş günü seç") { pickEnd() }
-        endlessChip = skin.chip("Bitişi kaldır") { edit { it.copy(repeat = it.repeat?.copy(until = 0)) } }
+        endlessChip = skin.chip("Bitişi kaldır") { edit { it.copy(repeat = it.repeat?.copy(until = 0, untilMin = 0)) } }
         endRow = sideways(endChip, endlessChip)
         val (silent, silentToggle) = skin.switchRow(
             "Yalnızca bildirim", skin.label(13, 500, skin.muted, "Alarm çalmaz, bir kez bildirim gelir"),
@@ -337,14 +337,18 @@ class NoteSheet(
         silentRow.show(has)
         silentSwitch.isChecked = note.silent
         endRow.show(rule != null)
-        endChip.text = if (rule != null && rule.until > 0) "Son gün ${rule.untilText}" else "Bitiş günü seç"
-        endlessChip.show(rule != null && rule.until > 0)
+        endChip.text = when {
+            rule != null && rule.until > 0 -> "Son gün ${rule.untilText}"
+            rule != null && rule.everyMin > 0 && rule.untilMin > 0 -> "Bitiş ${rule.untilTimeText}"
+            else -> "Bitiş günü seç"
+        }
+        endlessChip.show(rule != null && (rule.until > 0 || rule.everyMin > 0 && rule.untilMin > 0))
         removeChip.show(has)
         endRepeat.show(rule != null && !note.done)
         skin.paintChip(onceChip, rule == null)
         skin.paintChip(daysChip, rule != null && rule.everyMin == 0 && rule.yearDay == 0)
         skin.paintChip(yearChip, rule != null && rule.yearDay > 0)
-        daysChip.text = if (rule != null && rule.monthDay > 0) rule.copy(until = 0).label.capitalizeTr() else "Günler"
+        daysChip.text = if (rule != null && rule.monthDay > 0) rule.copy(until = 0, untilMin = 0).label.capitalizeTr() else "Günler"
         skin.paintChip(everyChip, rule != null && rule.everyMin > 0)
         dayRow.show(rule != null && rule.days > 0)
         dayChips.forEachIndexed { i, chip -> skin.paintChip(chip, rule != null && rule.days and (1 shl i) != 0) }
@@ -381,13 +385,13 @@ class NoteSheet(
         val now = System.currentTimeMillis()
         if (at > 0 && repeat != null && repeat.nextOrEnd(at, now) == null) {
             refresh()
-            return tell("Son gün ${repeat.untilText}, ondan önce çalacağı gün yok. Önce bitişi değiştir.")
+            return tell("${if (repeat.until > 0) "Son gün ${repeat.untilText}" else "Bitiş ${repeat.untilTimeText}"}, ondan önce çalacağı zaman yok. Önce bitişi değiştir.")
         }
         edit { Rules.edited(it, it.text, at, repeat, now) }
     }
 
     /** Tekrarın türü değişince seçilmiş bitiş günü kaybolmaz. */
-    private fun Repeat.withEnd() = copy(until = note()?.repeat?.until ?: 0)
+    private fun Repeat.withEnd() = note()?.repeat.let { copy(until = it?.until ?: 0, untilMin = it?.untilMin ?: 0) }
 
     private fun applyText() {
         textWaits = false
@@ -479,7 +483,7 @@ class NoteSheet(
         val first = maxOf(time(note)?.toLocalDate() ?: LocalDate.now(zone), LocalDate.now(zone))
         val start = if (rule.until > 0) maxOf(LocalDate.ofEpochDay(rule.until), first) else first
         dialog = DatePickerDialog(activity, { _, y, m, d ->
-            edit { it.copy(repeat = it.repeat?.copy(until = LocalDate.of(y, m + 1, d).toEpochDay())) }
+            edit { it.copy(repeat = it.repeat?.copy(until = LocalDate.of(y, m + 1, d).toEpochDay(), untilMin = 0)) }
         }, start.year, start.monthValue - 1, start.dayOfMonth).apply {
             datePicker.minDate = ms(first.atStartOfDay())
             show()

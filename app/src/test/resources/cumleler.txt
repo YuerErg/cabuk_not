@@ -1480,7 +1480,7 @@ fikir yanlis yazilan ilac saatlerini uyaran sistem|FIKIR|-|-|yanlis yazilan ilac
 FIKIR HER AYIN 1INDE FATURALARI TOPLAYAN DOSYA|FIKIR|-|-|HER AYIN 1INDE FATURALARI TOPLAYAN DOSYA|KESIN
 selam arkadaşlar 4. kat 12 nolu odadaki bütçe toplantısı 14.30da başlıyor 3 adet çıktı alıp gelin|ALARM|2026-12-25 14:30|-|selam arkadaşlar 4. kat 12 nolu odadaki bütçe toplantısı başlıyor 3 adet çıktı alıp gelin|KESIN
 günaydın ekip zoom id 842 195 304 şifre 4512 bugün 15.15te müşteri sunumu var kaçırmayalım|ALARM|2026-12-25 15:15|-|günaydın ekip zoom id 842 195 304 şifre 4512 müşteri sunumu var kaçırmayalım|KESIN
-beyler 13.00teki sprint toplantısını 16.00ya çektik 5 maddelik gündemi önceden okuyun lütfen|ALARM|2026-12-25 16:00|-|beyler 13.00teki sprint toplantısını çektik 5 maddelik gündemi önceden okuyun|KESIN
+beyler 13.00teki sprint toplantısını 16.00ya çektik 5 maddelik gündemi önceden okuyun lütfen|ALARM|2026-12-25 16:00|-|beyler sprint toplantisini cektik 5 maddelik gundemi onceden okuyun|KESIN
 hocam 250 sayfalık ihale dosyasını 17.00ye kadar sisteme yüklememiz lazım şifre 1907|ALARM|2026-12-25 16:30|-|hocam 250 sayfalık ihale dosyasını 17.00ye kadar sisteme yüklememiz lazım şifre 1907|KESIN
 arkadaşlar 14.50 tl lik öğle yemeği fişlerini yarın sabah 9.30da muhasebeden ayşe hanıma teslim edin|ALARM|2026-12-26 09:30|-|arkadaşlar 14.50 tl lik öğle yemeği fişlerini muhasebeden ayşe hanıma teslim edin|KESIN
 selam ahmet bey 3 nolu depo sayımı için pazartesi 08.45te kapıda olalım 120 koli mal inecek|ALARM|2026-12-28 08:45|-|selam ahmet bey 3 nolu depo sayımı için kapıda olalım 120 koli mal inecek|KESIN
@@ -1494,7 +1494,7 @@ patronun mesajı iletildi: 12.400 dolarlık havaleyi perşembe 11.30da bankadan 
 ya kusura bakma unutmuşum 2 saat sonra 7 nolu sunucunun yedeğini kontrol et 192.168.1.45|ALARM|2026-12-25 12:00|-|ya kusura bakma unutmuşum 7 nolu sunucunun yedeğini kontrol et 192.168.1.45|KESIN
 arkadaşlar hafta içi her gün 09.15te 10 dakikalık daily standup yapıyoruz link sabit|ALARM|2026-12-28 09:15|GUN:1,2,3,4,5|arkadaşlar 10 dakikalık daily standup yapıyoruz link sabit|KESIN
 ekip her cuma 16.30da 3 haftalık performans tablosunu drivea yüklemeyi unutmayalım|ALARM|2026-12-25 16:30|GUN:5|ekip 3 haftalık performans tablosunu drivea yüklemeyi unutmayalım|KESIN
-selam burak 14.00teki müşteri aramasını 15.45e ertelediler 25 bin tl lik paketi konuşacağız|ALARM|2026-12-25 15:45|-|selam burak 14.00teki müşteri aramasını ertelediler 25 bin tl lik paketi konuşacağız|KESIN
+selam burak 14.00teki müşteri aramasını 15.45e ertelediler 25 bin tl lik paketi konuşacağız|ALARM|2026-12-25 15:45|-|selam burak musteri aramasini ertelediler 25 bin tl lik paketi konusacagiz|KESIN
 merhaba avukat bey 2026/418 esas nolu dosya için 4 ocak 09.30da adliye 5. katta buluşuyoruz|ALARM|2027-01-04 09:30|-|merhaba avukat bey 2026/418 esas nolu dosya için adliye 5. katta buluşuyoruz|KESIN
 arkadaşlar 18.00e kadar 15 kişilik yemek listesini insan kaynaklarına bildirin kişi başı 320 tl|ALARM|2026-12-25 17:30|-|arkadaşlar 18.00e kadar 15 kişilik yemek listesini insan kaynaklarına bildirin kişi başı 320 tl|KESIN
 günaydın 31 aralık 15.00te yıl sonu kasa kapanışı yapılacak 4 şubenin raporları hazır olsun|ALARM|2026-12-31 15:00|-|günaydın yıl sonu kasa kapanışı yapılacak 4 şubenin raporları hazır olsun|KESIN
@@ -1535,9 +1535,9 @@ abla halı yıkamacı 3 halı için 900 tl dedi pazartesi 16.00da kapıdan almay
 kızım 2.5 kilo elma 1.5 kilo portakal aldım pazarda yarım saate aşağı inip poşetleri alıver|ALARM|2026-12-25 10:30|-|kızım 2.5 kilo elma 1.5 kilo portakal aldım pazarda aşağı inip poşetleri alıver|KESIN
 sayın veliler 28 aralık pazartesi 08.15te 7/b sınıfı müze gezisi otobüsü okul önünden kalkacaktır|ALARM|2026-12-28 08:15|-|sayın veliler 7/b sınıfı müze gezisi otobüsü okul önünden kalkacaktır|KESIN
 hayatım 450 tl lik internet faturasını her ayın 10u 10.00da yatıralım geçen ay 25 tl gecikme yedik|ALARM|2027-01-10 10:00|AY:10|hayatım 450 tl lik internet faturasını yatıralım geçen ay 25 tl gecikme yedik|KESIN
-oğlum saat 15.00teki yüzme kursunu 16.30a almışlar 2 havlu bir de gözlük koy çantaya|ALARM|2026-12-25 16:30|-|oğlum saat 15.00teki yüzme kursunu almışlar 2 havlu bir de gözlük koy çantaya|KESIN
+oğlum saat 15.00teki yüzme kursunu 16.30a almışlar 2 havlu bir de gözlük koy çantaya|ALARM|2026-12-25 16:30|-|oglum yuzme kursunu almislar 2 havlu bir de gozluk koy cantaya|KESIN
 anneciğim salı perşembe 19.00da 20 dakikalık diz egzersizini sakın aksatma doktor özellikle dedi|ALARM|2026-12-29 19:00|GUN:2,4|anneciğim 20 dakikalık diz egzersizini sakın aksatma doktor özellikle dedi|KESIN
-canım yarın 07.00de kalkacağız uçağımız 10.20de bagaj hakkı 15 kilo valizleri tartalım|ALARM|2026-12-26 07:00|-|canım kalkacağız uçağımız 10.20de bagaj hakkı 15 kilo valizleri tartalım|BELIRSIZ
+canım yarın 07.00de kalkacağız uçağımız 10.20de bagaj hakkı 15 kilo valizleri tartalım|ALARM|2026-12-26 10:20|-|canim yarin 07.00de kalkacagiz ucagimiz bagaj hakki 15 kilo valizleri tartalim|BELIRSIZ
 abi dedemin 8500 tl lik emekli maaşı yattı 2 ocak 11.00de bankadan çekip kira 5000 tl sini vereceğiz|ALARM|2027-01-02 11:00|-|abi dedemin 8500 tl lik emekli maaşı yattı bankadan çekip kira 5000 tl sini vereceğiz|KESIN
 kızım 3 tane yorganı kuru temizlemeye verdik 1200 tl tuttu cumartesi 14.30da teslim alacağız|ALARM|2026-12-26 14:30|-|kızım 3 tane yorganı kuru temizlemeye verdik 1200 tl tuttu teslim alacağız|KESIN
 aşkım bu gece 23.45te 2027 takvim indirimi açılıyormuş 3 adet sipariş geçelim hemen|ALARM|2026-12-25 23:45|-|aşkım 2027 takvim indirimi açılıyormuş 3 adet sipariş geçelim hemen|KESIN
@@ -1568,7 +1568,7 @@ bro 3000 tl lik kamp çadırını ikinci el 1400e buldum bugün 17.00de adamla m
 arkadaşlar pazar 11.30da 10 kişi kahvaltıya gidiyoruz kişi başı 420 tl rezervasyon no 618|ALARM|2026-12-27 11:30|-|arkadaşlar 10 kişi kahvaltıya gidiyoruz kişi başı 420 tl rezervasyon no 618|KESIN
 kanka bu gece 01.00de nba maçı başlıyor 3. çeyreğe kadar izleriz cips kola 180 tl tuttu|ALARM|2026-12-26 01:00|-|kanka nba maçı başlıyor 3. çeyreğe kadar izleriz cips kola 180 tl tuttu|KESIN
 dostum 3 gün sonra akşam 7de 5 yıllık mezunlar buluşması var 18 kişi onay verdi|ALARM|2026-12-28 19:00|-|dostum 5 yıllık mezunlar buluşması var 18 kişi onay verdi|KESIN
-beyler 15.00teki bowling rezervasyonunu 16.15e aldık 2 şerit tuttuk kişi başı 210 tl|ALARM|2026-12-25 16:15|-|beyler 15.00teki bowling rezervasyonunu aldık 2 şerit tuttuk kişi başı 210 tl|KESIN
+beyler 15.00teki bowling rezervasyonunu 16.15e aldık 2 şerit tuttuk kişi başı 210 tl|ALARM|2026-12-25 16:15|-|beyler bowling rezervasyonunu aldik 2 serit tuttuk kisi basi 210 tl|KESIN
 kızlar cuma akşamı 20.00de 4 kişi spa hamam randevumuz var 90 dakikalık paket 1100 tl|ALARM|2026-12-25 20:00|-|kızlar 4 kişi spa hamam randevumuz var 90 dakikalık paket 1100 tl|KESIN
 kanka 25 dakikaya bizim sokağın başındaki 18 nolu kafeye in 2 filtre kahve söyledim bile|ALARM|2026-12-25 10:25|-|kanka bizim sokağın başındaki 18 nolu kafeye in 2 filtre kahve söyledim bile|KESIN
 gençler 8 ocak cuma 19.30da stand-up gösterisine gidiyoruz 2. balkon 4 bilet 1600 tl|ALARM|2027-01-08 19:30|-|gençler stand-up gösterisine gidiyoruz 2. balkon 4 bilet 1600 tl|KESIN
@@ -1577,7 +1577,7 @@ kanka her pazar 18.00de 4 kişi discordda 2 saat ingilizce konuşma pratiği yap
 arkadaşlar 12.30da 150 tl lik döner menüye çıkalım mı 4 kişi yer ayırttım bile|ALARM|2026-12-25 12:30|-|arkadaşlar 150 tl lik döner menüye çıkalım mı 4 kişi yer ayırttım bile|KESIN
 dostum 29 aralık salı 21.00de 2. lig basketbol maçı var 45 tl bilet kapıda alacağız|ALARM|2026-12-29 21:00|-|dostum 2. lig basketbol maçı var 45 tl bilet kapıda alacağız|KESIN
 beyler 26 aralık 15.00te 5. şubedeki 400 tl lik burger yarışmasına gidiyoruz 3 arkadaş yazıldık|ALARM|2026-12-26 15:00|-|beyler 5. şubedeki 400 tl lik burger yarışmasına gidiyoruz 3 arkadaş yazıldık|KESIN
-kanka 10 dk sonra 14b otobüsü durağa geliyor 3 durak sonra inip 7 nolu kapıda buluşalım|ALARM|2026-12-25 10:10|-|kanka 14b otobüsü durağa geliyor 3 durak sonra inip 7 nolu kapıda buluşalım|KESIN
+kanka 10 dk sonra 14b otobüsü durağa geliyor 3 durak sonra inip 7 nolu kapıda buluşalım|ALARM|2026-12-25 10:10|-|kanka 10 dk sonra 14b otobusu duraga geliyor 3 durak sonra inip 7 nolu kapida bulusalim|KESIN
 gençler 5 ocak 20.00de 12 kişi yılın ilk yemeğini yiyoruz 2500 tl kapora gönderdim|ALARM|2027-01-05 20:00|-|gençler 12 kişi yılın ilk yemeğini yiyoruz 2500 tl kapora gönderdim|KESIN
 bro 17.30da 200 tl lik eski gitarı almaya gidiyorum adam 3. sokak no 14te oturuyormuş|ALARM|2026-12-25 17:30|-|bro 200 tl lik eski gitarı almaya gidiyorum adam 3. sokak no 14te oturuyormuş|KESIN
 sayın hastamız 28 aralık 10.40ta 3. kat 18 nolu kardiyoloji polikliniğinde randevunuz bulunmaktadır|ALARM|2026-12-28 10:40|-|sayın hastamız 3. kat 18 nolu kardiyoloji polikliniğinde randevunuz bulunmaktadır|KESIN
@@ -1589,7 +1589,7 @@ anne doktor dedi ki tansiyon 14/9 çıktı her gün 09.00 ve 21.00de 5 mg hapı 
 veterinerden mesaj: pamukun 2. karma aşısı 30 aralık 16.00da ücret 850 tl karnesini getirin|ALARM|2026-12-30 16:00|-|veterinerden mesaj: pamukun 2. karma aşısı ücret 850 tl karnesini getirin|KESIN
 diyetisyenim yazdı: günde 3 kez 08.30 13.30 19.30da öğün yap arada 2.5 litre su iç|ALARM|2026-12-25 13:30;2026-12-25 19:30;2026-12-26 08:30|GUN:1,2,3,4,5,6,7|diyetisyenim yazdı: öğün yap arada 2.5 litre su iç|KESIN
 sayın danışanımız 40 dakikalık psikolog seansınız salı 15.30da 6. kat 21 nolu ofiste|ALARM|2026-12-29 15:30|-|sayın danışanımız 40 dakikalık psikolog seansınız 6. kat 21 nolu ofiste|KESIN
-kanka dişçi 11.00deki dolgu randevusunu 14.30a aldı 2.500 tl tutacakmış 2 diş yapılacak|ALARM|2026-12-25 14:30|-|kanka dişçi 11.00deki dolgu randevusunu aldı 2.500 tl tutacakmış 2 diş yapılacak|KESIN
+kanka dişçi 11.00deki dolgu randevusunu 14.30a aldı 2.500 tl tutacakmış 2 diş yapılacak|ALARM|2026-12-25 14:30|-|kanka disci dolgu randevusunu aldi 2.500 tl tutacakmis 2 dis yapilacak|KESIN
 hemşire hanım yazdı 12 saatte bir 20 ünite insülin yapılacak iğne ucunu 3 günde bir değiştir|ALARM|2026-12-25 22:00|DK:720|hemşire hanım yazdı 20 ünite insülin yapılacak iğne ucunu 3 günde bir değiştir|BELIRSIZ
 göz doktoru 3 saatte bir 2 damla damlat dedi 15 gün devam edecek fiyat 190 tl|ALARM|2026-12-25 13:00|DK:180|göz doktoru 2 damla damlat dedi 15 gün devam edecek fiyat 190 tl|KESIN
 spor hocası yazdı: pazartesi çarşamba cuma 18.00de 4 set 12 tekrar bacak çalışması var|ALARM|2026-12-25 18:00|GUN:1,3,5|spor hocası yazdı: 4 set 12 tekrar bacak çalışması var|KESIN
@@ -1632,7 +1632,7 @@ selamlar elektrikçi veli ben 3 priz 2 anahtar 1100 tl bugün 16.15te 6. kat dai
 banka şubesi: 150.000 tl lik kredi evrak imzası için yarın 11.30da 4 nolu gişeye bekleniyorsunuz|ALARM|2026-12-26 11:30|-|banka şubesi: 150.000 tl lik kredi evrak imzası için 4 nolu gişeye bekleniyorsunuz|KESIN
 marangoz mustafa: 240x80 cm çalışma masası bitti 5.200 tl kalan bakiye çarşamba 13.30da teslim ederim|ALARM|2026-12-30 13:30|-|marangoz mustafa: 240x80 cm çalışma masası bitti 5.200 tl kalan bakiye teslim ederim|KESIN
 değerli komşular her pazar 20.00de apartman çöpü toplanıyor 2 poşetten fazla bırakmayalım|ALARM|2026-12-27 20:00|GUN:7|değerli komşular apartman çöpü toplanıyor 2 poşetten fazla bırakmayalım|KESIN
-merhaba klima montaj ekibi 14.00teki randevuyu 15.15e aldı 12000 btu cihaz 3 metre bakır boru|ALARM|2026-12-25 15:15|-|merhaba klima montaj ekibi 14.00teki randevuyu aldı 12000 btu cihaz 3 metre bakır boru|KESIN
+merhaba klima montaj ekibi 14.00teki randevuyu 15.15e aldı 12000 btu cihaz 3 metre bakır boru|ALARM|2026-12-25 15:15|-|merhaba klima montaj ekibi randevuyu aldi 12000 btu cihaz 3 metre bakir boru|KESIN
 sayın yolcumuz yht 81004 sefer sayılı treniniz 3 ocak 09.10da vagon 5 koltuk 12a da kalkacaktır|ALARM|2027-01-03 09:10|-|sayın yolcumuz yht 81004 sefer sayılı treniniz vagon 5 koltuk 12a da kalkacaktır|KESIN
 abi oto yıkama 450 tl iç dış yarım saate 34 fn 1923 plakalı araban hazır olur gelip alabilirsin|ALARM|2026-12-25 10:30|-|abi oto yıkama 450 tl iç dış 34 fn 1923 plakalı araban hazır olur gelip alabilirsin|KESIN
 merhaba 850 tl lik çilingir faturası için 18.00de 2 nolu dükkandan fişinizi alabilirsiniz|ALARM|2026-12-25 18:00|-|merhaba 850 tl lik çilingir faturası için 2 nolu dükkandan fişinizi alabilirsiniz|KESIN
@@ -4628,7 +4628,7 @@ pazartesi 09.30 ile 11.00 arası mülakat|ALARM|2026-12-28 09:30|-|09.30 ile 11.
 12.15te balkonu yıka 19.00da çiçekleri sula|ALARM|2026-12-25 12:15;2026-12-25 19:00|-|balkonu yıka|KESIN
 çiçekleri cumartesi 10.00 ve pazar 10.00da sula|ALARM|2026-12-26 10:00;2026-12-27 10:00|-|çiçekleri sula|KESIN
 tiyatro 20.00de basliyor 22.00de bitiyor|ALARM|2026-12-25 20:00|-|tiyatro basliyor bitiyor|KESIN
-yarın kuaför 13.00te randevu verdi 12.30da evden çık|ALARM|2026-12-26 12:30|-|kuaför randevu verdi evden çık|KESIN
+yarın kuaför 13.00te randevu verdi 12.30da evden çık|ALARM|2026-12-26 12:30|-|yarin kuafor 13.00te randevu verdi evden cik|KESIN
 çocuğun ateşini 15.00te ve 22.00de ölç|ALARM|2026-12-25 15:00;2026-12-25 22:00|-|çocuğun ateşini ölç|KESIN
 pasta siparişi 19.00da teslim edilecek 17.00de fırını ara|ALARM|2026-12-25 17:00|-|pasta siparişi 19.00da teslim edilecek fırını ara|KESIN
 21.00de dur dur 21.30da diziyi aç|ALARM|2026-12-25 21:30|-|diziyi aç|KESIN

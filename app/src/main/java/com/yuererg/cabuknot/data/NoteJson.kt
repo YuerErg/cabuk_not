@@ -22,6 +22,7 @@ object NoteJson {
                     n.repeat?.let {
                         put("tekrarGunler", it.days).put("tekrarAyGunu", it.monthDay).put("tekrarDakika", it.everyMin).put("gecede", it.night)
                             .put("tekrarYilGunu", it.yearDay).put("tekrarSonGun", it.until)
+                        if (it.untilMin > 0) put("tekrarSonSaat", it.untilMin)
                         if (it.sky != null) put("gok", it.sky.name).put("kayma", it.shift)
                     }
                 }
@@ -100,7 +101,7 @@ object NoteJson {
         val repeat = Repeat(o.optInt("tekrarGunler") and Repeat.EVERY_DAY, o.optInt("tekrarAyGunu"), o.optInt("tekrarDakika"), o.optBoolean("gecede"),
             SkyTime.entries.firstOrNull { it.name == o.optString("gok") }, o.optInt("kayma"),
             o.optInt("tekrarYilGunu").takeIf { it / 100 in 1..12 && it % 100 in 1..java.time.Month.of(it / 100).maxLength() } ?: 0,
-            o.optLong("tekrarSonGun").coerceAtLeast(0),
+            o.optLong("tekrarSonGun").coerceAtLeast(0), o.optLong("tekrarSonSaat").coerceAtLeast(0),
         )
         return repeat.takeIf { it.days > 0 || it.monthDay in 1..31 || it.everyMin > 0 || it.yearDay > 0 }
     }

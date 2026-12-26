@@ -365,7 +365,7 @@ internal class Offsets private constructor(
         /** Gün, hafta ya da ay kadar önce veya sonra; saat ve dakika kaymaları çözücünün işi. */
         private val SHIFT = Regex(
             "$L(?:(?:ondan|(?!$DAYS)[a-z]+[dt][ae]n|ilk\\s+gunden)\\s+)?(?:(?:son\\s+)?$COUNT\\s+(gun|hafta|ay)\\s+(?:once(?:sinden?|den)?|evvel|kala|erken|sonra)" +
-                "|bir\\s+(?:gece|aksam|sabah)\\s+once(?:si(?:nde)?)?|onceki\\s+(?:($DAYS)|aksam|gece)|sonraki\\s+gun)$R"
+                "|bir\\s+(?:gece|aksam|sabah)\\s+once(?:si(?:nde)?)?|(?:bir\\s+)?onceki\\s+(?:($DAYS)|aksam|gece)|sonraki\\s+gun)$R"
         )
         private val AFTER_NEXT = Regex("sonraki\\s+gun")
         private val ALSO = Regex("\\s+(?:de|da)$R")
